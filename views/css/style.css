@@ -1,0 +1,40 @@
+/* FLOATING BUTTON */
+.floating-container {
+  position: fixed;
+  width: 100px;
+  height: 100px;
+  bottom: 0;
+  right: 0;
+  margin: 35px 50px;
+  z-index: 100;
+}
+
+.floating-button {
+  position: absolute;
+  width: 65px;
+  height: 65px;
+  bottom: 0;
+  border-radius: 50%;
+  right: 0;
+  text-align: center;
+  line-height: 65px;
+  color: white;
+  font-size: 23px;
+  z-index: 100;
+  cursor: pointer;
+  box-shadow: 0 10px 25px -5px rgba(69, 235, 69, 0.6);
+  -webkit-transition: all 0.3s;
+  transition: all 0.3s;
+  border: none;
+  outline: none;
+  box-shadow: none;
+}
+
+.floating-container:hover {
+  height: 200px;
+}
+.floating-container:hover .floating-button {
+  box-shadow: 0 10px 25px rgba(91, 126, 231, 0.6);
+  transform: translateY(5px);
+  transition: all 0.3s;
+}

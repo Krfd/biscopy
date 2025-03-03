@@ -1,0 +1,58 @@
+$("#updateAccount").submit(function (e) {
+  e.preventDefault();
+  var userData = $(this).serialize();
+
+  var button = document.getElementById("save");
+  button.disabled = true;
+
+  $.ajax({
+    type: "POST",
+    url: "./functions/updateAccount.php",
+    data: userData,
+    success: function (res) {
+      switch (res) {
+        case "success":
+          Swal.fire({
+            icon: "success",
+            iconColor: "#28a745",
+            title: "Updated successfully",
+            timer: 2000,
+            timerProgressBar: true,
+            showConfirmButton: false,
+            willClose: () => {
+                location.reload();
+            },
+            customClass: {
+                popup: 'small-alert',
+                title: 'small-title',
+                content: 'small-content'
+              }
+          })
+          break;
+        case "unmatched":
+          Swal.fire({
+            icon: "error",
+            title: "Password unmatched",
+            text: "Please confirm your password",
+            confirmButtonText: "Try again",
+            confirmButtonColor: "#d33",
+          }).then(() => {
+            location.reload();
+          });
+          break;
+        case "csrf":
+          location.href = "./functions/config.php?logout=true";
+          break;
+        default:
+          Swal.fire({
+            icon: "error",
+            title: res,
+            confirmButtonText: "OKAY",
+            confirmButtonColor: "#d33",
+          }).then(() => {
+            location.reload();
+          });
+      }
+    },
+  });
+});
