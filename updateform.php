@@ -377,7 +377,7 @@ if (isset($_POST['updateForm'])) {
     try {
         // VALIDATE ADDRESS
         $valAddress = $conn->prepare("SELECT province, municipality, brgy FROM form WHERE province = :province AND municipality = :municipality 
-        AND brgy = :brgy AND street = :street AND building = :building AND (status = 'Approved' OR status = 'Declined' OR status = 'Processing' OR status = 'Dismissed' OR status = 'Rejected')");
+        AND brgy = :brgy AND street = :street AND building = :building AND (status = 'Dismissed' OR status = 'Rejected')");
         $valAddress->bindParam(":province", $provi);
         $valAddress->bindParam(":municipality", $mncpl);
         $valAddress->bindParam(":brgy", $barngy);
@@ -387,10 +387,24 @@ if (isset($_POST['updateForm'])) {
 
         $fetchValAddress = $valAddress->fetchAll(PDO::FETCH_OBJ);
 
-        if (count($fetchValAddress) > 1) {
+        if (count($fetchValAddress) >= 1) {
             $_SESSION['address'] = "invalidAddress";
             insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br);
         }
+
+        $checkApprovedAddress = $conn->prepare("SELECT province, municipality, brgy FROM form WHERE province = :province AND municipality = :municipality AND brgy = :brgy AND status = 'Approved'");
+        $checkApprovedAddress->bindParam(":province", $provi);
+        $checkApprovedAddress->bindParam(":municipality", $mncpl);
+        $checkApprovedAddress->bindParam(":brgy", $barngy);
+        $checkApprovedAddress->execute();
+    
+        $fetchApprovedAddress = $checkApprovedAddress->fetchAll(PDO::FETCH_OBJ);
+    
+        if (count($fetchApprovedAddress) >= 1) {
+          $_SESSION['approvedAddress'] = "approvedAddress";
+          insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br);
+        }
+
     } catch (PDOException $e) {
         errorHandler(E_WARNING, $e->getMessage(), $e->getFile(), $e->getLine());
         backToPage();
@@ -1328,6 +1342,31 @@ if (isset($_POST['updateForm'])) {
         $rejectedArray = 0;
     }
 
+    $approved = $conn->prepare("SELECT province, municipality, brgy FROM form WHERE status = 'Approved'");
+    $approved->execute();
+
+    $fetchApproved = $approved->fetchAll(PDO::FETCH_OBJ);
+
+    if($fetchApproved) {
+        $approvedArray = [];
+        foreach($fetchApproved as $row) {
+        $approvedArray[] = ['province' => $row->province, 'municipality' => $row->municipality, 'brgy' => $row->brgy];
+        }
+    } else {
+        $approvedArray = 0;
+    }
+
+        // Determine the first non-empty array to set to rejectedData
+    if ($approvedArray !== 0) {
+        $rejectedData = $approvedArray;
+        $validation = 'approved';
+    } elseif ($rejectedArray !== 0) {
+        $rejectedData = $rejectedArray;
+        $validation = 'rejected';
+    } else {
+        $rejectedData = 0;
+    }
+
     ?>
     <div class="d-block mx-auto py-0 py-md-5">
         <div class="d-flex justify-content-between align-items-center py-4 py-md-0">
@@ -2201,16 +2240,22 @@ if (isset($_POST['updateForm'])) {
                             <?php
 
                             if (isset($_SESSION['address'])) {
-                                echo '<div class="fw-bold text-danger address-warning">Unavailable location. Please enter a different address *</div>';
+                                $alertTitle = "Unavailable location.";
+                                $alertText = "You might want to propose on a different location.";
+                                echo '<div class="fw-bold text-danger address-warning">This address is already used. *</div>';
                             }
-
+                            if(isset($_SESSION['approvedAddress'])) {
+                                $alertTitle = "Address has already an existing branch.";
+                                $alertText = "You might want to propose on a different location.";
+                                echo '<div class="fw-bold text-danger address-warning">This address has already an existing branch. *</div>';
+                            }
                             ?>
                             <div class="fw-bold text-danger d-none" id="rejected">This address was previously proposed, but it may have been rejected.</div>
                             <div>
                                 <div class="d-block d-md-flex justify-content-evenly gap-md-3 gap-lg-5">
                                     <div class="col form-group mb-3 mb-md-1">
                                         <?php
-                                        if (isset($_SESSION['address'])) {
+                                        if (isset($_SESSION['address']) || isset($_SESSION['approvedAddress'])) {
                                             echo '<label for="province" class="fw-bold form-label text-danger address-label">Province <span class="text-danger">*</span></label>';
                                         } else {
                                             echo '<label for="province" class="fw-bold form-label address-label">Province <span class="text-danger">*</span></label>';
@@ -2238,9 +2283,7 @@ if (isset($_POST['updateForm'])) {
                                     </div>
                                     <div class="col form-group mb-3 mb-md-1">
                                         <?php
-                                        if (isset($_SESSION['address'])) {
-                                            $alertTitle = "Address already has a branch.";
-                                            $alertText = "Please try other location.";
+                                        if (isset($_SESSION['address']) || isset($_SESSION['approvedAddress'])) {
                                             echo '<label for="municipality" class="fw-bold form-label text-danger address-label">Municipality <span class="text-danger">*</span></label>';
                                         } else {
                                             echo '<label for="municipality" class="fw-bold form-label address-label">Municipality <span class="text-danger">*</span></label>';
@@ -2271,7 +2314,7 @@ if (isset($_POST['updateForm'])) {
                                 <div class="d-block d-md-flex justify-content-evenly gap-md-3 gap-lg-5 mt-0 mt-md-3">
                                     <div class="col form-group mb-3 mb-md-1">
                                         <?php
-                                        if (isset($_SESSION['address'])) {
+                                        if (isset($_SESSION['address']) || isset($_SESSION['approvedAddress'])) {
                                             echo '<label for="brgy" class="fw-bold form-label text-danger address-label">Barangay <span class="text-danger">*</span></label>';
                                         } else {
                                             echo '<label for="brgy" class="fw-bold form-label address-label">Barangay <span class="text-danger">*</span></label>';
@@ -3336,8 +3379,9 @@ if (isset($_POST['updateForm'])) {
 
                 // VALIDATE INPUT FROM REJECTED PROPOSALS (REGION AND MUNICIPALITY)
 
-                let rejectedData = <?php echo $rejectedArray ? json_encode($rejectedArray) : 0 ?>
-
+                let rejectedData = <?php echo json_encode($rejectedData ? $rejectedData : []); ?>;
+                var warningSource = <?php echo json_encode($validation ? $validation : ''); ?>;
+                console.log(warningSource)
                 if (rejectedData.length > 0) {
 
                     const toCompareArea = document.getElementById('province');
@@ -3345,41 +3389,59 @@ if (isset($_POST['updateForm'])) {
                     const toCompareBrgy = document.getElementById("brgy");
                     const toCompareStreet = document.getElementById("st")
                     const toCompareBuilding = document.getElementById("bldg")
-
                     const rejected = document.getElementById("rejected");
 
-                    toCompareMunicipality.addEventListener('change', function() {
-
+                    function checkAddress(warning) {  
                         const selectedProvince = toCompareArea.options[toCompareArea.selectedIndex].text.trim();
                         const selectedMunicipality = toCompareMunicipality.options[toCompareMunicipality.selectedIndex].text.trim()
                         const selectedBrgy = toCompareBrgy.options[toCompareBrgy.selectedIndex].text.trim();
-                        const selectedStreet = toCompareStreet.options[toCompareStreet.selectedIndex].text.trim();
-                        const selectedBuilding = toCompareBuilding.options[toCompareBuilding.selectedIndex].text.trim();
+                        const selectedStreet = toCompareStreet.value.trim();
+                        const selectedBuilding = toCompareBuilding.value.trim();
                         const matchedItem = rejectedData.find(item => item.province === selectedProvince && item.municipality === selectedMunicipality && item.brgy === selectedBrgy  && item.street === selectedStreet && item.building === selectedBuilding)
 
                         if (matchedItem) {
                             rejected.classList.remove('d-none');
-                            submitBtn.disabled = true;
+                            updateBtn.disabled = true;
                         } else {
                             rejected.classList.add('d-none');
                         }
-                    })
 
-                    toCompareMunicipality.addEventListener("change", function() {
-                        const selectedProvince = toCompareArea.options[toCompareArea.selectedIndex].text.trim();
-                        const selectedMunicipality = toCompareMunicipality.options[toCompareMunicipality.selectedIndex].text.trim()
-                        const selectedBrgy = toCompareBrgy.options[toCompareBrgy.selectedIndex].text.trim();
-                        const selectedStreet = toCompareStreet.options[toCompareStreet.selectedIndex].text.trim();
-                        const selectedBuilding = toCompareBuilding.options[toCompareBuilding.selectedIndex].text.trim();
-                        const matchedItem = rejectedData.find(item => item.province === selectedProvince && item.municipality === selectedMunicipality && item.brgy === selectedBrgy  && item.street === selectedStreet && item.building === selectedBuilding)
+                        // console.log(warning)
 
-                        if (matchedItem) {
-                            rejected.classList.remove('d-none');
-                            submitBtn.disabled = true;
-                        } else {
-                            rejected.classList.add('d-none');
+                        const errorMessage = document.querySelector(".address-warning");
+                        if(errorMessage) {
+                            errorMessage.classList.add("d-none")
                         }
-                    })
+
+                        if(warning === "approved") {
+                            const specificLabels = ['province', 'municipality', 'brgy'];
+                            specificLabels.forEach(function(id) {
+                                const addressLabel = document.getElementById(id) 
+                                if(addressLabel) {
+                                    addressLabel.classList.remove("text-danger")
+                                }
+                            })
+                        } else {
+                            const addressLabels = document.querySelectorAll(".address-label");
+                            addressLabels.forEach(function(label) {
+                            label.classList.remove("text-danger")
+                            })
+                        }
+                    }
+
+                    function enableSubmitButton() {
+                        updateBtn.disabled = false;
+                        rejected.classList.add("d-none")
+
+                        checkAddress(warningSource);
+                    }
+
+                    // Add event listeners to each element
+                    toCompareArea.addEventListener('change', enableSubmitButton);
+                    toCompareMunicipality.addEventListener('change', enableSubmitButton);
+                    toCompareBrgy.addEventListener('change', enableSubmitButton);
+                    toCompareStreet.addEventListener('input', enableSubmitButton);
+                    toCompareBuilding.addEventListener('input', enableSubmitButton)
                 }
 
                 // UNDO ALL CHANGES IN THE FORM
@@ -3702,7 +3764,7 @@ if (isset($_POST['updateForm'])) {
                         willClose: () => {}
                     });
                 }
-                <?php if (isset($_SESSION['month']) || isset($_SESSION['year']) || isset($_SESSION['exists']) || isset($_SESSION['address']) || isset($_SESSION['lot']) || isset($_SESSION['frontage']) || isset($_SESSION['invalid']) || isset($_SESSION['exceed']) || isset($_SESSION['quantity']) || isset($_SESSION['shortMonth']) || isset($_SESSION['existingFirm'])) : ?> showErrorAlert();
+                <?php if (isset($_SESSION['month']) || isset($_SESSION['year']) || isset($_SESSION['exists']) || isset($_SESSION['address']) || isset($_SESSION['approvedAddress']) || isset($_SESSION['lot']) || isset($_SESSION['frontage']) || isset($_SESSION['invalid']) || isset($_SESSION['exceed']) || isset($_SESSION['quantity']) || isset($_SESSION['shortMonth']) || isset($_SESSION['existingFirm'])) : ?> showErrorAlert();
                 <?php endif; ?>
         })
 
@@ -3977,20 +4039,29 @@ if (isset($_POST['updateForm'])) {
     </script>
     <?php
     // UNSET ALL THE ERROR SESSION
-    unset($_SESSION['month']);
-    unset($_SESSION['year']);
-    unset($_SESSION['exists']);
-    unset($_SESSION['updated']);
-    unset($_SESSION['offline']);
-    unset($_SESSION['error']);
-    unset($_SESSION['address']);
-    unset($_SESSION['lot']);
-    unset($_SESSION['frontage']);
-    unset($_SESSION['invalid']);
-    unset($_SESSION['exceed']);
-    unset($_SESSION['quantity']);
-    unset($_SESSION['shortMonth']);
-    unset($_SESSION['existingFirm']);
+    $session_vars = [
+        'month',
+        'year',
+        'exists',
+        'inserted',
+        'offline',
+        'error',
+        'address',
+        'processingAddress',
+        'approvedAddress',
+        'lot',
+        'frontage',
+        'invalid',
+        'exceed',
+        'quantity',
+        'shortMonth',
+        'branch',
+        'branch_status',
+        'existingFirm'
+      ];
+      foreach ($session_vars as $var) {
+        unset($_SESSION[$var]);
+      }
     ?>
 </body>
 

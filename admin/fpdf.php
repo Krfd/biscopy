@@ -425,7 +425,11 @@ if ($city_length < 15) {
         $current_city_y += 3;
     }
 } elseif ($city_length > 25) {
-    $current_city_y -= 6;
+    if($branch_status == "Rental") {
+        $current_city_y -= 6;
+    } else {
+        $current_city_y += 3;
+    }
 } 
 else {
     $current_city_y -= 2;
@@ -464,11 +468,17 @@ if ($text_length < 15) {
     }
 } elseif ($text_length == 25) {
         $current_y += 3;
-} elseif($text_length > 25) {
+} elseif($text_length > 25 && $text_length < 40) {
     if($ownership == "Rental") {
         $current_y;
     } else {
         $current_y -= 6;
+    }
+} elseif($text_length >= 40) {
+    if($ownership == "Rental") {
+        $current_y;
+    } else {
+        $current_y -= 3;
     }
 }
 else {

@@ -602,8 +602,19 @@ include("super_config.php");
                                         Swal.fire({
                                             icon: "error",
                                             title: "Proposal was not approved. Please try again.",
-                                            title: response,
+                                            // title: response,
                                             iconColor: "#dc3545",
+                                        }).then(() => {
+                                            location.reload();
+                                        });
+                                        break;
+                                    case "existing":
+                                        Swal.fire({
+                                            icon: "error",
+                                            title: "Unavailable Location",
+                                            text: "There is an existing branch or approved proposal in this address.",
+                                            iconColor: "#dc3545",
+                                            confirmButtonText: "OKAY"
                                         }).then(() => {
                                             location.reload();
                                         });
