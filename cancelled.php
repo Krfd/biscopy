@@ -108,6 +108,7 @@ $updateToken = hash_hmac('sha256', "For update", $updateKey);
                         <small id="time"></small>
                     </div>
                 </li>
+                <small class="ms-2" style="font-weight: 400; font-size: .7rem; color: darkgrey">BPHUB Version 1.0</small>
             </div>
         </div>
     </nav>

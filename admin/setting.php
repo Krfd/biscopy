@@ -489,6 +489,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                         <small id="time"></small>
                     </div>
                 </li>
+                <small class="ms-2" style="font-weight: 400; font-size: .7rem; color: darkgrey">BPHUB Version 1.0</small>
             </div>
         </div>
     </nav>
