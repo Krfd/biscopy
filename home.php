@@ -274,7 +274,9 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
       $approved_created = $approved->created;
       $modal_id = 'proposal_' . $approved_id;
 
-      $warehouses = ['PALAWAN TTK', 'BUTUAN TTK', 'BACOLOD TTK', 'DAVAO TTK', 'GENSAN WAREHOUSE', 'PAMPANGA WAREHOUSE', 'NEW SITE', 'KAUSWAGAN', 'FUNDIDOR'];
+      $warehouseLists = $conn->prepare("SELECT warehouse FROM warehouses");
+      $warehouseLists->execute();
+      $warehouses = $warehouseLists->fetchAll(PDO::FETCH_COLUMN);
 
       $target_month = '';
       $target_year = '';
@@ -566,7 +568,8 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
       <br />
     </main>
   </section>
-
+  <!-- CHECK INTERNET CONNECTION -->
+  <script src="script/checkInternetConnection.js"></script>
   <!-- JQUERY -->
   <script src="lib/jquery/jquery-3.7.1.min.js"></script>
   <!-- ALERTS -->

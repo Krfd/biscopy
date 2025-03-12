@@ -17,6 +17,7 @@ $fetchBankName = $checkBnk->fetchAll(PDO::FETCH_OBJ);
 
 if (count($fetchBankName) > 0) {
     echo "exists";
+    exit();
 } else {
 
     $insertBank = $conn->prepare("INSERT INTO bank (bankName, removed, def) VALUES (:bankName, 0, 0)");
@@ -24,3 +25,4 @@ if (count($fetchBankName) > 0) {
     $insertBank->execute();
 }
 echo "added";
+exit();

@@ -1,5 +1,5 @@
 <?php
-ob_start();     
+ob_start();
 error_reporting(0);
 @ini_set('display_errors', 0);
 require("fpdf/fpdf.php");
@@ -202,6 +202,7 @@ $pdf->Cell(40, 10, $branch_status, 0, 0, "L");
 $own_left = $pdf->GetPageWidth() - 75;
 $pdf->SetXY($own_left, $y - 5);
 $pdf->SetFont('', 'BU');
+$pdf->SetX($pdf->GetX() + 2);
 $pdf->Cell(40, 10, $ownership, 0, 0, "L", false, '', 0, 0, 'L'); // Adding padding and separating the borders
 
 $pdf->SetXY(28, $y + 5);
@@ -275,7 +276,10 @@ $y2 = $y + 35;
 $pdf->SetY($y2);
 $pdf->SetXY($x_left, $y2);
 
-$warehouses = ['PALAWAN TTK', 'BUTUAN TTK', 'BACOLOD TTK', 'DAVAO TTK', 'GENSAN WAREHOUSE', 'PAMPANGA WAREHOUSE', 'NEW SITE', 'KAUSWAGAN', 'FUNDIDOR'];
+$warehouseLists = $conn->prepare("SELECT warehouse FROM warehouses");
+$warehouseLists->execute();
+$warehouses = $warehouseLists->fetchAll(PDO::FETCH_COLUMN);
+
 $pdf->SetFont("Arial", "I", 11);
 if ($branch_status == "Warehouse" || ($branch_status == "Transfer" && in_array($branch, $warehouses))) {
     $pdf->Cell(15, 10, "Warehouseman:", 0, 0, "L");
@@ -414,7 +418,7 @@ $city_length = strlen($city);
 $current_city_y = $pdf->GetY();
 
 if ($city_length < 15) {
-        $current_city_y += 3;
+    $current_city_y += 3;
 } elseif ($city_length >= 15 && $city_length < 25) {
     if ($ownership == "Rental") {
         $current_city_y -= 1;
@@ -422,19 +426,24 @@ if ($city_length < 15) {
         $current_city_y += 3;
     }
 } elseif ($city_length == 25) {
-    if($branch_status == "Rental") {
+    if ($branch_status == "Rental") {
         $current_city_y -= 6;
     } else {
         $current_city_y += 3;
     }
-} elseif($city_length > 25) {
-    if($branch_status == "Rental") {
-        $current_city_y -= 6;
+} elseif ($city_length > 25 && $city_length <= 30) {
+    if ($branch_status == "Rental") {
+        $current_city_y += 1;
     } else {
-        $current_city_y += 3;
+        $current_city_y -= 1;
     }
-}
- else {
+} elseif ($city_length > 30 && $city_length < 40) {
+    if ($branch_status == "Rental") {
+        $current_city_y -= 1;
+    } else {
+        $current_city_y += 1;
+    }
+} else {
     $current_city_y -= 2;
 }
 $pdf->SetXY($status_x, $current_city_y);
@@ -443,7 +452,7 @@ $pdf->MultiCell($city_width, $city_height, $city, 0, 'C');
 // BRGY
 $status_x = $pdf->GetPageWidth() - 60;
 $pdf->SetXY($status_x, $y2);
-if (strlen($brgy) > 20) {
+if (strlen($brgy) >= 19) {
     $pdf->SetFont('Arial', 'BU', 7);
 } else {
     $pdf->SetFont('Arial', 'BU', 11);
@@ -458,7 +467,7 @@ $current_y = $pdf->GetY();
 
 if ($text_length < 15) {
     if ($ownership == "Rental") {
-        $current_y += 2;
+        $current_y += 3;
     } else {
         $current_y += 3;
     }
@@ -469,22 +478,21 @@ if ($text_length < 15) {
         $current_y += 3;
     }
 } elseif ($text_length == 25) {
+    $current_y += 3;
+} elseif ($text_length > 25 && $text_length <= 30) {
+    if ($ownership == "Rental") {
         $current_y += 3;
-} elseif($text_length > 25 && $text_length < 40) {
-    if($ownership == "Rental") {
-        $current_y;
     } else {
-        $current_y -= 6;
+        $current_y += 3;
     }
-} elseif($text_length >= 40) {
-    if($ownership == "Rental") {
-        $current_y;
+} elseif ($text_length > 30 && $text_length < 40) {
+    if ($ownership == "Rental") {
+        $current_y += 1;
     } else {
-        $current_y -= 3;
+        $current_y;
     }
-}
-else {
-    $current_y -= 2;
+} else {
+    $current_y -= 1;
 }
 $pdf->SetXY($status_x, $current_y);
 $pdf->MultiCell($brgy_width, $line_height, $brgy, 0, 'C');
@@ -537,7 +545,7 @@ $st_length = strlen($st);
 $st_y = 10;
 
 if ($st_length < 15) {
-        $st_y += 1;
+    $st_y += 1;
 } elseif ($st_length >= 15 && $st_length < 25) {
     if ($ownership == "Rental") {
         $st_y -= 2;
@@ -545,15 +553,14 @@ if ($st_length < 15) {
         $st_y += 3;
     }
 } elseif ($st_length == 25) {
-        if($ownership == "Rental") {
-            $st_y += 1;
-        } else {
-            $st_y += 1;
-        }
-} elseif($st_length > 25) {
+    if ($ownership == "Rental") {
+        $st_y += 1;
+    } else {
+        $st_y += 1;
+    }
+} elseif ($st_length > 25) {
     $st_y -= 6;
-}
-else {
+} else {
     $st_y -= 2;
 }
 

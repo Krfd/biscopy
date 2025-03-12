@@ -95,7 +95,9 @@ try {
     $manager = $_POST['manager'];
     $user_id = $_POST['user_id'];
     $branch = isset($_POST['warehouse']) ? $_POST['warehouse'] : (isset($_POST['transferBranch']) ? $_POST['transferBranch'] : (isset($_POST['branch']) ? $_POST['branch'] : ''));
-    $warehouses = ['PALAWAN TTK', 'BUTUAN TTK', 'BACOLOD TTK', 'DAVAO TTK', 'GENSAN WAREHOUSE', 'PAMPANGA WAREHOUSE', 'NEW SITE', 'KAUSWAGAN', 'FUNDIDOR'];
+    $warehouseLists = $conn->prepare("SELECT warehouse FROM warehouses");
+    $warehouseLists->execute();
+    $warehouses = $warehouseLists->fetchAll(PDO::FETCH_COLUMN);
 
     // VALIDATE BRANCH
     $checkBranch = $conn->prepare("SELECT branch FROM form WHERE branch = :branch AND status != 'Rejected'");

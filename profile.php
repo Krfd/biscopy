@@ -373,7 +373,8 @@ if (isset($_POST['upload'])) {
             </div>
         </main>
     </section>
-
+    <!-- CHECK INTERNET CONNECTION -->
+    <script src="script/checkInternetConnection.js"></script>
     <!-- JQUERY -->
     <script src="lib/jquery/jquery-3.7.1.min.js"></script>
     <!-- DATATABLES -->

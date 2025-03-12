@@ -142,7 +142,9 @@ include("config.php");
 
             $status = $form->status;
 
-            $warehouses = ['PALAWAN TTK', 'BUTUAN TTK', 'BACOLOD TTK', 'DAVAO TTK', 'GENSAN WAREHOUSE', 'PAMPANGA WAREHOUSE', 'NEW SITE', 'KAUSWAGAN', 'FUNDIDOR'];
+            $warehouseLists = $conn->prepare("SELECT warehouse FROM warehouses");
+            $warehouseLists->execute();
+            $warehouses = $warehouseLists->fetchAll(PDO::FETCH_COLUMN);
     ?>
             <div class="d-block mx-auto dark-slate pt-md-5">
                 <div class="d-flex justify-content-between align-items-center py-4 py-md-0 px-3 px-md-0">

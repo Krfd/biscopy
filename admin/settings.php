@@ -601,7 +601,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
                                 <h3 class="fw-bold text-secondary-emphasis">Banks</h3>
                                 <button class="btn btn-sm bg-danger-subtle btn-danger text-danger-emphasis" data-bs-toggle="modal" data-bs-target="#payment">Trash</button>
                             </div>
-                            <form action="config.php" method="post">
+                            <form id="addBank" method="post">
                                 <div class="d-block d-md-flex justify-content-start align-items-baseline gap-2">
                                     <div class="col">
                                         <input type="text" name="bank" class="form-control" id="inputBank" placeholder="Enter Bank" pattern="[A-Za-z\s]+" title="Only letters and white spaces are allowed." required>
@@ -641,7 +641,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
                                 <h3 class="fw-bold text-secondary-emphasis">Telco</h3>
                                 <button class="btn btn-sm bg-danger-subtle btn-danger text-danger-emphasis" data-bs-toggle="modal" data-bs-target="#telco">Trash</button>
                             </div>
-                            <form action="config.php" method="post">
+                            <form id="addTelco" method="post">
                                 <div class="d-block d-md-flex justify-content-start align-items-baseline gap-2">
                                     <div class="col">
                                         <input type="text" name="telco" class="form-control" id="inputTelco" placeholder="Enter Telco" pattern="[A-Za-z\s]+" title="Only letters and white spaces are allowed." required>
@@ -701,7 +701,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
                                         </select>
                                         <input type="number" class="form-select" name="month" id="month" value="3" min="3" max="50" oninput="validateInput(event)" required>
                                     </div>
-                                    <button type="submit" name="addMonth" id="monthBtn" class="btn btn-primary mt-3 mt-md-0 col-12 col-md-auto ms-auto"><i class="bi bi-plus-lg"></i> Add</button>
+                                    <button type="submit" name="addMonth" id="addDateBtn" class="btn btn-primary mt-3 mt-md-0 col-12 col-md-auto ms-auto"><i class="bi bi-plus-lg"></i> Add</button>
                                 </div>
                             </form>
                             <!-- FOR DISPLAY ONLY -->
@@ -818,7 +818,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
                                             ?>
                                         </select>
                                     </div>
-                                    <button type="submit" name="addArea" class="btn btn-primary mt-3 mt-md-0 col-12 col-md-auto ms-auto" id="bankBtn"><i class="bi bi-plus-lg"></i>Add</button>
+                                    <button type="submit" id="addAreaBtn" class="btn btn-primary mt-3 mt-md-0 col-12 col-md-auto ms-auto" id="bankBtn"><i class="bi bi-plus-lg"></i>Add</button>
                                 </div>
                             </form>
                             <!-- FOR DISPLAY ONLY-->
@@ -845,47 +845,6 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
                             </ul>
                         </div>
                     </div>
-                    <!-- REGIONS -->
-                    <!-- <div class="tab-pane fade col-md-6" id="regions" role="tabpanel" aria-labelledby="regions-tab">
-                        <div>
-                            <div class="mt-3 d-flex justify-content-between align-items-baseline pb-2 mb-3">
-                                <h3 class="fw-bold text-secondary-emphasis">Regions</h3>
-                                <button class="btn btn-sm bg-danger-subtle btn-danger text-danger-emphasis" data-bs-toggle="modal" data-bs-target="#regions">Trash</button>
-                            </div>
-                            <form action="config.php" method="post">
-                                <div class="d-block d-md-flex justify-content-start align-items-baseline gap-2">
-                                    <div class="col">
-                                        <input type="text" name="region" class="form-control" id="inputRegion" placeholder="Enter region" pattern="[A-Za-z\s]+" title="Only letters and white spaces are allowed." required>
-                                    </div>
-                                    <button type="submit" name="addRegion" id="regionBtn" class="btn btn-primary mt-3 mt-md-0 col-12 col-md-auto ms-auto"><i class="bi bi-plus-lg"></i> Add</button>
-                                </div>
-                            </form>
-                            <ul class="list-group list-group-flush mt-3 mt-md-2 gap-2 overflow-y-auto" style="height: 250px">
-                                <?php
-
-                                // $regions = $conn->query("SELECT region FROM regionlist ORDER BY region");
-                                // $regions->execute();
-
-                                // $fetchRegion = $regions->fetchAll(PDO::FETCH_OBJ);
-
-                                // if (count($fetchRegion) > 0) {
-                                //     foreach ($fetchRegion as $region) {
-                                //         $region = $region->region;
-
-                                //         echo '<li class="list-group-item list-group-item-primary"> ' . $region . '<div class="float-end d-flex gap-2">
-                                //         <button class="btn btn-sm btn-primary"><i class="bi bi-pencil-square" style="cursor: pointer" data-bs-toggle="modal" data-bs-target="#rename_"></i></button>
-                                //         <button class="btn btn-sm btn-danger"><i class="bi bi-trash3 remove-region" style="cursor: pointer" data-id="" data-bs-toggle="tooltip" title="Remove"></i></button>
-                                //         </div>
-                                //         </li>';
-                                //     }
-                                // } else {
-                                //     echo '<li class="list-group-item list-group-item-secondary">No Region</li>';
-                                // }
-                                ?>
-                            </ul>
-                        </div>
-                        <hr>
-                    </div> -->
                     <!-- REGIONS -->
                     <div class="tab-pane fade col-md-6" id="regions" role="tabpanel" aria-labelledby="regions-tab">
                         <div class="min-vh-100" id="regionContainer">

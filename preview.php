@@ -92,7 +92,9 @@ $token = hash_hmac('sha256', 'For new form', $key);
             $whsman = $whsman ? $whsman : '';
             $whsman_contact = $whsman_contact ? $whsman_contact : '';
 
-            $warehouses = ['PALAWAN TTK', 'BUTUAN TTK', 'BACOLOD TTK', 'DAVAO TTK', 'GENSAN WAREHOUSE', 'PAMPANGA WAREHOUSE', 'NEW SITE', 'KAUSWAGAN', 'FUNDIDOR'];
+            $warehouseLists = $conn->prepare("SELECT warehouse FROM warehouses");
+            $warehouseLists->execute();
+            $warehouses = $warehouseLists->fetchAll(PDO::FETCH_COLUMN);
 
             $company = $data->company;
             $prprty = $data->property;
@@ -204,7 +206,9 @@ $token = hash_hmac('sha256', 'For new form', $key);
 
             $dissect = explode(", ", $landmark);
 
-            $warehouses = ['PALAWAN TTK', 'BUTUAN TTK', 'BACOLOD TTK', 'DAVAO TTK', 'GENSAN WAREHOUSE', 'PAMPANGA WAREHOUSE', 'NEW SITE', 'KAUSWAGAN', 'FUNDIDOR'];
+            $warehouseLists = $conn->prepare("SELECT warehouse FROM warehouses");
+            $warehouseLists->execute();
+            $warehouses = $warehouseLists->fetchAll(PDO::FETCH_COLUMN);
         }
     }
     ?>
@@ -587,6 +591,8 @@ $token = hash_hmac('sha256', 'For new form', $key);
         </form>
     </div>
     <?php include("layout/footer.php") ?>
+    <!-- CHECK INTERNET CONNECTION -->
+    <script src="script/checkInternetConnection.js"></script>
     <!-- AUTO LOGOUT -->
     <script src="script/autoLogout.js"></script>
     <script>
