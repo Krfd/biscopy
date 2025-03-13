@@ -483,7 +483,7 @@ if ($text_length < 15) {
     if ($ownership == "Rental") {
         $current_y += 3;
     } else {
-        $current_y += 3;
+        $current_y += 1;
     }
 } elseif ($text_length > 30 && $text_length < 40) {
     if ($ownership == "Rental") {
@@ -1008,144 +1008,145 @@ if ($remarksWidth > $availableWidth) {
     // Set total height for single-line remarks
     $totalHeight = 5; // Height for the single line
 }
+if ($status != 'Rejected') {
+    // NEW PAGE FOR IMAGES
+    $pdf->SetTopMargin(0);
+    $pdf->AddPage();
+    $imagePath = "icons/header-logo.png";
+    $imageWidth = 40;
+    $imageHeight = 0;
 
-// NEW PAGE FOR IMAGES
-$pdf->SetTopMargin(0);
-$pdf->AddPage();
-$imagePath = "icons/header-logo.png";
-$imageWidth = 40;
-$imageHeight = 0;
+    // Calculate the X position to center the image
+    $pageWidth = $pdf->GetPageWidth();
+    $x = ($pageWidth - $imageWidth) / 2;
 
-// Calculate the X position to center the image
-$pageWidth = $pdf->GetPageWidth();
-$x = ($pageWidth - $imageWidth) / 2;
+    // Set Y position for the image
+    $y = 5;
 
-// Set Y position for the image
-$y = 5;
+    $pdf->Image($imagePath, $x, $y, $imageWidth, $imageHeight);
+    $pdf->SetY($pdf->GetY() + $imageHeight + 5);
 
-$pdf->Image($imagePath, $x, $y, $imageWidth, $imageHeight);
-$pdf->SetY($pdf->GetY() + $imageHeight + 5);
+    $pdf->SetY($pdf->GetY() + 30);
+    $pdf->SetFont("Arial", "I", 11);
+    $pdf->Cell(190, 10, "Google Map View:", 0, 1, "L", false, "");
+    $pdf->SetX(110);
+    $pdf->Cell(190, -10, "Front View:", 0, 1, "L", false, "");
 
-$pdf->SetY($pdf->GetY() + 30);
-$pdf->SetFont("Arial", "I", 11);
-$pdf->Cell(190, 10, "Google Map View:", 0, 1, "L", false, "");
-$pdf->SetX(110);
-$pdf->Cell(190, -10, "Front View:", 0, 1, "L", false, "");
+    // FILE DIRECTORIES
+    $dir = "users\\" . $user_id . ' - ' . $manager . "\\" . $user_id . ' - ' . $branch . "\\";
+    $mapView = $dir . 'map\\' . $map;
+    $frontView = $dir . 'front\\' . $front;
+    $rightView = $dir . 'right\\' . $right;
+    $rearView = $dir . 'rear\\' . $rear;
+    $leftView = $dir . 'left\\' . $left;
 
-// FILE DIRECTORIES
-$dir = "users\\" . $user_id . ' - ' . $manager . "\\" . $user_id . ' - ' . $branch . "\\";
-$mapView = $dir . 'map\\' . $map;
-$frontView = $dir . 'front\\' . $front;
-$rightView = $dir . 'right\\' . $right;
-$rearView = $dir . 'rear\\' . $rear;
-$leftView = $dir . 'left\\' . $left;
+    $width = 80;
+    $height = 60;
 
-$width = 80;
-$height = 60;
+    $pdf->Image($mapView, 10, 50, $width, $height);
+    $pdf->SetY($pdf->GetY() + $height + 5);
+    $pdf->Image($frontView, 110, 50, $width, $height);
+    $pdf->SetY($pdf->GetY() + $height + 5);
 
-$pdf->Image($mapView, 10, 50, $width, $height);
-$pdf->SetY($pdf->GetY() + $height + 5);
-$pdf->Image($frontView, 110, 50, $width, $height);
-$pdf->SetY($pdf->GetY() + $height + 5);
+    $pdf->SetY($pdf->GetY() - 50);
+    $pdf->Cell(190, 10, "Right View:", 0, 1, "L", false, "");
+    $pdf->SetX(110);
+    $pdf->Cell(190, -10, "Rear View:", 0, 1, "L", false, "");
+    $pdf->Image($rightView, 10, 130, $width, $height);
+    $pdf->SetY($pdf->GetY() + $height + 5);
+    $pdf->Image($rearView, 110, 130, $width, $height);
+    $pdf->SetY($pdf->GetY() + $height + 5);
 
-$pdf->SetY($pdf->GetY() - 50);
-$pdf->Cell(190, 10, "Right View:", 0, 1, "L", false, "");
-$pdf->SetX(110);
-$pdf->Cell(190, -10, "Rear View:", 0, 1, "L", false, "");
-$pdf->Image($rightView, 10, 130, $width, $height);
-$pdf->SetY($pdf->GetY() + $height + 5);
-$pdf->Image($rearView, 110, 130, $width, $height);
-$pdf->SetY($pdf->GetY() + $height + 5);
+    $pdf->SetY($pdf->GetY() - 50);
+    $pdf->Cell(190, 10, "Left View:", 0, 1, "L", false, "");
+    $pdf->Image($leftView, 10, 210, $width, $height);
+    $pdf->SetY($pdf->GetY() + $height + 5);
 
-$pdf->SetY($pdf->GetY() - 50);
-$pdf->Cell(190, 10, "Left View:", 0, 1, "L", false, "");
-$pdf->Image($leftView, 10, 210, $width, $height);
-$pdf->SetY($pdf->GetY() + $height + 5);
+    // NEW PAGE FOR IMAGES
+    $pdf->SetTopMargin(0);
+    $pdf->AddPage();
+    $imagePath = "icons/header-logo.png";
+    $imageWidth = 40;
+    $imageHeight = 0;
 
-// NEW PAGE FOR IMAGES
-$pdf->SetTopMargin(0);
-$pdf->AddPage();
-$imagePath = "icons/header-logo.png";
-$imageWidth = 40;
-$imageHeight = 0;
+    // Calculate the X position to center the image
+    $pageWidth = $pdf->GetPageWidth();
+    $x = ($pageWidth - $imageWidth) / 2;
 
-// Calculate the X position to center the image
-$pageWidth = $pdf->GetPageWidth();
-$x = ($pageWidth - $imageWidth) / 2;
+    // Set Y position for the image
+    $y = 5;
 
-// Set Y position for the image
-$y = 5;
+    $pdf->Image($imagePath, $x, $y, $imageWidth, $imageHeight);
+    $pdf->SetY($pdf->GetY() + $imageHeight + 5);
 
-$pdf->Image($imagePath, $x, $y, $imageWidth, $imageHeight);
-$pdf->SetY($pdf->GetY() + $imageHeight + 5);
+    $maxWidth = 3;
+    $xPos = 10;
+    $yPos = 40;
+    $imageWidth = 80;
+    $imageHeight = 60;
+    $spacing = 10;
 
-$maxWidth = 3;
-$xPos = 10;
-$yPos = 40;
-$imageWidth = 80;
-$imageHeight = 60;
-$spacing = 10;
+    for ($i = 0; $i < count($lndmrk); $i++) {
+        // Define the full image path
+        $landmarkView = $dir . 'landmark\\' . trim($lndmrk[$i]);
 
-for ($i = 0; $i < count($lndmrk); $i++) {
-    // Define the full image path
-    $landmarkView = $dir . 'landmark\\' . trim($lndmrk[$i]);
+        // Check if the image exists before rendering
+        if (file_exists($landmarkView)) {
+            // Set Y position and render the image
+            $pdf->SetY($yPos);
+            $pdf->SetX($xPos); // Set X position dynamically
 
-    // Check if the image exists before rendering
-    if (file_exists($landmarkView)) {
-        // Set Y position and render the image
-        $pdf->SetY($yPos);
-        $pdf->SetX($xPos); // Set X position dynamically
+            // Render label with dynamic text
+            $pdf->Cell(190, 10, "Landmark " . ($i + 1) . ":", 0, 1, "L", false, "");
 
-        // Render label with dynamic text
-        $pdf->Cell(190, 10, "Landmark " . ($i + 1) . ":", 0, 1, "L", false, "");
+            // Render the image with adjusted Y to avoid overlap with the label
+            $pdf->Image($landmarkView, $xPos, $yPos + 10, $imageWidth, $imageHeight);
 
-        // Render the image with adjusted Y to avoid overlap with the label
-        $pdf->Image($landmarkView, $xPos, $yPos + 10, $imageWidth, $imageHeight);
+            // Update X position for the next image
+            $xPos += $imageWidth + $spacing;
 
-        // Update X position for the next image
-        $xPos += $imageWidth + $spacing;
+            // If the number of images in one row is reached, reset X and move Y to the next row
+            if (($i + 1) % $maxWidth == 0) {
+                $xPos = 10; // Reset X to the starting position
+                $yPos += $imageHeight + $spacing + 10; // Move to the next row (bottom of the first image)
+            }
 
-        // If the number of images in one row is reached, reset X and move Y to the next row
-        if (($i + 1) % $maxWidth == 0) {
-            $xPos = 10; // Reset X to the starting position
-            $yPos += $imageHeight + $spacing + 10; // Move to the next row (bottom of the first image)
+            // If we've placed 2 images in the row, move to the next row for the next image
+            if (($i + 1) % 2 == 0 && ($i + 1) % $maxWidth != 0) {
+                $yPos += $imageHeight + $spacing + 10; // Move to the next row after the 2nd image
+                $xPos = 10; // Reset X to the starting position for the next row
+            }
+        } else {
+            // If image does not exist, print the error message with the full path for debugging
+            $pdf->Cell(190, 10, "Image not found for Landmark " . ($i + 1) . " (Path: " . $landmarkView . ")", 0, 1, "L", false, "");
         }
-
-        // If we've placed 2 images in the row, move to the next row for the next image
-        if (($i + 1) % 2 == 0 && ($i + 1) % $maxWidth != 0) {
-            $yPos += $imageHeight + $spacing + 10; // Move to the next row after the 2nd image
-            $xPos = 10; // Reset X to the starting position for the next row
-        }
-    } else {
-        // If image does not exist, print the error message with the full path for debugging
-        $pdf->Cell(190, 10, "Image not found for Landmark " . ($i + 1) . " (Path: " . $landmarkView . ")", 0, 1, "L", false, "");
     }
-}
-$y = 50;
-if (count($lndmrk) == 3) {
-    $pdf->SetXY(10, $y + 80);
-    $pdf->Cell(20, 145, "Prepared By:", 0, 0, "L");
-} else {
-    $pdf->SetXY(10, $y);
-    $pdf->Cell(20, 170, "Prepared By:", 0, 0, "L");
-}
-$pdf->SetFont("Arial", "", 11);
+    $y = 50;
+    if (count($lndmrk) == 3) {
+        $pdf->SetXY(10, $y + 80);
+        $pdf->Cell(20, 145, "Prepared By:", 0, 0, "L");
+    } else {
+        $pdf->SetXY(10, $y);
+        $pdf->Cell(20, 170, "Prepared By:", 0, 0, "L");
+    }
+    $pdf->SetFont("Arial", "", 11);
 
-$pdf->SetFont('', ''); // Normal font
-if (count($lndmrk) == 3) {
-    $pdf->SetXY(10, $y + 120);
-} else {
-    $pdf->SetXY(10, $y + 50);
+    $pdf->SetFont('', ''); // Normal font
+    if (count($lndmrk) == 3) {
+        $pdf->SetXY(10, $y + 120);
+    } else {
+        $pdf->SetXY(10, $y + 50);
+    }
+    $pdf->SetFont('', 'U'); // Underline font
+    $pdf->Cell(0, 90, $manager, 0, 0, "L");
+    $pdf->SetFont('', '');
+
+    $regionY = $pdf->GetY() + 5;
+    $pdf->SetXY(10, $regionY);
+
+    // Print the region
+    $pdf->Cell(0, 90, $region, 0, 0, "L");
 }
-$pdf->SetFont('', 'U'); // Underline font
-$pdf->Cell(0, 90, $manager, 0, 0, "L");
-$pdf->SetFont('', '');
-
-$regionY = $pdf->GetY() + 5;
-$pdf->SetXY(10, $regionY);
-
-// Print the region
-$pdf->Cell(0, 90, $region, 0, 0, "L");
 
 $width = 80;
 $height = 60;

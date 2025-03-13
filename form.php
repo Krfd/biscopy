@@ -196,19 +196,15 @@ if (isset($_POST['submit'])) {
     }
   }
 
-  $checkBranch = $conn->prepare("SELECT branch FROM form WHERE branch = :branch AND status != 'Rejected'");
+  $checkBranch = $conn->prepare("SELECT branch, status FROM form WHERE branch = :branch AND status != 'Rejected'");
   $checkBranch->bindParam(":branch", $branch);
   $checkBranch->execute();
 
   $countBranch = $checkBranch->fetchAll(PDO::FETCH_OBJ);
 
-  foreach ($countBranch as $doubleBranch) {
-    $double = $doubleBranch->branch;
-
-    if ($branch == $double) {
-      $_SESSION['exists'] = "exists";
-      insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br);
-    }
+  if ($countBranch) {
+    $_SESSION['exists'] = 'exists';
+    insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br);
   }
 
   $province = htmlspecialchars($_POST['prov_code']);
@@ -510,6 +506,7 @@ if (isset($_POST['submit'])) {
   try {
     if (hash_equals($token, $_POST['token'])) {
       if (file_exists($dir)) {
+        // DUPLICATE DIRECTORY || MUST BE CONFIGURED
         $_SESSION['exists'] = "exists";
         try {
           insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br);
@@ -1873,10 +1870,21 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
             </div>
             <script>
               function limitLength(input, maxLength) {
+
                 let value = input.value;
-                if (value.length > maxLength) {
-                  input.value = value.slice(0, maxLength);
+
+                // Restrict the first character to be not zero
+                if (value.length > 0 && value[0] === '0') {
+                  value = value.slice(1);
                 }
+
+                // Limit the length of the input to the maxLength
+                if (value.length > maxLength) {
+                  value = value.slice(0, maxLength);
+                }
+
+                // Update the input value
+                input.value = value;
               }
             </script>
           </div>

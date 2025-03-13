@@ -2455,9 +2455,19 @@ if (isset($_POST['updateForm'])) {
                             <script>
                                 function limitLength(input, maxLength) {
                                     let value = input.value;
-                                    if (value.length > maxLength) {
-                                        input.value = value.slice(0, maxLength);
+
+                                    // Restrict the first character to be not zero
+                                    if (value.length > 0 && value[0] === '0') {
+                                        value = value.slice(1);
                                     }
+
+                                    // Limit the length of the input to the maxLength
+                                    if (value.length > maxLength) {
+                                        value = value.slice(0, maxLength);
+                                    }
+
+                                    // Update the input value
+                                    input.value = value;
                                 }
                             </script>
                         </div>
