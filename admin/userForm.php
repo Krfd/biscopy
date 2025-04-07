@@ -187,6 +187,13 @@ include("config.php");
                 </h1>
                 <form action="config.php" class="d-block mx-auto container p-3 p-lg-5 " method="post" enctype="multipart/form-data">
                     <div class="p-4 border border-1 rounded shadow-sm" style="background-color: rgb(241 245 249);">
+                        <?php
+                        if ($status != 'Rejected') {
+                            if (empty($map) || empty($front) || empty($right) || empty($rear) || empty($left) || empty($landmark)) {
+                                echo '<div class="d-block text-center mt-3 mt-md-5"><h5 class="fw-bold">Note: <span class="text-danger">This branch has been transferred or is in the process of being transferred.</span></h5></div>';
+                            }
+                        }
+                        ?>
                         <div class="container px-0 px-md-5 pt-3 pt-md-5 d-flex justify-content-between align-items-center">
                             <h2 class="fw-bold">Branch Information</h2>
                             <h5 class="fw-semibold text-end clearfix float-end"><span class="d-none d-md-block"><?php echo date("F j, Y") ?></span><span class="d-block d-md-none fs-6"><?php echo date("m-j-y") ?></span></h5>
@@ -473,70 +480,76 @@ include("config.php");
                             </div>
                         </div>
                         <!-- IMAGES -->
-                        <div class="d-block py-md-4 mx-auto d-md-flex flex-wrap gap-5 px-md-4">
+                        <?php if ($status != 'Rejected'): ?>
                             <?php
-                            $dir = "../users/" . $user_id . " - " . $rm . "/" . $user_id . " - " . $branch . "/";
-
-                            $mapView = $dir . 'map/' . $map;
-                            $frontView = $dir . 'front/' . $front;
-                            $rightView = $dir . 'right/' . $right;
-                            $rearView = $dir . 'rear/' . $rear;
-                            $leftView = $dir . 'left/' . $left;
-
-                            function notFound()
-                            {
-                                echo "../notfound.php";
-                            }
+                            if (!empty($map) || !empty($front) || !empty($right) || !empty($rear) || !empty($left) || !empty($landmark)) :
                             ?>
+                                <div class="d-block py-md-4 mx-auto d-md-flex flex-wrap gap-5 px-md-4">
+                                    <?php
+                                    $dir = "../users/" . $user_id . " - " . $rm . "/" . $user_id . " - " . $branch . "/";
 
-                            <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
-                                <h5 class="fw-bold">Google Map View </h5>
-                                <a href="<?php echo $map ? str_replace(' ', '%20', $mapView) : notFound() ?>" target="_blank">
-                                    <img src="<?php echo $mapView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
-                            </div>
-                            <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
-                                <h5 class="fw-bold">Front View </h5>
-                                <a href="<?php echo $front ? str_replace(' ', '%20', $frontView) : notFound() ?>" target="_blank">
-                                    <img src="<?php echo $frontView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
-                            </div>
-                            <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
-                                <h5 class="fw-bold">Right View </h5>
-                                <a href="<?php echo $right ? str_replace(' ', '%20', $rightView) : notFound() ?>" target="_blank">
-                                    <img src="<?php echo $rightView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
-                            </div>
-                            <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
-                                <h5 class="fw-bold">Rear View </h5>
-                                <a href="<?php echo $rear ? str_replace(' ', '%20', $rearView) : notFound() ?>" target="_blank">
-                                    <img src="<?php echo $rearView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
-                            </div>
-                            <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
-                                <h5 class="fw-bold">Left View </h5>
-                                <a href="<?php echo $left ? str_replace(' ', '%20', $leftView) : notFound() ?>" target="_blank">
-                                    <img src="<?php echo $leftView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
-                            </div>
+                                    $mapView = $dir . 'map/' . $map;
+                                    $frontView = $dir . 'front/' . $front;
+                                    $rightView = $dir . 'right/' . $right;
+                                    $rearView = $dir . 'rear/' . $rear;
+                                    $leftView = $dir . 'left/' . $left;
+
+                                    function notFound()
+                                    {
+                                        echo "../notfound.php";
+                                    }
+                                    ?>
+
+                                    <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
+                                        <h5 class="fw-bold">Google Map View </h5>
+                                        <a href="<?php echo $map ? str_replace(' ', '%20', $mapView) : notFound() ?>" target="_blank">
+                                            <img src="<?php echo $mapView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
+                                    </div>
+                                    <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
+                                        <h5 class="fw-bold">Front View </h5>
+                                        <a href="<?php echo $front ? str_replace(' ', '%20', $frontView) : notFound() ?>" target="_blank">
+                                            <img src="<?php echo $frontView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
+                                    </div>
+                                    <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
+                                        <h5 class="fw-bold">Right View </h5>
+                                        <a href="<?php echo $right ? str_replace(' ', '%20', $rightView) : notFound() ?>" target="_blank">
+                                            <img src="<?php echo $rightView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
+                                    </div>
+                                    <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
+                                        <h5 class="fw-bold">Rear View </h5>
+                                        <a href="<?php echo $rear ? str_replace(' ', '%20', $rearView) : notFound() ?>" target="_blank">
+                                            <img src="<?php echo $rearView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
+                                    </div>
+                                    <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
+                                        <h5 class="fw-bold">Left View </h5>
+                                        <a href="<?php echo $left ? str_replace(' ', '%20', $leftView) : notFound() ?>" target="_blank">
+                                            <img src="<?php echo $leftView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
+                                    </div>
 
 
-                            <?php
+                                    <?php
 
-                            $start = 2;
-                            $arr = [];
+                                    $start = 2;
+                                    $arr = [];
 
-                            foreach ($dissect as $index => $item) {
-                                $arr[$start + $index] = $dissect;
-                                $landmark = $dir . '/landmark/' . $item;
-                                $landmark ? $landmark : notFound();
-                            ?>
-                                <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
-                                    <h5 class="fw-bold">Landmark <?php echo $index + 1 ?> </h5>
-                                    <a href="<?php echo $landmark ? str_replace(' ', '%20', $landmark) : notFound() ?>" target="_blank">
-                                        <img src="<?php echo $landmark ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" />
-                                    </a>
+                                    foreach ($dissect as $index => $item) {
+                                        $arr[$start + $index] = $dissect;
+                                        $landmark = $dir . '/landmark/' . $item;
+                                        $landmark ? $landmark : notFound();
+                                    ?>
+                                        <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
+                                            <h5 class="fw-bold">Landmark <?php echo $index + 1 ?> </h5>
+                                            <a href="<?php echo $landmark ? str_replace(' ', '%20', $landmark) : notFound() ?>" target="_blank">
+                                                <img src="<?php echo $landmark ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" />
+                                            </a>
+                                        </div>
+                                    <?php
+                                    }
+                                    ?>
+
                                 </div>
-                            <?php
-                            }
-                            ?>
-
-                        </div>
+                            <?php endif; ?>
+                        <?php endif; ?>
                         <div class="d-block py-md-4 mx-auto d-md-flex flex-wrap gap-4 px-md-5">
                             <?php
 
@@ -544,7 +557,6 @@ include("config.php");
                                 <h3 class="fw-bold">Remarks: </h3>
                                 <p class="fw-semibold wrap">' . $wrap . '</p>
                                 </div>';
-
                             ?>
                         </div>
                 </form>
@@ -561,6 +573,8 @@ include("config.php");
     <script src="../lib/sweetalert/dist/sweetalert2.all.min.js"></script>
     <!-- AUTO LOGOUT -->
     <script src="js/autoLogout.js"></script>
+    <!-- CHECK INTERNET CONNECTION -->
+    <script src="js/checkAdminInternetConnection.js"></script>
 
     <script>
         $(document).ready(function() {
@@ -617,9 +631,25 @@ include("config.php");
                                             title: "Proposal was not approved. Please try again.",
                                             title: response,
                                             iconColor: "#dc3545",
-                                        }).then(() => {
-                                            location.reload();
-                                        });
+                                        })
+                                        break;
+                                    case "warehouse":
+                                        Swal.fire({
+                                            icon: "error",
+                                            title: "Unavailable Location",
+                                            text: "There is an existing warehouse in this address.",
+                                            iconColor: "#dc3545",
+                                            confirmButtonText: "OKAY"
+                                        })
+                                        break;
+                                    case "branch":
+                                        Swal.fire({
+                                            icon: "error",
+                                            title: "Unavailable Location",
+                                            text: "There is an existing branch in this address.",
+                                            iconColor: "#dc3545",
+                                            confirmButtonText: "OKAY"
+                                        })
                                         break;
                                     default:
                                         Swal.fire({

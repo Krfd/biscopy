@@ -10,12 +10,12 @@ function errorHandler($errno, $errstr, $errfile, $errline)
 set_error_handler("errorHandler");
 
 $servername = "192.168.101.68";
-$db = "IAP_BPHUB";
+$db = "BPHUB_TEST";
 $username = "sa";
 $password = "SB1Admin";
 
 try {
-    $conn = new PDO("sqlsrv:server=$servername;database=IAP_BPHUB;TrustServerCertificate=true", $username, $password);
+    $conn = new PDO("sqlsrv:server=$servername;database=BPHUB_TEST;TrustServerCertificate=true", $username, $password);
     $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 } catch (PDOException $e) {
     die("Connection failed: " . $e->getMessage());
@@ -54,7 +54,7 @@ try {
     $currentMonth = date("F");
     $currentYear = date("Y");
 
-    $currentMonthAndYear = date("F Y");
+    // $currentMonthAndYear = date("F Y");
 
     if ($fetchTargetDate) {
         foreach ($fetchTargetDate as $target) {

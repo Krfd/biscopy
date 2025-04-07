@@ -3,9 +3,6 @@ $(document).ready(function () {
     e.preventDefault();
     var loginData = $(this).serialize();
 
-    var loginButton = document.getElementById("loginButton");
-    loginButton.disabled = true;
-
     $.ajax({
       type: "POST",
       url: "./login_process.php",
@@ -16,11 +13,12 @@ $(document).ready(function () {
             Swal.fire({
               icon: "success",
               iconColor: "#28a745",
-              title: "Logged in successfully!",
+              title: "Logging in",
               text: "Please wait...",
               timer: 2000,
               timerProgressBar: true,
               showConfirmButton: false,
+              allowOutsideClick: false,
               willClose: () => {
                 window.location = "./home.php";
               },
@@ -35,11 +33,12 @@ $(document).ready(function () {
             Swal.fire({
               icon: "success",
               iconColor: "#28a745",
-              title: "Logged in successfully!",
+              title: "Logging in",
               text: "Please wait...",
               timer: 2000,
               timerProgressBar: true,
               showConfirmButton: false,
+              allowOutsideClick: false,
               willClose: () => {
                 window.location = "./admin/userProposals.php";
               },
@@ -57,9 +56,8 @@ $(document).ready(function () {
               text: "Please verify the details and try again.",
               confirmButtonText: "Try again",
               confirmButtonColor: "#d33",
-            }).then(() => {
-              location.reload();
-            });
+              allowOutsideClick: false,
+            })
             break;
           case "banned":
             Swal.fire({
@@ -68,9 +66,8 @@ $(document).ready(function () {
               text: "For more assistance, please contact the system's administrator.",
               confirmButtonText: "OKAY",
               confirmButtonColor: "#d33",
-            }).then(() => {
-              location.reload();
-            });
+              allowOutsideClick: false,
+            })
             break;
           case "unknown":
             Swal.fire({
@@ -79,9 +76,8 @@ $(document).ready(function () {
               text: "Please verify the details and try again.",
               confirmButtonText: "OKAY",
               confirmButtonColor: "#d33",
-            }).then(() => {
-              location.reload();
-            });
+              allowOutsideClick: false,
+            })
             break;
           case "invalidcsrf":
             location.href = "./config.php?logout=true";
@@ -92,9 +88,8 @@ $(document).ready(function () {
               title: res,
               confirmButtonText: "OKAY",
               confirmButtonColor: "#d33",
-            }).then(() => {
-              location.reload();
-            });
+              allowOutsideClick: false,
+            })
         }
       },
     });

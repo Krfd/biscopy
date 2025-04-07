@@ -1,3 +1,70 @@
+// ADD COMPANY
+$(document).ready(function () {
+  $("#addCompany").submit(function (e) {
+    e.preventDefault();
+    var company = $(this).serialize();
+
+    $.ajax({
+      type: "POST",
+      url: "./function/addCompany.php",
+      data: company,
+      success: function (res) {
+        sessionStorage.setItem("scrollToCompany", `companyContainer`);
+        switch (res) {
+          case "added":
+            Swal.fire({
+              icon: "success",
+              iconColor: "#28a745",
+              title: "Success!",
+              text: "Company has been added",
+              confirmButtonColor: "#67CC65",
+              confirmButtonText: "Continue",
+              allowOutsideClick: false,
+              timer: 2000,
+              timerProgressBar: true,
+              showConfirmButton: false,
+              willClose: () => {
+                location.reload();
+              },
+              customClass: {
+                popup: "small-alert",
+                title: "small-title",
+                content: "small-content",
+              },
+            });
+            break;
+          case "exists":
+            Swal.fire({
+              icon: "error",
+              title: "Company already exists",
+              text: "Please try again",
+              timer: 2000,
+              timerProgressBar: true,
+              showConfirmButton: false,
+              allowOutsideClick: false,
+              customClass: {
+                popup: "small-alert",
+                title: "small-title",
+                content: "small-content",
+              },
+            }).then(() => {
+              Swal.close();
+            });
+            break;
+          default:
+            Swal.fire({
+              icon: "error",
+              title: res,
+              confirmButtonText: "Try again",
+              confirmButtonColor: "#d33",
+              allowOutsideClick: false,
+            })
+        }
+      },
+    });
+  });
+});
+
 // ADD BANK
 $(document).ready(function () {
   $("#addBank").submit(function (e) {
@@ -22,6 +89,7 @@ $(document).ready(function () {
               text: "Bank has been added",
               confirmButtonColor: "#67CC65",
               confirmButtonText: "Continue",
+              allowOutsideClick: false,
               timer: 2000,
               timerProgressBar: true,
               showConfirmButton: false,
@@ -43,6 +111,7 @@ $(document).ready(function () {
               timer: 2000,
               timerProgressBar: true,
               showConfirmButton: false,
+              allowOutsideClick: false,
               customClass: {
                 popup: "small-alert",
                 title: "small-title",
@@ -58,6 +127,7 @@ $(document).ready(function () {
               title: res,
               confirmButtonText: "Try again",
               confirmButtonColor: "#d33",
+              allowOutsideClick: false,
             }).then(() => {
               location.reload();
             });
@@ -94,6 +164,7 @@ $(document).ready(function () {
               timer: 2000,
               timerProgressBar: true,
               showConfirmButton: false,
+              allowOutsideClick: false,
               willClose: () => {
                 location.reload();
               },
@@ -112,6 +183,7 @@ $(document).ready(function () {
               timer: 2000,
               timerProgressBar: true,
               showConfirmButton: false,
+              allowOutsideClick: false,
               customClass: {
                 popup: "small-alert",
                 title: "small-title",
@@ -127,6 +199,7 @@ $(document).ready(function () {
               title: res,
               confirmButtonText: "Try again",
               confirmButtonColor: "#d33",
+              allowOutsideClick: false,
             }).then(() => {
               location.reload();
             });
@@ -163,6 +236,7 @@ $(document).ready(function () {
               timer: 2000,
               timerProgressBar: true,
               showConfirmButton: false,
+              allowOutsideClick: false,
               willClose: () => {
                 location.reload();
               },
@@ -181,6 +255,7 @@ $(document).ready(function () {
               timer: 2000,
               timerProgressBar: true,
               showConfirmButton: false,
+              allowOutsideClick: false,
             }).then(() => {
               location.reload();
             });
@@ -191,6 +266,7 @@ $(document).ready(function () {
               title: res,
               confirmButtonText: "Try again",
               confirmButtonColor: "#d33",
+              allowOutsideClick: false,
             }).then(() => {
               location.reload();
             });
@@ -227,6 +303,7 @@ $(document).ready(function () {
               timer: 2000,
               timerProgressBar: true,
               showConfirmButton: false,
+              allowOutsideClick: false,
               willClose: () => {
                 location.reload();
               },
@@ -245,6 +322,7 @@ $(document).ready(function () {
               timer: 2000,
               timerProgressBar: true,
               showConfirmButton: false,
+              allowOutsideClick: false,
             }).then(() => {
               location.reload();
             });
@@ -255,6 +333,7 @@ $(document).ready(function () {
               title: res,
               confirmButtonText: "Try again",
               confirmButtonColor: "#d33",
+              allowOutsideClick: false,
             }).then(() => {
               location.reload();
             });
@@ -291,6 +370,7 @@ $(document).ready(function () {
               timer: 2000,
               timerProgressBar: true,
               showConfirmButton: false,
+              allowOutsideClick: false,
               willClose: () => {
                 location.reload();
               },
@@ -309,6 +389,7 @@ $(document).ready(function () {
               timer: 2000,
               timerProgressBar: true,
               showConfirmButton: false,
+              allowOutsideClick: false,
               customClass: {
                 popup: "small-alert",
                 title: "small-title",
@@ -324,6 +405,7 @@ $(document).ready(function () {
               title: res,
               confirmButtonText: "Try again",
               confirmButtonColor: "#d33",
+              allowOutsideClick: false,
             }).then(() => {
               location.reload();
             });
@@ -340,6 +422,7 @@ $(document).ready(function () {
   const telcoToScroll = sessionStorage.getItem("scrollToTelco");
   const bankToScroll = sessionStorage.getItem("scrollToBank");
   const regionToScroll = sessionStorage.getItem("scrollToRegion");
+  const companyToScoll = sessionStorage.getItem("scrollToCompany")
 
   if (areaToScroll) {
     const element = document.getElementById(areaToScroll);
@@ -394,5 +477,16 @@ $(document).ready(function () {
       });
     }
     sessionStorage.removeItem("scrollToRegion");
+  }
+
+  if(companyToScoll) {
+    const element = document.getElementById(companyToScoll);
+    if(element) {
+      element.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      })
+    }
+    sessionStorage.removeItem("scrollToCompany")
   }
 });

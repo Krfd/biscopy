@@ -9,7 +9,7 @@ $forgotToken = hash_hmac('sha256', 'For forgot password', $forgotKey);
 // connection configuration
 
 $servername = "192.168.101.68";
-$db = "IAP_BPHUB";
+$db = "BPHUB_TEST";
 $username = "sa";
 $password = "SB1Admin";
 
@@ -110,7 +110,7 @@ try {
             <div>
                 <span class="text-primary-emphasis"><strong>BPHUB</strong> | Login</span>
                 <br>
-                <small>"Growth Through Expansion."</small>
+                <small><i>"Growth Through Expansion"</i></small>
             </div>
         </div>
         <form class="mx-auto d-block form border-1 p-3 mt-2 rounded" id="login" method="post">

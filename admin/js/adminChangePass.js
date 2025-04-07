@@ -3,8 +3,6 @@ $(document).ready(function () {
         e.preventDefault();
 
         const change = $(this).serialize();
-        const savePassBtn = document.getElementById("savePassBtn");
-        savePassBtn.disabled = true;
 
         var myModal = new bootstrap.Modal(document.getElementById("modal"));
 
@@ -23,6 +21,7 @@ $(document).ready(function () {
                             timer: 2000,
                             timerProgressBar: true,
                             showConfirmButton: false,
+                            allowOutsideClick: false,
                             willClose: () => {
                             myModal.hide();
                             location.reload();
@@ -41,9 +40,7 @@ $(document).ready(function () {
                             text: "Please enter a valid username or password",
                             confirmButtonText: "Try again",
                             confirmButtonColor: "#d33",
-                        }).then(() => {
-                            location.reload();
-                        });
+                        })
                         break;
                     default:
                         Swal.fire({

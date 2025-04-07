@@ -3,8 +3,8 @@ $(document).ready(function () {
         e.preventDefault();
 
         const forgotData = $(this).serialize();
-        const forgotBtn = document.getElementById("forgotBtn");
-        forgotBtn.disabled = true;
+        // const forgotBtn = document.getElementById("forgotBtn");
+        // forgotBtn.disabled = true;
 
         $.ajax({
             type: "POST",
@@ -21,6 +21,7 @@ $(document).ready(function () {
                             timer: 2000,
                             timerProgressBar: true,
                             showConfirmButton: false,
+                            allowOutsideClick: false,
                             willClose: () => {
                                 window.location = "./admin/super_proposals.php";
                             },
@@ -38,9 +39,7 @@ $(document).ready(function () {
                             text: "Please enter a valid credentials.",
                             confirmButtonText: "OKAY",
                             confirmButtonColor: "#d33",
-                        }).then(() => {
-                            location.reload();
-                        });
+                        })
                         break;
                     case "unknown":
                         Swal.fire({
@@ -49,9 +48,7 @@ $(document).ready(function () {
                             text: "Please enter a valid credential.",
                             confirmButtonText: "Try again",
                             confirmButtonColor: "#d33",
-                        }).then(() => {
-                            location.reload();
-                        });
+                        })
                         break;
                     case "unrecognized":
                         Swal.fire({
@@ -60,9 +57,7 @@ $(document).ready(function () {
                             text: "Please enter a valid credential.",
                             confirmButtonText: "Try again",
                             confirmButtonColor: "#d33",
-                        }).then(() => {
-                            location.reload();
-                        });
+                        })
                         break;
                     case "csrf":
                         location.href = "config.php?logout=true";
@@ -74,9 +69,7 @@ $(document).ready(function () {
                             text: "Please try again.",
                             confirmButtonText: "Try again",
                             confirmButtonColor: "#d33",
-                        }).then(() => {
-                            location.reload();
-                        });
+                        })
                 }
             },
         });

@@ -3,7 +3,7 @@
 include("config.php");
 
 $name = trim(htmlspecialchars($_POST['user']));
-if (isset($_POST['user_region'])) {
+if (isset($_POST['user_region']) && !empty($_POST['user_region'])) {
     $region = trim($_POST['user_region']);
 }
 $default = trim(htmlspecialchars($_POST['admin']));
@@ -17,11 +17,19 @@ $userToken = hash_hmac('sha256', 'Set user to admin', $userKey);
 
 try {
     if (hash_equals($userToken, $_POST['userToken'])) {
-        $checkName = $conn->prepare("SELECT rm FROM [user] WHERE rm = :rm");
-        $checkName->bindParam(":rm", $name);
+        $checkName = $conn->prepare("SELECT rm, region FROM [user] WHERE user_id = :user_id");
+        $checkName->bindParam(":user_id", $id);
         $checkName->execute();
 
         $fetchValidation = $checkName->fetchAll(PDO::FETCH_OBJ);
+
+        if (!isset($_POST['user_region']) || empty($_POST['user_region'])) {
+            if (count($fetchValidation) > 0) {
+                if ($role != 'admin') {
+                    $region = $fetchValidation[0]->region;
+                }
+            }
+        }
 
         if (count($fetchValidation) > 1) {
             foreach ($fetchValidation as $recentUser) {
@@ -43,8 +51,6 @@ try {
             if (count($fetchUser) == 1) {
                 $access = $fetchUser[0]->admin;
 
-                $dir = "../../users/" . $id . " - " . $person_name;
-
                 // ADMIN
                 if ($access == 1) {
                     // JUST RENAMING THE ADMIN AND ITS FOLDER
@@ -55,18 +61,8 @@ try {
                         $admin->bindParam(":user_id", $id);
                         $admin->execute();
 
-                        if (file_exists($dir)) {
-                            if (rename($dir, "../../users/" . $id . " - " . $name)) {
-                                echo "success";
-                                exit();
-                            } else {
-                                echo "failed";
-                                exit();
-                            }
-                        } else {
-                            echo "Directory does not exists: " . $dir;
-                            exit();
-                        }
+                        echo "user";
+                        exit();
                     } elseif ($role == "user") {
                         if ($name == $person_name) {
                             $setToUser = $conn->prepare("UPDATE [user] SET admin = 0, region = :region, firstLogin = 1 WHERE user_id = :user_id");
@@ -83,41 +79,18 @@ try {
                             $adminToUser->bindParam(":user_id", $id);
                             $adminToUser->execute();
 
-                            if (file_exists($dir)) {
-                                if (rename($dir, "../../users/" . $id . " - " . $name)) {
-                                    echo "user";
-                                    exit();
-                                } else {
-                                    echo "failed";
-                                    exit();
-                                }
-                            } else {
-                                echo "Directory does not exists: " . $dir;
-                                exit();
-                            }
-                        }
-                    }
-                    // UPDATING THE ADMIN
-                    else {
-                        $adminToUser = $conn->prepare("UPDATE [user] SET admin = 0, rm = :rm, region = :region, firstLogin = 1 WHERE user_id = :user_id");
-                        $adminToUser->bindParam(":rm", $name);
-                        $adminToUser->bindParam(":region", $region);
-                        $adminToUser->bindParam(":user_id", $id);
-                        $adminToUser->execute();
-
-                        if (file_exists($dir)) {
-                            if (rename($dir, "../../users/" . $id . " - " . $name)) {
-                                echo "user";
-                                exit();
-                            } else {
-                                echo "failed";
-                                exit();
-                            }
-                        } else {
-                            echo "Directory does not exists: " . $dir;
+                            echo "user";
                             exit();
                         }
                     }
+                    // UPDATING THE ADMIN
+                    // else {
+                    //     $adminToUser = $conn->prepare("UPDATE [user] SET admin = 0, rm = :rm, region = :region, firstLogin = 1 WHERE user_id = :user_id");
+                    //     $adminToUser->bindParam(":rm", $name);
+                    //     $adminToUser->bindParam(":region", $region);
+                    //     $adminToUser->bindParam(":user_id", $id);
+                    //     $adminToUser->execute();
+                    // }
                 }
                 // END OF ADMIN
                 else {
@@ -129,7 +102,7 @@ try {
                             $updateRegion->bindParam(":user_id", $id);
                             $updateRegion->execute();
 
-                            echo "success";
+                            echo "user";
                             exit();
                         } else {
                             $update = $conn->prepare("UPDATE [user] SET rm = :rm, region = :region, firstLogin = 1 WHERE user_id =:user_id");
@@ -138,18 +111,8 @@ try {
                             $update->bindParam(":user_id", $id);
                             $update->execute();
 
-                            if (file_exists($dir)) {
-                                if (rename($dir, "../../users/" . $id . " - " . $name)) {
-                                    echo "success";
-                                    exit();
-                                } else {
-                                    echo "failed";
-                                    exit();
-                                }
-                            } else {
-                                echo "Directory does not exists: " . $dir;
-                                exit();
-                            }
+                            echo "user";
+                            exit();
                         }
                     } else {
                         $userToAdmin = $conn->prepare("UPDATE [user] SET admin = 1, rm = :rm, region = :region, firstLogin = 1 WHERE user_id = :user_id");
@@ -158,18 +121,8 @@ try {
                         $userToAdmin->bindParam(":user_id", $id);
                         $userToAdmin->execute();
 
-                        if (file_exists($dir)) {
-                            if (rename($dir, "../../users/" . $id . " - " . $name)) {
-                                echo "admin";
-                                exit();
-                            } else {
-                                echo "failed";
-                                exit();
-                            }
-                        } else {
-                            echo "Directory does not exists: " . $dir;
-                            exit();
-                        }
+                        echo "admin";
+                        exit();
                     }
                 }
             }

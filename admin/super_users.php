@@ -107,8 +107,8 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h1 class="modal-title fw-bold text-secondary-emphasis">Create Admin</h1>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h3 class="modal-title fw-bold text-primary-emphasis">Create Admin</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <form id="addAdmin" method="post" class="d-block mx-auto">
@@ -128,7 +128,6 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
             </div>
         </div>
     </div>
-
     <?php
 
     $updateAdmin = $conn->prepare("SELECT user_id, admin, rm, region FROM [user] ORDER BY user_id");
@@ -148,7 +147,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                     <div class="modal-content rounded-3 shadow">
                         <div class="modal-body p-4">
                         <div class="d-flex align-items-center">
-                            <h5 class="text-center fw-bold text-secondary-emphasis text-center">Update User Access</h5>
+                            <h5 class="text-center fw-bold text-secondary-emphasis text-center">Update User</h5>
                             <button class="btn btn-sm btn-close ms-auto" data-bs-dismiss="modal"></button>
                         </div>
                         <form id="setUser_' . $person_id . '" class="mt-3 mb-0" method="post">
@@ -180,7 +179,9 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                 echo '<option value="' . $admin_region . '" selected>No available region</option>';
             }
             // END OF OTHER REGION
-            echo '</select></div><div class="flex nowrap p-0">
+            echo '</select>
+            <label class="form-label">Select a region</label>
+            </div><div class="flex nowrap p-0">
                             <button type="submit" class="btn d-block mx-auto btn-link fs-6 text-decoration-none m-0 mt-3 rounded-0" id="submit_' . $person_id . '">
                                 <strong>Submit</strong>
                             </button>
@@ -270,7 +271,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                         <small id="time"></small>
                     </div>
                 </li>
-                <small class="ms-2" style="font-weight: 400; font-size: .7rem; color: darkgrey">BPHUB Version 1.0</small>
+                <?php include("../version.php") ?>
             </div>
         </div>
     </nav>
@@ -301,7 +302,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
             </div>
         </div>
     </div>
-    <section class="home slate" id="printableArea">
+    <section class="home slate">
         <main class="container-fluid p-0 p-md-3 p-lg-4 pt-3 slate">
             <!-- FLOATING BUTTON -->
             <div class="floating-container">
@@ -316,7 +317,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                     </div>
                 </div>
             </div>
-            <div class="d-flex justify-content-between align-items-end border-bottom border-5 border-secondary mb-3 pb-3 mx-3 mx-md-0 mt-3 pe-3 pe-md-0">
+            <div class="d-flex justify-content-between align-items-center border-bottom border-5 border-secondary mb-3 pb-3 mx-3 mx-md-0 mt-3 pe-3 pe-md-0">
                 <div>
                     <h1 class="fw-bold text-primary-emphasis">Accounts</h1>
                 </div>
@@ -342,7 +343,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                     </thead>
                     <tbody>
                         <?php
-                        $users = $conn->prepare("SELECT user_id, admin, rm, region, profile, disabled, modified FROM [user] ORDER BY user_id");
+                        $users = $conn->prepare("SELECT user_id, admin, rm, region, profile, disabled, modified, resigned FROM [user] ORDER BY user_id");
                         $users->execute();
 
                         $fetch = $users->fetchAll(PDO::FETCH_OBJ);
@@ -355,6 +356,8 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                                 $region = $user->region;
                                 $pp = $user->profile;
                                 $created = date('h:i A - M. j, Y', strtotime($user->modified));
+                                $resigned = $user->resigned;
+                                $resign = '';
 
                                 if ($admin == 0 && empty($region)) {
                                     $userAccess = '<span class="badge bg-primary">Viewer</span>';
@@ -394,13 +397,19 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                                 }
 
                                 $update = '<li><a class="dropdown-item rounded-1 text-primary-emphasis" data-bs-toggle="modal" data-bs-target="#modal_' . $id . '" href="#">Update</a></li>';
+                                $reset = '<li><a class="dropdown-item rounded-1 text-primary-emphasis reset" data-id="' . $id . '" data-user="' . $rm . '" href="#">Reset Password</a></li>';
+                                if ($resigned == 0) {
+                                    $resign = '<li><a class="dropdown-item rounded-1 text-primary-emphasis resign" data-id="' . $id . '" href="#">Remove</a></li>';
+                                }
 
                                 if (empty($region)) {
                                     $region = "HEAD OFFICE";
                                     $update = "";
                                 }
 
-                                echo '<tr>
+                                $rowClass = $resigned == 1 ? 'class="bg-secondary-subtle"' : '';
+
+                                echo '<tr ' . $rowClass . '>
                                         <td>' . $id . '</td>
                                         <td>' . $rm . '</td>
                                         <td><a href="' . $root . '" target="_blank" class="text-decoration-none" data-bs-toggle="tooltip" title="' . $rm . '"><img src="' . $root . '" style="width: 40px; height: 40px; border-radius: 100%" class="border border-2 border-primary object-fit-cover"></a></td>
@@ -410,11 +419,13 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                                         <td>' . $status . '</td>
                                         <td>
                                         <div class="dropdown col-1 rounded-3">
-                                            <i class="bi bi-three-dots fs-5" data-bs-toggle="dropdown" style="cursor:pointer"></i>
-                                            <ul class="dropdown-menu px-1 shadow" style="cursor: pointer">
-                                            ' . $option . $update . '
-                                            </ul>
-                                        </div>
+                                            <i class="bi bi-three-dots fs-5" data-bs-toggle="dropdown" style="cursor:pointer"></i>';
+                                if ($resigned != 1) {
+                                    echo '<ul class="dropdown-menu px-1 shadow" style="cursor: pointer">
+                                            ' . $option . $update . $reset . $resign . '
+                                            </ul>';
+                                }
+                                echo '</div>
                                         </td>
                                     </tr>';
                             }
@@ -444,7 +455,10 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
     <script src="js/updateAccess.js"></script>
     <!-- ADD VIEWER FORM -->
     <script src="js/addViewerForm.js"></script>
-
+    <!-- RESET USER PASSWORD -->
+    <script src="js/resetUserPassword.js"></script>
+    <!-- CHECK INTERNET CONNECTION -->
+    <script src="js/checkInternetConnection.js"></script>
     <script>
         document.addEventListener("DOMContentLoaded", function() {
             // Iterate through each modal (for each user)
@@ -476,7 +490,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                     regionContainer.style.display = 'none'; // Hide region dropdown
                     adminField.style.display = 'block'; // Show the "HEAD OFFICE" input field
 
-                    submitButton.disabled = false
+                    // submitButton.disabled = true
                 } else {
                     // Hide the admin input and show the region select dropdown
                     regionContainer.style.display = 'block'; // Show region dropdown
@@ -503,7 +517,15 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
 
                         if (data && Array.isArray(data) && data.length > 0) {
                             // populateRegionSelect(data, personId);
+
+                            const defaultOption = document.createElement('option');
+                            defaultOption.value = '';
+                            defaultOption.textContent = 'Select region';
+                            defaultOption.selected = true
+                            regionSelect.appendChild(defaultOption);
+
                             data.forEach(region => {
+
                                 const option = document.createElement('option');
                                 option.textContent = region;
                                 option.value = region;
@@ -532,7 +554,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
         }
 
         $("#myTable").DataTable({
-            "pageLength": 500,
+            "pageLength": 100,
         });
 
         // Ensure regions are loaded when modal is opened
@@ -554,6 +576,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
             }
 
             // DISABLE A USER
+
             // Update the account accessibility of the user
             $(".disable").click(function(e) {
                 e.preventDefault();
@@ -570,6 +593,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                     confirmButtonColor: "#45eb45",
                     cancelButtonText: "Cancel",
                     cancelButtonColor: "#dc3545",
+                    allowOutsideClick: false,
                 }).then((result) => {
                     if (result.isConfirmed) {
                         $.ajax({
@@ -587,6 +611,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                                         text: "User has been disabled",
                                         confirmButtonColor: "#67CC65",
                                         confirmButtonText: "Continue",
+                                        allowOutsideClick: false,
                                     }).then(() => {
                                         location.reload();
                                     });
@@ -596,6 +621,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                                         title: res,
                                         confirmButtonColor: "#EB5546",
                                         confirmButtonText: "Try Again",
+                                        allowOutsideClick: false,
                                     }).then(() => {
                                         location.reload();
                                     });
@@ -620,6 +646,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                     confirmButtonColor: "#45eb45",
                     cancelButtonText: "Cancel",
                     cancelButtonColor: "#dc3545",
+                    allowOutsideClick: false,
                 }).then((result) => {
                     if (result.isConfirmed) {
                         $.ajax({
@@ -638,6 +665,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                                         text: "User has been enabled",
                                         confirmButtonColor: "#67CC65",
                                         confirmButtonText: "Continue",
+                                        allowOutsideClick: false,
                                     }).then(() => {
                                         location.reload();
                                     });
@@ -647,6 +675,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                                         title: res,
                                         confirmButtonColor: "#EB5546",
                                         confirmButtonText: "Try Again",
+                                        allowOutsideClick: false,
                                     }).then(() => {
                                         location.reload();
                                     });
@@ -657,43 +686,64 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                 })
             })
 
-            // DISABLE SUBMIT BUTTON WHEN INPUTS IS EMPTY FOR UPDATE PASSWORD
-            const form = document.getElementById("updateSuperAccount");
-            const inputs = form.querySelectorAll("input");
-            const saveBtn = document.getElementById("save");
+            $(".resign").click(function(e) {
+                e.preventDefault();
 
-            function checkForm() {
-                let allFilled = true;
+                var user_id = $(this).attr("data-id");
 
-                inputs.forEach(input => {
-                    if (input.value.trim() === "") {
-                        allFilled = false;
+                Swal.fire({
+                    title: "Remove this user?",
+                    text: "This action will remove the user from the system.",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Confirm",
+                    confirmButtonColor: "#45eb45",
+                    cancelButtonText: "Cancel",
+                    cancelButtonColor: "#dc3545",
+                    allowOutsideClick: false,
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            type: "GET",
+                            url: "function/resigned.php",
+                            data: {
+                                id: user_id
+                            },
+                            success: function(res) {
+
+                                if (res == "done") {
+                                    Swal.fire({
+                                        icon: "success",
+                                        iconColor: "#45eb45",
+                                        title: "Success!",
+                                        text: "User has been removed",
+                                        confirmButtonColor: "# 67 CC65 ",
+                                        confirmButtonText: "Continue",
+                                        allowOutsideClick: false,
+                                    }).then(() => {
+                                        location.reload();
+                                    });
+                                } else {
+                                    Swal.fire({
+                                        icon: "error",
+                                        title: res,
+                                        confirmButtonColor: "#EB5546",
+                                        confirmButtonText: "Try Again",
+                                        allowOutsideClick: false,
+                                    }).then(() => {
+                                        location.reload();
+                                    });
+                                }
+                            }
+                        })
                     }
                 })
-
-                saveBtn.disabled = !allFilled;
-            }
-
-            inputs.forEach(input => {
-                input.addEventListener('input', checkForm);
             })
-
-            checkForm();
 
             const usernameFields = document.querySelectorAll('[id^="user_"]');
 
-            // Function to force uppercase
-            function toUpperCase(event) {
-                event.target.value = event.target.value.toUpperCase();
-            }
-
-            // Attach the toUpperCase function to each username input field
             usernameFields.forEach(function(usernameField) {
-                usernameField.addEventListener('input', toUpperCase);
-            });
 
-            // Ensure submit button is enabled when username is not empty
-            usernameFields.forEach(function(usernameField) {
                 const form = usernameField.closest('form');
                 const submitBtn = form.querySelector('button[type="submit"]');
 
@@ -705,7 +755,6 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                     }
                 }
 
-                // Attach input event to monitor changes
                 usernameField.addEventListener('input', toggleSubmitButton);
             });
 
@@ -723,7 +772,6 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
             }
             // Event listener to monitor changes in the input field
             username.addEventListener('input', checkInput);
-
 
             // FORMATTING VIEWERS INPUT
             document.getElementById('viewer').addEventListener('input', function(e) {
@@ -745,46 +793,14 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
         function toUpperCase(event) {
             const regex = /^[A-Za-z\s]*$/;
 
-            // If input doesn't match the pattern, remove the invalid characters
             if (!regex.test(event.target.value)) {
                 event.target.value = event.target.value.replace(/[^A-Za-z\s]/g, '');
             }
             event.target.value = event.target.value.toUpperCase();
         }
-        // Attach the toUpperCase function to each username input field
         usernameFields.forEach(function(usernameField) {
-
             usernameField.addEventListener('input', toUpperCase);
         });
-
-        // Get the form, all input fields, and the submit button
-        const form = document.getElementById("updateSuperAccount");
-        const inputs = form.querySelectorAll("input");
-        const saveBtn = document.getElementById("save");
-
-        // Function to check if all input fields are filled
-        function checkForm() {
-            let allFilled = true;
-
-            // Loop through all input fields
-            inputs.forEach(input => {
-                // Check if the input field is empty
-                if (input.value.trim() === "") {
-                    allFilled = false;
-                }
-            });
-
-            // Enable/Disable the submit button based on allFilled
-            saveBtn.disabled = !allFilled;
-        }
-
-        // Add event listener to all input fields to call checkForm on 'input' event
-        inputs.forEach(input => {
-            input.addEventListener('input', checkForm);
-        });
-
-        // Initial check to disable the submit button if inputs are empty
-        checkForm();
     </script>
 </body>
 

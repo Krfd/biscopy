@@ -23,6 +23,7 @@ $(document).ready(function () {
                 timer: 2000,
                 timerProgressBar: true,
                 showConfirmButton: false,
+                allowOutsideClick: false,
                 willClose: () => {
                     window.location.href = "super_users.php";
                   },
@@ -40,9 +41,7 @@ $(document).ready(function () {
                 text: "Please check your username or password",
                 confirmButtonText: "Try again",
                 confirmButtonColor: "#d33",
-              }).then(() => {
-                location.reload();
-              });
+              })
               break;
             case "invalidcsrf":
               Swal.fire({
@@ -51,9 +50,7 @@ $(document).ready(function () {
                 text: "Invalid CSRF Token",
                 confirmButtonText: "Try again",
                 confirmButtonColor: "#d33",
-              }).then(() => {
-                location.reload();
-              });
+              })
               break;
             case "exists":
               Swal.fire({
@@ -62,9 +59,7 @@ $(document).ready(function () {
                 text: "Please try other username",
                 confirmButtonText: "Try again",
                             confirmButtonColor: "#d33",
-              }).then(() => {
-                location.reload();
-              });
+              })
             break;
             default:
               Swal.fire({
@@ -72,9 +67,7 @@ $(document).ready(function () {
                 title: res,
                 confirmButtonText: "Try again",
                 confirmButtonColor: "#d33",
-              }).then(() => {
-                location.reload();
-              });
+              })
           }
         },
       });

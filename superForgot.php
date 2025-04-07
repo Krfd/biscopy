@@ -3,7 +3,7 @@
 session_start();
 
 $servername = "192.168.101.68";
-$db = "IAP_BPHUB";
+$db = "BPHUB_TEST";
 $username = "sa";
 $password = "SB1Admin";
 $options = array(

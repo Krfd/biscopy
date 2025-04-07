@@ -2,9 +2,6 @@ $(document).ready(function () {
     $("#addDeptForm").submit(function (e) {
       e.preventDefault();
       var newDept = $(this).serialize();
-
-      const newDeptBtn = document.getElementById("addDeptBtn");
-      newDeptBtn.disabled = true
   
       $.ajax({
         type: "POST",
@@ -23,6 +20,7 @@ $(document).ready(function () {
                 timer: 2000,
                 timerProgressBar: true,
                 showConfirmButton: false,
+                allowOutsideClick: false,
                 willClose: () => {
                     location.reload();
                   },
@@ -43,9 +41,8 @@ $(document).ready(function () {
                 text: "Please try other username",
                 confirmButtonText: "Try again",
                 confirmButtonColor: "#d33",
-              }).then(() => {
-                location.reload();
-              });
+                allowOutsideClick: false,
+              })
             break;
             default:
               Swal.fire({
@@ -53,9 +50,8 @@ $(document).ready(function () {
                 title: res,
                 confirmButtonText: "Try again",
                 confirmButtonColor: "#d33",
-              }).then(() => {
-                location.reload();
-              });
+                allowOutsideClick: false,
+              })
           }
         },
       });

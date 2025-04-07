@@ -172,12 +172,12 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
               <span class="text text-primary ms-2">Proposals</span>
             </a>
           </li>
-          <!-- <li class="nav-link rounded-3">
+          <li class="nav-link rounded-3">
             <a href="drafts.php">
               <i class="ms-3 bi bi-pencil-square fs-3 text-primary-emphasis"></i>
               <span class="text text-primary ms-2">Drafts</span>
             </a>
-          </li> -->
+          </li>
           <li class="nav-link rounded-3">
             <a href="cancelled.php">
               <i class="ms-3 bi bi-archive-fill fs-3 text-primary-emphasis"></i>
@@ -192,7 +192,6 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
           </li>
           <li class="nav-link rounded-3">
             <a href="tasks.php" type="button">
-              <!-- <i class="ms-3 bi bi-list-task fs-3 text-primary-emphasis"></i> -->
               <i class="ms-3 bi bi-person-lines-fill fs-3 text-primary-emphasis"></i>
               <span class="text text-primary ms-2">Tasks</span>
             </a>
@@ -214,7 +213,7 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
             <small id="time"></small>
           </div>
         </li>
-        <small class="ms-2" style="font-weight: 400; font-size: .7rem; color: darkgrey">BPHUB Version 1.0</small>
+        <?php include("version.php") ?>
       </div>
     </div>
   </nav>
@@ -260,7 +259,7 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
       $approved_branch_manager = $approved->branch_manager;
       $approved_branch_status = $approved->branch_status;
       $area = $approved->area;
-      if (isset($approved->target_date)) {
+      if (isset($approved->target_date) && !empty($approved_target_date)) {
         $approved_target_date = date('F d, Y', strtotime($approved->target_date));
       }
       $approved_bm_contact = $approved->bm_contact;
@@ -464,7 +463,7 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
           </div>
         </div>
       </div>
-      <div class="d-flex justify-content-between align-items-end mt-3 pe-3 pe-md-0">
+      <div class="d-flex justify-content-between align-items-center border-bottom border-5 border-secondary mb-3 pb-3 mx-3 mx-md-0 mt-3 pe-3 pe-md-0">
         <div>
           <h1 class="fw-bold ms-3 ms-md-0 text-primary-emphasis">Proposals</h1>
         </div>
@@ -488,7 +487,7 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
           <tbody>
 
             <?php
-            $users = $conn->prepare("SELECT id, user_id, branch, branch_status, target_date, modified, status FROM form WHERE user_id = :user_id AND cancelled != 1 ORDER BY id");
+            $users = $conn->prepare("SELECT id, user_id, branch, branch_status, target_date, modified, mapView, frontView, rightView, rearView, leftView, landmark, status FROM form WHERE user_id = :user_id AND cancelled != 1 ORDER BY id");
             $users->bindParam(":user_id", $user_id);
             $users->execute();
 
@@ -502,6 +501,12 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
                 $file = $user->branch;
                 $state = $user->branch_status;
                 $status = $user->status;
+                $mapImage = $user->mapView;
+                $frontImage = $user->frontView;
+                $rightImage = $user->rightView;
+                $rearImage = $user->rearView;
+                $leftImage = $user->leftView;
+                $landmarkImage = $user->landmark;
                 $modified = date('h:i A - M. j, Y', strtotime($user->modified));
 
                 switch ($status) {
@@ -529,9 +534,11 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
                 switch ($status) {
                   case "Approved":
                     echo '<li><a class="dropdown-item rounded-1 text-primary-emphasis" href="preview.php?form-id=' . $id . '&user-id=' . $user_id . '" file-id=' . $id . '">Open</a></li>';
-                    if ($user->target_date == "" || $user->target_date == NULL) {
-                      echo '<li><a class="dropdown-item rounded-1 text-primary-emphasis" style="cursor:pointer" data-bs-toggle="modal" data-bs-target="#proposal_' . $id . '">Add Target Date</a></li>';
-                    }
+                    // if ($user->target_date == "" || $user->target_date == NULL) {
+                    //   if (!empty($mapImage) || !empty($frontImage) || !empty($rightImage) || !empty($rearImage) || !empty($left) || !empty($landmark)) {
+                    //     echo '<li><a class="dropdown-item rounded-1 text-primary-emphasis" style="cursor:pointer" data-bs-toggle="modal" data-bs-target="#proposal_' . $id . '">Add Target Date</a></li>';
+                    //   }
+                    // }
                     echo '<li><a class="dropdown-item rounded-1 text-primary-emphasis" href="fpdf.php?form-id=' . $id . '&user-id=' . $user_id . '" download>Download</a></li>';
                     break;
                   case "Rejected":
@@ -544,12 +551,6 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
                     <li><a class="dropdown-item rounded-1 text-primary-emphasis" href="preview.php?form-id=' . $id . '&user-id=' . $user_id . '" file-id=' . $id . '">Open</a></li>';
                     break;
                   default:
-
-                    // DISABLED UPDATE
-                    // <li><a class="dropdown-item rounded-1 text-primary-emphasis disabled" aria-disabled="true" href="updateform.php?form-id=' . $id . '&user-id=' . $user_id . '" file-id="' . $id . '">Update</a></li>
-                    // ENABLED UPDATE
-                    // <li><a class="dropdown-item rounded-1 text-primary-emphasis" href="updateform.php?form-id=' . $id . '&user-id=' . $user_id . '" file-id="' . $id . '">Update</a></li>
-
                     echo '<li><a class="dropdown-item rounded-1 text-primary-emphasis" href="preview.php?form-id=' . $id . '&user-id=' . $user_id . '" file-id=' . $id . '">Open</a></li>
                     <li><a class="dropdown-item rounded-1 text-primary-emphasis" href="updateform.php?form-id=' . $id . '&user-id=' . $user_id . '" file-id="' . $id . '">Update</a></li>
                     <li><a class="dropdown-item rounded-1 text-primary-emphasis" href="fpdf.php?form-id=' . $id . '&user-id=' . $user_id . '" download>Download</a></li>
@@ -594,7 +595,9 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
   <script src="script/checkInputs.js"></script>
   <script>
     $(document).ready(function() {
-      $("#myTable").DataTable();
+      $("#myTable").DataTable({
+        "pageLength": 50
+      });
 
       <?php
       // UNSET ALL THE ERROR SESSION
@@ -647,6 +650,7 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
                       iconColor: "#28a745",
                       confirmButtonColor: "#45eb45",
                       confirmButtonText: "Okay",
+                      allowOutsideClick: false,
                     }).then(() => {
                       location.reload();
                     });
@@ -655,10 +659,9 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
                     Swal.fire({
                       icon: "error",
                       title: "Something went wrong",
-                      iconColor: "#dc3545"
-                    }).then(() => function() {
-                      location.reload();
-                    });
+                      iconColor: "#dc3545",
+                      allowOutsideClick: false,
+                    })
                 }
               }
             })
@@ -685,7 +688,8 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
         showCancelButton: true,
         confirmButtonColor: "#3085d6",
         cancelButtonColor: "#d33",
-        confirmButtonText: "Yes"
+        confirmButtonText: "Yes",
+        allowOutsideClick: false,
       }).then((result) => {
         if (result.isConfirmed) {
           const update = $(this).serialize();
@@ -707,6 +711,7 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
                     timer: 2000,
                     timerProgressBar: true,
                     showConfirmButton: false,
+                    allowOutsideClick: false,
                     willClose: () => {
                       location.reload();
                     },
@@ -725,6 +730,7 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
                     timer: 4000,
                     timerProgressBar: true,
                     showConfirmButton: false,
+                    allowOutsideClick: false,
                     customClass: {
                       popup: 'small-alert',
                       title: 'small-title',
@@ -741,10 +747,9 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
                     title: "Something went wrong.",
                     text: "Please try again.",
                     confirmButtonText: "Try again",
+                    allowOutsideClick: false,
                     confirmButtonColor: "#d33",
-                  }).then(() => {
-                    location.reload();
-                  });
+                  })
               }
             },
             error: function(xhr, status, error) {
@@ -754,11 +759,11 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
                 text: "There was an error processing your request. Please try again later.",
                 confirmButtonText: "Try again",
                 confirmButtonColor: "#d33",
-              }).then(() => {
-                location.reload();
-              });
+                allowOutsideClick: false,
+              })
             }
           });
+          updateBtn.disabled = false
         }
       });
     });
@@ -778,49 +783,47 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
       let timerInterval;
       Swal.fire({
         title: "Redirecting",
-        text: "Please wait...",
+        html: "Please wait...", // Removed <b></b> so the number is not shown
         timer: 1000,
         timerProgressBar: true,
         allowOutsideClick: false,
         didOpen: () => {
           Swal.showLoading();
-          const timer = Swal.getPopup().querySelector("b");
-          timerInterval = setInterval(() => {
-            timer.textContent = `${Swal.getTimerLeft()}`;
-          }, 100);
+          timerInterval = setInterval(() => {}, 100); // Keeps timer logic but does nothing
         },
         willClose: () => {
           clearInterval(timerInterval);
         },
       }).then((result) => {
         if (result.dismiss === Swal.DismissReason.timer) {
-
           // Make an AJAX request to delete the user data from the backend
-          fetch('api/delete_persist_data.php', {
-              method: 'POST',
+          fetch("api/delete_persist_data.php", {
+              method: "POST",
               headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
+                "Content-Type": "application/x-www-form-urlencoded",
               },
-              body: 'user_id=' + encodeURIComponent(user_id) // Assuming user_id is defined elsewhere in your script
+              body: "user_id=" + encodeURIComponent(user_id), // Ensure user_id is defined
             })
-            .then(response => response.json())
-            .then(data => {
-              if (data.status === 'success') {
+            .then((response) => response.json())
+            .then((data) => {
+              if (data.status === "success") {
                 // Clear localStorage and redirect
                 localStorage.clear();
                 location.href = "form.php";
               } else {
-                console.error('Failed to delete data:', data.message);
-                Swal.fire('Error', 'An error occurred while clearing your data.', 'error');
+                console.error("Failed to delete data:", data.message);
+                Swal.fire("Error", "An error occurred while clearing your data.", "error");
               }
             })
-            .catch(error => {
-              console.error('Request failed', error);
-              Swal.fire('Error', 'An error occurred during the request.', 'error');
+            .catch((error) => {
+              console.error("Request failed", error);
+              Swal.fire("Error", "An error occurred during the request.", "error");
             });
         }
         localStorage.clear();
       });
+
+
     }
 
     // ADD NEW TARGET DATE FOR APPROVED

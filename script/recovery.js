@@ -20,6 +20,7 @@ $(document).ready(function () {
                         timer: 4000,
                         timerProgressBar: true,
                         showConfirmButton: false,
+                        allowOutsideClick: false,
                         willClose: () => {
                             location.reload();
                         },

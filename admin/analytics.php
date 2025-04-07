@@ -110,7 +110,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
             <small id="time"></small>
           </div>
         </li>
-        <small class="ms-2" style="font-weight: 400; font-size: .7rem; color: darkgrey">BPHUB Version 1.0</small>
+        <?php include("../version.php") ?>
       </div>
     </div>
   </nav>
@@ -216,7 +216,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
           </div>
         </div>
       </div>
-      <div class="d-flex justify-content-between align-items-end border-bottom border-5 border-secondary mb-3 pb-3 mx-4 mx-md-0 mt-3 pe-3 pe-md-0">
+      <div class="d-flex justify-content-between align-items-center border-bottom border-5 border-secondary mb-3 pb-3 mx-4 mx-md-0 mt-3 pe-3 pe-md-0">
         <div>
           <h1 class="fw-bold text-primary-emphasis">Analytics</h1>
         </div>
@@ -226,7 +226,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
       </div>
       <div>
         <div class="row mx-auto">
-          <div class="col-6 col-md-3">
+          <div class="col-6 col-lg-3">
             <div class="card">
               <div class="card-body">
                 <h5 class="card-title"><span class="fw-bold border-end pe-2 text-primary-emphasis">Total Proposals</span></h5>
@@ -249,7 +249,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
               </div>
             </div>
           </div>
-          <div class="col-6 col-md-3">
+          <div class="col-6 col-lg-3">
             <div class="card">
               <div class="card-body">
                 <h5 class="card-title"><span class="fw-bold border-end pe-2 text-success-emphasis">Total Approved</span></h5>
@@ -272,10 +272,10 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
               </div>
             </div>
           </div>
-          <div class="col-6 col-md-3 mt-3 mt-md-0">
+          <div class="col-6 col-lg-3 mt-3 mt-lg-0">
             <div class="card">
               <div class="card-body">
-                <h5 class="card-title"><span class="fw-bold border-end pe-2 text-warning-emphasis">Total Pending</span></h5>
+                <h5 class="card-title"><span class="fw-bold border-end pe-2 text-warning-emphasis">Total Processing</span></h5>
                 <div class="d-flex align-items-center">
                   <div class="bg-warning-subtle shadow-sm rounded-circle d-flex align-items-center justify-content-center" style="padding: 10px 16px">
                     <i class="bi bi-hourglass-split fs-3 text-warning-emphasis"></i>
@@ -295,10 +295,10 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
               </div>
             </div>
           </div>
-          <div class="col-6 col-md-3 mt-3 mt-md-0">
+          <div class="col-6 col-lg-3 mt-3 mt-lg-0">
             <div class="card">
               <div class="card-body">
-                <h5 class="card-title"><span class="fw-bold border-end pe-2 text-danger-emphasis">Total Declined</span></h5>
+                <h5 class="card-title"><span class="fw-bold border-end pe-2 text-danger-emphasis">Total Rejected</span></h5>
                 <div class="d-flex align-items-center">
                   <div class="bg-danger-subtle shadow-sm rounded-circle d-flex align-items-center justify-content-center" style="padding: 10px 16px">
                     <i class="bi bi-clipboard-x-fill fs-3 text-danger-emphasis"></i>
@@ -399,6 +399,8 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
   <script src="js/analytics.js"></script>
   <!-- COUNTER -->
   <script src="js/counter.js"></script>
+  <!-- CHECK INTERNET CONNECTION -->
+  <script src="js/checkAdminInternetConnection.js"></script>
 </body>
 
 </html>

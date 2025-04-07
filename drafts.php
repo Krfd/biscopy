@@ -92,7 +92,6 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
                     </li>
                     <li class="nav-link rounded-3">
                         <a href="tasks.php" type="button">
-                            <!-- <i class="ms-3 bi bi-list-task fs-3 text-primary-emphasis"></i> -->
                             <i class="ms-3 bi bi-person-lines-fill fs-3 text-primary-emphasis"></i>
                             <span class="text text-primary ms-2">Tasks</span>
                         </a>
@@ -153,7 +152,7 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
                     </div>
                 </div>
             </div>
-            <div class="d-flex justify-content-between align-items-end mt-3 pe-3 pe-md-0">
+            <div class="d-flex justify-content-between align-items-center border-bottom border-5 border-secondary mb-3 pb-3 mt-3 mx-3 mx-md-0 pe-3 pe-md-0">
                 <div>
                     <h1 class="fw-bold ms-3 ms-md-0 text-primary-emphasis">Drafts</h1>
                 </div>

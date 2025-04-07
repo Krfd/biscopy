@@ -170,12 +170,12 @@ if (isset($_POST['upload'])) {
                             <span class="text text-primary ms-2">Proposals</span>
                         </a>
                     </li>
-                    <!-- <li class="nav-link rounded-3">
+                    <li class="nav-link rounded-3">
                         <a href="drafts.php">
                             <i class="ms-3 bi bi-pencil-square fs-3 text-primary-emphasis"></i>
                             <span class="text text-primary ms-2">Drafts</span>
                         </a>
-                    </li> -->
+                    </li>
                     <li class="nav-link rounded-3">
                         <a href="cancelled.php">
                             <i class="ms-3 bi bi-archive-fill fs-3 text-primary-emphasis"></i>
@@ -190,7 +190,6 @@ if (isset($_POST['upload'])) {
                     </li>
                     <li class="nav-link rounded-3">
                         <a href="tasks.php" type="button">
-                            <!-- <i class="ms-3 bi bi-list-task fs-3 text-primary-emphasis"></i> -->
                             <i class="ms-3 bi bi-person-lines-fill fs-3 text-primary-emphasis"></i>
                             <span class="text text-primary ms-2">Tasks</span>
                         </a>
@@ -212,7 +211,7 @@ if (isset($_POST['upload'])) {
                         <small id="time"></small>
                     </div>
                 </li>
-                <small class="ms-2" style="font-weight: 400; font-size: .7rem; color: darkgrey">BPHUB Version 1.0</small>
+                <?php include("version.php") ?>
             </div>
         </div>
     </nav>
@@ -252,7 +251,9 @@ if (isset($_POST['upload'])) {
                     </div>
                 </div>
             </div>
-            <h1 class="fw-bold text-primary-emphasis ms-3 ms-md-0 mt-3">Profile</h1>
+            <div class="d-flex justify-content-between align-items-end border-bottom border-5 border-secondary mb-3 pb-3 mx-3 mx-md-0 pe-3 pe-md-0">
+                <h1 class="fw-bold text-primary-emphasis ms-3 ms-md-0 mt-3">Profile</h1>
+            </div>
             <div class="mt-3 px-3 px-md-0 gap-3">
                 <div class="col-xl-4">
                     <div class="card shadow-sm">
@@ -508,7 +509,6 @@ if (isset($_POST['upload'])) {
                     return response.json();
                 })
                 .then(data => {
-                    console.log('Data received:', data); // Log the entire data response from the API
 
                     if (data.error) {
                         console.error('Error in response data:', data.message);
@@ -521,9 +521,6 @@ if (isset($_POST['upload'])) {
                         // Ensure data is properly structured
                         const months = data.map(item => item.month); // Get months (January, February, etc.)
                         const totals = data.map(item => item.total); // Get the total proposals for each month
-
-                        console.log('Months:', months); // Debugging line to check the months
-                        console.log('Totals:', totals); // Debugging line to check the totals
 
                         // Initialize ECharts
                         const monthlyChart = echarts.init(document.getElementById('monthly'));
@@ -636,15 +633,15 @@ if (isset($_POST['upload'])) {
                 });
 
             // // RESTRICT RIGHT CLICK
-            // document.addEventListener("contextmenu", function(e) {
-            //     e.preventDefault();
-            // });
+            document.addEventListener("contextmenu", function(e) {
+                e.preventDefault();
+            });
 
-            // document.onkeydown = function(e) {
-            //     if (e.keyCode == 123 || (e.ctrlKey && e.shiftKey && e.keyCode == 73)) { // F12 or Ctrl+Shift+I
-            //         return false;
-            //     }
-            // };
+            document.onkeydown = function(e) {
+                if (e.keyCode == 123 || (e.ctrlKey && e.shiftKey && e.keyCode == 73)) { // F12 or Ctrl+Shift+I
+                    return false;
+                }
+            };
         })
     </script>
     <!-- ANALYTICS -->

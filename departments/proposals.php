@@ -203,6 +203,9 @@ $recoveryPassToken = hash_hmac('sha256', 'For recovery questions', $recoveryPass
                         <small id="time"></small>
                     </div>
                 </li>
+                <div class="ms-2 mt-5 mt-md-0">
+                    <small style="font-weight: 400; font-size: .7rem; color: darkgrey">BPHUB Version 1.0</small>
+                </div>
             </div>
         </div>
     </nav>
@@ -243,9 +246,7 @@ $recoveryPassToken = hash_hmac('sha256', 'For recovery questions', $recoveryPass
                 </div>
             </div>
             <div class="d-flex justify-content-between align-items-end border-bottom border-5 border-secondary mb-3 pb-3 mx-3 mx-md-0 mt-3 pe-3 pe-md-0">
-                <div>
-                    <h1 class="fw-bold text-primary-emphasis">Proposals</h1>
-                </div>
+                <h1 class="fw-bold text-primary-emphasis">Proposals</h1>
                 <div class="d-flex justify-content-end justify-content-md-center gap-1 d-block mx-md-auto mx-0 my-2 my-md-0 me-md-0">
                     <button class="btn bg-primary-subtle text-primary-emphasis border-primary" onclick="location.reload()" data-bs-toggle="tooltip" title="Refresh">
                         <i class="bi bi-arrow-clockwise d-block d-md-none"></i> <span class="d-none d-md-block">Reload</span>
@@ -269,7 +270,7 @@ $recoveryPassToken = hash_hmac('sha256', 'For recovery questions', $recoveryPass
                     </thead>
                     <tbody>
                         <?php
-                        $proposal = $conn->prepare("SELECT id, user_id, manager, branch, province, municipality, brgy, status, created  FROM form WHERE cancelled = 0  AND status = 'Approved' AND target_date != '' OR target_date IS NOT NULL ORDER BY id DESC");
+                        $proposal = $conn->prepare("SELECT id, user_id, manager, branch, province, municipality, brgy, status, created FROM form WHERE cancelled = 0  AND status = 'Approved' AND target_date != '' OR target_date IS NOT NULL AND mapView != '' ORDER BY id DESC");
                         $proposal->execute();
 
                         $fetchProposal = $proposal->fetchAll(PDO::FETCH_OBJ);

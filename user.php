@@ -7,7 +7,7 @@ $superForgotKey = bin2hex(random_bytes(128));
 $superForgotToken = hash_hmac('sha256', 'For super forgot password', $superForgotKey);
 
 $servername = "192.168.101.68";
-$db = "IAP_BPHUB";
+$db = "BPHUB_TEST";
 $username = "sa";
 $password = "SB1Admin";
 $options = array(
@@ -97,7 +97,7 @@ try {
             <div>
                 <span class="text-primary-emphasis"><strong>BPHUB</strong> | Login</span>
                 <br>
-                <small>"Growth Through Expansion."</small>
+                <small><i>"Growth Through Expansion"</i></small>
             </div>
         </div>
         <form class="mx-auto d-block form border-1 p-3 mt-2 rounded" id="superLogin" method="post">

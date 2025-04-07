@@ -2,8 +2,8 @@ $("#updateSuperAccount").submit(function (e) {
     e.preventDefault();
     var userData = $(this).serialize();
 
-    var button = document.getElementById("save");
-    button.disabled = true;
+    // var button = document.getElementById("save");
+    // button.disabled = true;
 
     $.ajax({
         type: "POST",
@@ -36,9 +36,7 @@ $("#updateSuperAccount").submit(function (e) {
                         text: "Please try again",
                         confirmButtonText: "Try again",
                         confirmButtonColor: "#d33",
-                    }).then(() => {
-                        location.reload();
-                    });
+                    })
                     break;
                 case "unmatched":
                     Swal.fire({
@@ -47,9 +45,7 @@ $("#updateSuperAccount").submit(function (e) {
                         text: "Please confirm your password",
                         confirmButtonText: "Try again",
                         confirmButtonColor: "#d33",
-                    }).then(() => {
-                        location.reload();
-                    });
+                    })
                     break;
                 case "invalidcsrf":
                     Swal.fire({
@@ -58,7 +54,7 @@ $("#updateSuperAccount").submit(function (e) {
                         confirmButtonText: "Try again",
                         confirmButtonColor: "#d33",
                     }).then(() => {
-                        location.reload();
+                        location.href = "./super_config.php?logout=true";
                     });
                     break;
                 default:
@@ -67,9 +63,7 @@ $("#updateSuperAccount").submit(function (e) {
                         title: res,
                         confirmButtonText: "Try again",
                         confirmButtonColor: "#d33",
-                    }).then(() => {
-                        location.reload();
-                    });
+                    })
             }
         },
     });

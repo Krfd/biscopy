@@ -66,12 +66,12 @@ $updateToken = hash_hmac('sha256', "For update", $updateKey);
                             <span class="text text-primary ms-2">Proposals</span>
                         </a>
                     </li>
-                    <!-- <li class="nav-link rounded-3">
+                    <li class="nav-link rounded-3">
                         <a href="drafts.php">
                             <i class="ms-3 bi bi-pencil-square fs-3 text-primary-emphasis"></i>
                             <span class="text text-primary ms-2">Drafts</span>
                         </a>
-                    </li> -->
+                    </li>
                     <li class="nav-link rounded-3 bg-primary-subtle">
                         <a href="cancelled.php">
                             <i class="ms-3 bi bi-archive-fill fs-3 text-primary-emphasis"></i>
@@ -86,7 +86,6 @@ $updateToken = hash_hmac('sha256', "For update", $updateKey);
                     </li>
                     <li class="nav-link rounded-3">
                         <a href="tasks.php" type="button">
-                            <!-- <i class="ms-3 bi bi-list-task fs-3 text-primary-emphasis"></i> -->
                             <i class="ms-3 bi bi-person-lines-fill fs-3 text-primary-emphasis"></i>
                             <span class="text text-primary ms-2">Tasks</span>
                         </a>
@@ -108,7 +107,7 @@ $updateToken = hash_hmac('sha256', "For update", $updateKey);
                         <small id="time"></small>
                     </div>
                 </li>
-                <small class="ms-2" style="font-weight: 400; font-size: .7rem; color: darkgrey">BPHUB Version 1.0</small>
+                <?php include("version.php") ?>
             </div>
         </div>
     </nav>
@@ -148,7 +147,7 @@ $updateToken = hash_hmac('sha256', "For update", $updateKey);
                     </div>
                 </div>
             </div>
-            <div class="d-flex justify-content-between align-items-end mt-3 pe-3 pe-md-0">
+            <div class="d-flex justify-content-between align-items-center border-bottom border-5 border-secondary mb-3 pb-3 mt-3 mx-3 mx-md-0 pe-3 pe-md-0">
                 <div class="d-flex align-items-end">
                     <h1 class="fw-bold text-primary-emphasis ms-3 ms-md-0">Cancelled</h1>
                 </div>

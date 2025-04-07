@@ -12,7 +12,8 @@ $(document).on("submit", 'form[id^="updateRegion_"]', function (e) {
     showCancelButton: true,
     confirmButtonColor: "#3085d6",
     cancelButtonColor: "#d33",
-    confirmButtonText: "Yes",
+    confirmButtonText: "Rename",
+    allowOutsideClick: false,
   }).then((result) => {
     if (result.isConfirmed) {
       const rename = $(this).serialize();
@@ -33,6 +34,7 @@ $(document).on("submit", 'form[id^="updateRegion_"]', function (e) {
                 timer: 2000,
                 timerProgressBar: true,
                 showConfirmButton: false,
+                allowOutsideClick: false,
                 willClose: () => {
                   location.reload();
                 },
@@ -51,6 +53,7 @@ $(document).on("submit", 'form[id^="updateRegion_"]', function (e) {
                 timer: 2000,
                 timerProgressBar: true,
                 showConfirmButton: false,
+                allowOutsideClick: false,
                 customClass: {
                   popup: "small-alert",
                   title: "small-title",
@@ -68,6 +71,7 @@ $(document).on("submit", 'form[id^="updateRegion_"]', function (e) {
                 timer: 4000,
                 timerProgressBar: true,
                 showConfirmButton: false,
+                allowOutsideClick: false,
                 customClass: {
                   popup: "small-alert",
                   title: "small-title",
@@ -85,9 +89,8 @@ $(document).on("submit", 'form[id^="updateRegion_"]', function (e) {
                 text: "Please try again.",
                 confirmButtonText: "Try again",
                 confirmButtonColor: "#d33",
-              }).then(() => {
-                location.reload();
-              });
+                allowOutsideClick: false,
+              })
           }
         },
         error: function (xhr, status, error) {
@@ -97,9 +100,8 @@ $(document).on("submit", 'form[id^="updateRegion_"]', function (e) {
             text: "There was an error processing your request. Please try again later.",
             confirmButtonText: "Try again",
             confirmButtonColor: "#d33",
-          }).then(() => {
-            location.reload();
-          });
+            allowOutsideClick: false,
+          })
         },
       });
       renameBtn.disabled = false;
@@ -122,6 +124,7 @@ $(document).on("submit", 'form[id^="renameCompany_"]', function (e) {
     confirmButtonColor: "#3085d6",
     cancelButtonColor: "#d33",
     confirmButtonText: "Yes",
+    allowOutsideClick: false,
   }).then((result) => {
     if (result.isConfirmed) {
       const company = $(this).serialize();
@@ -142,6 +145,7 @@ $(document).on("submit", 'form[id^="renameCompany_"]', function (e) {
                 timer: 2000,
                 timerProgressBar: true,
                 showConfirmButton: false,
+                allowOutsideClick: false,
                 willClose: () => {
                   location.reload();
                 },
@@ -160,6 +164,7 @@ $(document).on("submit", 'form[id^="renameCompany_"]', function (e) {
                 timer: 2000,
                 timerProgressBar: true,
                 showConfirmButton: false,
+                allowOutsideClick: false,
                 customClass: {
                   popup: "small-alert",
                   title: "small-title",
@@ -177,6 +182,7 @@ $(document).on("submit", 'form[id^="renameCompany_"]', function (e) {
                 timer: 4000,
                 timerProgressBar: true,
                 showConfirmButton: false,
+                allowOutsideClick: false,
                 customClass: {
                   popup: "small-alert",
                   title: "small-title",
@@ -193,9 +199,8 @@ $(document).on("submit", 'form[id^="renameCompany_"]', function (e) {
                 text: "Please try again.",
                 confirmButtonText: "Try again",
                 confirmButtonColor: "#d33",
-              }).then(() => {
-                location.reload();
-              });
+                allowOutsideClick: false,
+              })
           }
         },
         error: function (xhr, status, error) {
@@ -205,9 +210,8 @@ $(document).on("submit", 'form[id^="renameCompany_"]', function (e) {
             text: "There was an error processing your request. Please try again later.",
             confirmButtonText: "Try again",
             confirmButtonColor: "#d33",
-          }).then(() => {
-            location.reload();
-          });
+            allowOutsideClick: false,
+          })
         },
       });
     }
@@ -229,6 +233,7 @@ $(document).on("submit", 'form[id^="renameBank_"]', function (e) {
     confirmButtonColor: "#3085d6",
     cancelButtonColor: "#d33",
     confirmButtonText: "Yes",
+    allowOutsideClick: false,
   }).then((result) => {
     if (result.isConfirmed) {
       const bank = $(this).serialize();
@@ -250,6 +255,7 @@ $(document).on("submit", 'form[id^="renameBank_"]', function (e) {
                 timer: 2000,
                 timerProgressBar: true,
                 showConfirmButton: false,
+                allowOutsideClick: false,
                 willClose: () => {
                   location.reload();
                 },
@@ -268,6 +274,7 @@ $(document).on("submit", 'form[id^="renameBank_"]', function (e) {
                 timer: 2000,
                 timerProgressBar: true,
                 showConfirmButton: false,
+                allowOutsideClick: false,
                 customClass: {
                   popup: "small-alert",
                   title: "small-title",
@@ -285,6 +292,7 @@ $(document).on("submit", 'form[id^="renameBank_"]', function (e) {
                 timer: 4000,
                 timerProgressBar: true,
                 showConfirmButton: false,
+                allowOutsideClick: false,
                 customClass: {
                   popup: "small-alert",
                   title: "small-title",
@@ -301,9 +309,8 @@ $(document).on("submit", 'form[id^="renameBank_"]', function (e) {
                 text: "Please try again.",
                 confirmButtonText: "Try again",
                 confirmButtonColor: "#d33",
-              }).then(() => {
-                location.reload();
-              });
+                allowOutsideClick: false,
+              })
           }
         },
         error: function (xhr, status, error) {
@@ -313,9 +320,8 @@ $(document).on("submit", 'form[id^="renameBank_"]', function (e) {
             text: "There was an error processing your request. Please try again later.",
             confirmButtonText: "Try again",
             confirmButtonColor: "#d33",
-          }).then(() => {
-            location.reload();
-          });
+            allowOutsideClick: false,
+          })
         },
       });
     }
@@ -337,6 +343,7 @@ $(document).on("submit", 'form[id^="renameTelco_"]', function (e) {
     confirmButtonColor: "#3085d6",
     cancelButtonColor: "#d33",
     confirmButtonText: "Yes",
+    allowOutsideClick: false,
   }).then((result) => {
     if (result.isConfirmed) {
       const telco = $(this).serialize();
@@ -358,6 +365,7 @@ $(document).on("submit", 'form[id^="renameTelco_"]', function (e) {
                 timer: 2000,
                 timerProgressBar: true,
                 showConfirmButton: false,
+                allowOutsideClick: false,
                 willClose: () => {
                   location.reload();
                 },
@@ -376,6 +384,7 @@ $(document).on("submit", 'form[id^="renameTelco_"]', function (e) {
                 timer: 2000,
                 timerProgressBar: true,
                 showConfirmButton: false,
+                allowOutsideClick: false,
                 customClass: {
                   popup: "small-alert",
                   title: "small-title",
@@ -393,6 +402,7 @@ $(document).on("submit", 'form[id^="renameTelco_"]', function (e) {
                 timer: 4000,
                 timerProgressBar: true,
                 showConfirmButton: false,
+                allowOutsideClick: false,
                 customClass: {
                   popup: "small-alert",
                   title: "small-title",
@@ -409,9 +419,8 @@ $(document).on("submit", 'form[id^="renameTelco_"]', function (e) {
                 text: "Please try again.",
                 confirmButtonText: "Try again",
                 confirmButtonColor: "#d33",
-              }).then(() => {
-                location.reload();
-              });
+                allowOutsideClick: false,
+              })
           }
         },
         error: function (xhr, status, error) {
@@ -421,9 +430,8 @@ $(document).on("submit", 'form[id^="renameTelco_"]', function (e) {
             text: "There was an error processing your request. Please try again later.",
             confirmButtonText: "Try again",
             confirmButtonColor: "#d33",
-          }).then(() => {
-            location.reload();
-          });
+            allowOutsideClick: false,
+          })
         },
       });
     }

@@ -3,9 +3,6 @@ $(document).ready(function () {
     e.preventDefault();
     var loginData = $(this).serialize();
 
-    var loginButton = document.getElementById("loginButton");
-    loginButton.disabled = true;
-
     $.ajax({
       type: "POST",
       url: "./functions/login_dept.php",
@@ -21,6 +18,7 @@ $(document).ready(function () {
               timer: 2000,
               timerProgressBar: true,
               showConfirmButton: false,
+              allowOutsideClick: false,
               willClose: () => {
                 window.location = "./proposals.php";
               },
@@ -38,9 +36,8 @@ $(document).ready(function () {
               text: "Please verify the details and try again.",
               confirmButtonText: "OKAY",
               confirmButtonColor: "#d33",
-            }).then(() => {
-              location.reload();
-            });
+              allowOutsideClick: false,
+            })
             break;
           case "banned":
             Swal.fire({
@@ -49,9 +46,8 @@ $(document).ready(function () {
               text: "For further information, please contact the administrator.",
               confirmButtonText: "OKAY",
               confirmButtonColor: "#d33",
-            }).then(() => {
-              location.reload();
-            });
+              allowOutsideClick: false,
+            })
             break;
           case "unknown":
             Swal.fire({
@@ -60,9 +56,8 @@ $(document).ready(function () {
               text: "Please proceed to the administrator to create your account.",
               confirmButtonText: "OKAY",
               confirmButtonColor: "#d33",
-            }).then(() => {
-              location.reload();
-            });
+              allowOutsideClick: false,
+            })
             break;
           case "incorrect":
             Swal.fire({
@@ -71,9 +66,8 @@ $(document).ready(function () {
               text: "Please try again.",
               confirmButtonText: "OKAY",
               confirmButtonColor: "#d33",
-            }).then(() => {
-              location.reload();
-            });
+              allowOutsideClick: false,
+            })
             break;
           case "csrf":
             location.href = "./functions/config.php?logout=true";
@@ -84,9 +78,8 @@ $(document).ready(function () {
               title: res,
               confirmButtonText: "OKAY",
               confirmButtonColor: "#d33",
-            }).then(() => {
-              location.reload();
-            });
+              allowOutsideClick: false,
+            })
         }
       },
     });

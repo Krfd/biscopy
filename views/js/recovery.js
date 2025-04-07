@@ -3,8 +3,6 @@ $(document).ready(function () {
     e.preventDefault();
 
     const recover = $(this).serialize();
-    const recoveryBtn = document.getElementById("recoveryBtn");
-    recoveryBtn.disabled = true;
 
     $.ajax({
       type: "POST",
@@ -20,6 +18,7 @@ $(document).ready(function () {
             timer: 4000,
             timerProgressBar: true,
             showConfirmButton: false,
+            allowOutsideClick: false,
             willClose: () => {
               location.reload();
             },
@@ -38,9 +37,8 @@ $(document).ready(function () {
             text: "Please try again.",
             confirmButtonText: "Try again",
             confirmButtonColor: "#d33",
-          }).then(() => {
-            location.reload();
-          });
+            allowOutsideClick: false,
+          })
         }
       },
     });

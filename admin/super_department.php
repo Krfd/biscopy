@@ -236,7 +236,7 @@ $deptToken = hash_hmac('sha256', "For new department", $deptKey);
                         <small id="time"></small>
                     </div>
                 </li>
-                <small class="ms-2" style="font-weight: 400; font-size: .7rem; color: darkgrey">BPHUB Version 1.0</small>
+                <?php include("../version.php") ?>
             </div>
         </div>
     </nav>
@@ -267,7 +267,7 @@ $deptToken = hash_hmac('sha256', "For new department", $deptKey);
             </div>
         </div>
     </div>
-    <section class="home slate" id="printableArea">
+    <section class="home slate">
         <main class="container-fluid p-0 p-md-3 p-lg-4 pt-3 slate">
             <div class="d-block menu-box ms-3">
                 <div class="rounded-5 bg-light p-2 d-md-none menu-toggler" style="max-width: 50px">
@@ -276,7 +276,7 @@ $deptToken = hash_hmac('sha256', "For new department", $deptKey);
                     </div>
                 </div>
             </div>
-            <div class="d-flex justify-content-between align-items-end border-bottom border-5 border-secondary mb-3 pb-3 mx-3 mx-md-0 mt-3 pe-3 pe-md-0">
+            <div class="d-flex justify-content-between align-items-center border-bottom border-5 border-secondary mb-3 pb-3 mx-3 mx-md-0 mt-3 pe-3 pe-md-0">
                 <div>
                     <h1 class="fw-bold text-primary-emphasis">Departments</h1>
                 </div>
@@ -388,6 +388,8 @@ $deptToken = hash_hmac('sha256', "For new department", $deptKey);
     <!-- DISABLE & ENABLE SUPERVISOR -->
     <script src="js/enable_supervisor.js"></script>
     <script src="js/disable_supervisor.js"></script>
+    <!-- CHECK INTERNET CONNECTION -->
+    <script src="js/checkInternetConnection.js"></script>
 
     <script>
         $(document).ready(function() {
@@ -402,6 +404,21 @@ $deptToken = hash_hmac('sha256', "For new department", $deptKey);
                 e.target.value = e.target.value.replace(/[^A-Z\s]/g, '');
             });
         })
+
+        const showChkbox = document.getElementById("show");
+
+        showChkbox.addEventListener("click", show);
+
+        function show() {
+            var pass = document.getElementsByClassName("pass-field");
+            for (i = 0; i < pass.length; i++) {
+                if (pass[i].type === "password") {
+                    pass[i].type = "text";
+                } else {
+                    pass[i].type = "password";
+                }
+            }
+        }
 
         // DISABLE SUBMIT BUTTON WHEN INPUTS IS EMPTY FOR UPDATE PASSWORD
         const form = document.getElementById("updateSuperAccount");
@@ -425,9 +442,7 @@ $deptToken = hash_hmac('sha256', "For new department", $deptKey);
         checkForm();
 
         function convertToUppercase(inputField) {
-            // Make sure inputField is the input element and convert its value to uppercase
             if (inputField && inputField.value) {
-                // inputField.value = inputField.value.toUpperCase();
                 inputField.value = inputField.value.replace(/[^a-zA-Z\s]/g, '').toUpperCase();
             }
         }

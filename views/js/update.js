@@ -2,9 +2,6 @@ $("#updateAccount").submit(function (e) {
   e.preventDefault();
   var userData = $(this).serialize();
 
-  var button = document.getElementById("save");
-  button.disabled = true;
-
   $.ajax({
     type: "POST",
     url: "./functions/updateAccount.php",
@@ -19,6 +16,7 @@ $("#updateAccount").submit(function (e) {
             timer: 2000,
             timerProgressBar: true,
             showConfirmButton: false,
+            allowOutsideClick: false,
             willClose: () => {
                 location.reload();
             },
@@ -36,9 +34,8 @@ $("#updateAccount").submit(function (e) {
             text: "Please confirm your password",
             confirmButtonText: "Try again",
             confirmButtonColor: "#d33",
-          }).then(() => {
-            location.reload();
-          });
+            allowOutsideClick: false,
+          })
           break;
         case "csrf":
           location.href = "./functions/config.php?logout=true";
@@ -46,12 +43,12 @@ $("#updateAccount").submit(function (e) {
         default:
           Swal.fire({
             icon: "error",
-            title: res,
+            title: "Something went wrong",
+            text: "Please verify your information",
             confirmButtonText: "OKAY",
             confirmButtonColor: "#d33",
-          }).then(() => {
-            location.reload();
-          });
+            allowOutsideClick: false,
+          })
       }
     },
   });

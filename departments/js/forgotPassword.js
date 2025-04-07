@@ -3,8 +3,6 @@ $(document).ready(function () {
         e.preventDefault();
 
         const forgotData = $(this).serialize();
-        const forgotBtn = document.getElementById("forgotBtn");
-        forgotBtn.disabled = true;
 
         var forgotModal = new bootstrap.Modal(
             document.getElementById("forgot")
@@ -26,6 +24,7 @@ $(document).ready(function () {
                             timer: 2000,
                             timerProgressBar: true,
                             showConfirmButton: false,
+                            allowOutsideClick: false,
                             willClose: () => {
                                 window.location = "./proposals.php"
                             },
@@ -43,9 +42,8 @@ $(document).ready(function () {
                             text: "Please enter your valid credentials.",
                             confirmButtonText: "OKAY",
                             confirmButtonColor: "#d33",
-                        }).then(() => {
-                            location.reload();
-                        });
+                            allowOutsideClick: false,
+                        })
                         break;
                     case "disabled":
                         Swal.fire({
@@ -54,9 +52,8 @@ $(document).ready(function () {
                             text: "Please contact the administrator for more details.",
                             confirmButtonText: "OKAY",
                             confirmButtonColor: "#d33",
-                        }).then(() => {
-                            location.reload();
-                        });
+                            allowOutsideClick: false,
+                        })
                         break;
                     case "unknown":
                         Swal.fire({
@@ -65,9 +62,8 @@ $(document).ready(function () {
                             text: "Please enter a valid credential.",
                             confirmButtonText: "OKAY",
                             confirmButtonColor: "#d33",
-                        }).then(() => {
-                            location.reload();
-                        });
+                            allowOutsideClick: false,
+                        })
                         break;
                     case "unrecognized":
                         Swal.fire({
@@ -76,9 +72,8 @@ $(document).ready(function () {
                             text: "The system does not recognized the account you're trying to access.",
                             confirmButtonText: "OKAY",
                             confirmButtonColor: "#d33",
-                        }).then(() => {
-                            location.reload();
-                        });
+                            allowOutsideClick: false,
+                        })
                         break;
                     case "csrf":
                         location.href = "config.php?logout=true";
@@ -90,9 +85,8 @@ $(document).ready(function () {
                             text: "Please try again.",
                             confirmButtonText: "Try again",
                             confirmButtonColor: "#d33",
-                        }).then(() => {
-                            location.reload();
-                        });
+                            allowOutsideClick: false,
+                        })
                 }
             },
         });

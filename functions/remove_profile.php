@@ -4,7 +4,7 @@ if (isset($_GET['id'])) {
     $user_id = $_GET['id'];
 
     $servername = "192.168.101.68";
-    $db = "IAP_BPHUB";
+    $db = "BPHUB_TEST";
     $password = "SB1Admin";
 
     function errorHandler($errno, $errstr, $errfile, $errline)

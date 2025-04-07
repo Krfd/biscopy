@@ -14,20 +14,15 @@
 
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="../lib/css/bootstrap.min.css" />
-
 </head>
 
-<body class="bg-secondary">
-    <div class="d-flex text-white flex-column justify-content-center align-items-center min-vh-100">
+<body class="bg-primary-subtle">
+    <div class="d-flex text-dark flex-column justify-content-md-center px-3 px-md-0 pt-5 pt-md-0 align-items-md-center min-vh-100">
+        <img src="../icons/faded maintenance.svg" alt="Not Found" class="img-fluid mb-3" width="200px">
         <h1 class="fw-bold">STATUS 404: FILE NOT FOUND</h1>
-        <p class="fw-semibold">File is missing or has been removed from the directory</p>
-        <span class="text-center fw-bold"><a href="config.php?logout=true" class="text-white">Return to home</a></span>
+        <p class="text-start">File is missing or has been removed from the directory</p>
+        <h6 class="text-start fw-bold"><a href="config.php?logout=true" class="text-dark">Return to home</a></h6>
     </div>
-
-    <!-- Bootstrap JS -->
-    <script src="lib/js/bootstrap.bundle.min.js"></script>
-    <!-- JQuery -->
-    <script src="lib/jquery/jquery-3.7.1.min.js"></script>
 </body>
 
 </html>

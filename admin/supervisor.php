@@ -222,7 +222,7 @@ if (!isset($_GET['user_id'])) {
                         <small id="time"></small>
                     </div>
                 </li>
-                <small class="ms-2" style="font-weight: 400; font-size: .7rem; color: darkgrey">BPHUB Version 1.0</small>
+                <?php include("../version.php") ?>
             </div>
         </div>
     </nav>
@@ -853,6 +853,8 @@ if (!isset($_GET['user_id'])) {
     <script src="js/renameTask.js"></script>
     <!-- MOVE TASK -->
     <script src="js/move_task.js"></script>
+    <!-- CHECK INTERNET CONNECTION -->
+    <script src="js/checkInternetConnection.js"></script>
 
     <!-- CUSTOM SCRIPTS -->
     <script>

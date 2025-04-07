@@ -213,6 +213,9 @@ if (isset($_POST['upload'])) {
                         <small id="time"></small>
                     </div>
                 </li>
+                <div class="ms-2 mt-5 mt-md-0">
+                    <small style="font-weight: 400; font-size: .7rem; color: darkgrey">BPHUB Version 1.0</small>
+                </div>
             </div>
         </div>
     </nav>
@@ -350,7 +353,7 @@ if (isset($_POST['upload'])) {
                                         <div class="mt-3">
                                             <input type="checkbox" class="form-check-input" id="show"> <label for="show">Show Password</label>
                                         </div>
-                                        <button class="btn btn-primary mt-3 w-100" name="updateAccount" type="submit" id="save" disabled>Save</button>
+                                        <button class="btn btn-primary mt-3 w-100" name="updateAccount" type="submit" id="save">Save</button>
                                     </form>
                                 </div>
                             </div>
@@ -388,6 +391,44 @@ if (isset($_POST['upload'])) {
     <script src="js/update.js"></script>
     <!-- AUTO LOGOUT -->
     <script src="js/autoLogout.js"></script>
+    <script>
+        const form = document.getElementById("updateAccount");
+        const inputs = form.querySelectorAll("input");
+        const saveBtn = document.getElementById("save");
+
+        function checkForm() {
+            let allFilled = true;
+
+            inputs.forEach(input => {
+                if (input.value.trim() === "") {
+                    allFilled = false;
+                }
+            })
+            saveBtn.disabled = !allFilled;
+        }
+
+        inputs.forEach(input => {
+            input.addEventListener('input', checkForm);
+        })
+
+        checkForm();
+
+        // SHOW PASSWORD
+        const showChkbox = document.getElementById("show");
+
+        showChkbox.addEventListener("click", show);
+
+        function show() {
+            var pass = document.getElementsByClassName("pass-field");
+            for (i = 0; i < pass.length; i++) {
+                if (pass[i].type === "password") {
+                    pass[i].type = "text";
+                } else {
+                    pass[i].type = "password";
+                }
+            }
+        }
+    </script>
 </body>
 
 </html>

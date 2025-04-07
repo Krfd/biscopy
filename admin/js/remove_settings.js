@@ -20,6 +20,7 @@ $(".remove-company").click(function (e) {
           timer: 2000,
           timerProgressBar: true,
           showConfirmButton: false,
+          allowOutsideClick: false,
           customClass: {
             popup: "small-alert",
             title: "small-title",
@@ -34,6 +35,7 @@ $(".remove-company").click(function (e) {
           title: "Something went wrong!",
           text: "Please try again",
           iconColor: "#dc3545",
+          allowOutsideClick: false,
         }).then(() => {
           location.reload();
         });
@@ -64,6 +66,7 @@ $(".remove-bank").click(function (e) {
           timer: 2000,
           timerProgressBar: true,
           showConfirmButton: false,
+          allowOutsideClick: false,
           customClass: {
             popup: "small-alert",
             title: "small-title",
@@ -78,6 +81,7 @@ $(".remove-bank").click(function (e) {
           title: "Something went wrong!",
           text: "Please try again",
           iconColor: "#dc3545",
+          allowOutsideClick: false,
         }).then(() => {
           location.reload();
         });
@@ -108,6 +112,7 @@ $(".remove-telco").click(function (e) {
           timer: 2000,
           timerProgressBar: true,
           showConfirmButton: false,
+          allowOutsideClick: false,
           customClass: {
             popup: "small-alert",
             title: "small-title",
@@ -122,6 +127,7 @@ $(".remove-telco").click(function (e) {
           title: "Something went wrong!",
           text: "Please try again",
           iconColor: "#dc3545",
+          allowOutsideClick: false,
         }).then(() => {
           location.reload();
         });
@@ -152,6 +158,7 @@ $(".remove-target").click(function (e) {
           timer: 2000,
           timerProgressBar: true,
           showConfirmButton: false,
+          allowOutsideClick: false,
           customClass: {
             popup: "small-alert",
             title: "small-title",
@@ -166,6 +173,7 @@ $(".remove-target").click(function (e) {
           title: "Something went wrong!",
           text: "Please try again",
           iconColor: "#dc3545",
+          allowOutsideClick: false,
         }).then(() => {
           location.reload();
         });
@@ -196,6 +204,7 @@ $(".remove-area").click(function (e) {
           timer: 2000,
           timerProgressBar: true,
           showConfirmButton: false,
+          allowOutsideClick: false,
           customClass: {
             popup: "small-alert",
             title: "small-title",
@@ -210,6 +219,7 @@ $(".remove-area").click(function (e) {
           title: "Something went wrong!",
           text: "Please try again",
           iconColor: "#dc3545",
+          allowOutsideClick: false,
         }).then(() => {
           location.reload();
         });

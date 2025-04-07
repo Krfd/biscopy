@@ -1,1 +1,16 @@
 ErrorDocument 404 /bphub/admin/notfound.php
+
+RewriteEngine On
+
+RewriteCond %{DOCUMENT_ROOT}/bphub/update_in_progress.txt -f
+
+# Exclude the 'admin/maintenance.php' itself from redirecting
+RewriteCond %{REQUEST_URI} !^/bphub/admin/maintenance.php$  
+RewriteCond %{REQUEST_URI} !\.(png|jpe?g|gif|svg|css|js|woff2?|ttf|eot|ico)$ [NC]
+RewriteRule ^.*$ /bphub/admin/maintenance.php [L]
+
+Options -Indexes
+
+RewriteCond %{REQUEST_URI} ^/bphub/admin/
+RewriteCond %{HTTP_COOKIE} !PHPSESSID=[^;]+
+RewriteRule ^(.*)$ /bphub/index.php [R=301,L]

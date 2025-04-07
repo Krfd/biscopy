@@ -15,8 +15,6 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
 
 ?>
 
-
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -275,7 +273,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                         <small id="time"></small>
                     </div>
                 </li>
-                <small class="ms-2" style="font-weight: 400; font-size: .7rem; color: darkgrey">BPHUB Version 1.0</small>
+                <?php include("../version.php") ?>
             </div>
         </div>
     </nav>
@@ -315,7 +313,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                     </div>
                 </div>
             </div>
-            <div class="d-flex justify-content-between align-items-end border-bottom border-5 border-secondary mb-3 pb-3 mx-3 mx-md-0 mt-3 pe-3 pe-md-0">
+            <div class="d-flex justify-content-between align-items-center border-bottom border-5 border-secondary mb-3 pb-3 mx-3 mx-md-0 mt-3 pe-3 pe-md-0">
                 <div>
                     <h1 class="fw-bold text-primary-emphasis">Proposals</h1>
                 </div>
@@ -415,13 +413,10 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
 
     <!-- BOOTSTRAP JAVASCRIPT -->
     <script src="../lib/js/bootstrap.bundle.min.js"></script>
-
     <!-- BOOTSTRAP JQUERY -->
     <script src="../lib/jquery/jquery-3.7.1.min.js"></script>
-
     <!-- ALERTS -->
     <script src="../lib/sweetalert/dist/sweetalert2.all.min.js"></script>
-
     <!-- DATATABLES -->
     <script src="../lib/datatables/dataTables.js"></script>
     <script src="js/sidebar.js"></script>
@@ -436,10 +431,14 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
     <script src="js/autoLogoutSuper.js"></script>
     <!-- ADD VIEWER FORM -->
     <script src="js/addViewerForm.js"></script>
+    <!-- CHECK INTERNET CONNECTION -->
+    <script src="js/checkInternetConnection.js"></script>
 
     <script>
         $(document).ready(function() {
-            $("#myTable").DataTable();
+            $("#myTable").DataTable({
+                "pageLength": 50
+            });
 
             <?php if ($firstLogin == 1) { ?>
                 var myModal = new bootstrap.Modal(document.getElementById('modal'));
@@ -508,21 +507,6 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
             } else {
                 return;
             }
-
-            function printSection(id) {
-                var printWindow = window.open('', '', 'height=600,width=800');
-                var content = document.getElementById(id).innerHTML;
-                printWindow.document.write('<html><head><title>Print Proposals</title>' +
-                    '<link rel="stylesheet" href="css/style.css" />' + '<link rel="stylesheet" href="../lib/css/bootstrap.min.css" />' +
-                    '<link rel="stylesheet" href="../lib/datatables/dataTables.css" />');
-                printWindow.document.write('</head><body>');
-                printWindow.document.write(content);
-                printWindow.document.write('</body></html>');
-                printWindow.document.close();
-                printWindow.focus();
-                printWindow.print();
-            }
-
 
             // FORMATTING VIEWERS INPUT
             document.getElementById('viewer').addEventListener('input', function(e) {

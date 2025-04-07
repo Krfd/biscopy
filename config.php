@@ -12,7 +12,7 @@ function errorHandler($errno, $errstr, $errfile, $errline)
 set_error_handler("errorHandler");
 
 $servername = "192.168.101.68";
-$db = "IAP_BPHUB";
+$db = "BPHUB_TEST";
 $password = "SB1Admin";
 $options = array(
     PDO::SQLSRV_ATTR_ENCODING => PDO::SQLSRV_ENCODING_UTF8,
@@ -48,15 +48,16 @@ try {
     $fetchUser = $user->fetchAll(PDO::FETCH_OBJ);
 
     if ($fetchUser) {
-        foreach ($fetchUser as $row)
+        foreach ($fetchUser as $row) {
             $user_id = $row->user_id;
-        $userName = $row->rm;
-        $region = $row->region;
-        $profile = $row->profile;
-        $disabled = $row->disabled;
-        $firstLogin = $row->firstLogin;
-        $reset = $row->reset;
-        $created = $row->modified;
+            $userName = $row->rm;
+            $region = $row->region;
+            $profile = $row->profile;
+            $disabled = $row->disabled;
+            $firstLogin = $row->firstLogin;
+            $reset = $row->reset;
+            $created = $row->modified;
+        }
     }
 } catch (PDOException $e) {
     echo "Error: " . $e->getMessage();

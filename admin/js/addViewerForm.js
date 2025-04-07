@@ -3,8 +3,8 @@ $(document).ready(function () {
       e.preventDefault();
       var newViewer = $(this).serialize();
 
-      const newViewerBtn = document.getElementById("addViewerBtn");
-      newViewerBtn.disabled = true
+      // const newViewerBtn = document.getElementById("addViewerBtn");
+      // newViewerBtn.disabled = true
   
       $.ajax({
         type: "POST",
@@ -23,6 +23,7 @@ $(document).ready(function () {
                 timer: 2000,
                 timerProgressBar: true,
                 showConfirmButton: false,
+                allowOutsideClick: false,
                 willClose: () => {
                     location.reload();
                   },
@@ -40,9 +41,8 @@ $(document).ready(function () {
                 text: "Invalid CSRF Token",
                 confirmButtonText: "OKAY",
                 confirmButtonColor: "#d33",
-              }).then(() => {
-                location.reload();
-              });
+                allowOutsideClick: false,
+              })
               break;
             case "exists":
               Swal.fire({
@@ -51,9 +51,8 @@ $(document).ready(function () {
                 text: "Please try other username",
                 confirmButtonText: "Try again",
                 confirmButtonColor: "#d33",
-              }).then(() => {
-                location.reload();
-              });
+                allowOutsideClick: false,
+              })
             break;
             default:
               Swal.fire({
@@ -61,9 +60,8 @@ $(document).ready(function () {
                 title: res,
                 confirmButtonText: "Try again",
                 confirmButtonColor: "#d33",
-              }).then(() => {
-                location.reload();
-              });
+                allowOutsideClick: false,
+              })
           }
         },
       });

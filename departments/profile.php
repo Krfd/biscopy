@@ -194,7 +194,9 @@ if (isset($_POST['upload'])) {
                         <small id="time"></small>
                     </div>
                 </li>
-
+                <div class="ms-2 mt-5 mt-md-0">
+                    <small style="font-weight: 400; font-size: .7rem; color: darkgrey">BPHUB Version 1.0</small>
+                </div>
             </div>
         </div>
     </nav>
@@ -234,7 +236,9 @@ if (isset($_POST['upload'])) {
                     </div>
                 </div>
             </div>
-            <h1 class="fw-bold text-primary-emphasis ms-3 ms-md-0 mt-3">Profile</h1>
+            <div class="d-flex justify-content-between align-items-end border-bottom border-5 border-secondary mb-3 pb-3 mx-3 mx-md-0 mt-3 pe-3 pe-md-0">
+                <h1 class="fw-bold text-primary-emphasis">Profile</h1>
+            </div>
             <div class="d-flex flex-column flex-md-row mt-3 px-3 px-md-0 gap-3">
                 <div class="col-xl-4">
                     <div class="card shadow-sm">
@@ -387,8 +391,6 @@ if (isset($_POST['upload'])) {
     <script src="js/update.js"></script>
     <!-- AUTO LOGOUT -->
     <script src="js/autoLogout.js"></script>
-    <!-- CHARTS -->
-    <script src="../admin/dist/chart.umd.js"></script>
 
     <script>
         $(document).ready(function() {

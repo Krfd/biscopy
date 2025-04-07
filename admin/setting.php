@@ -489,7 +489,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                         <small id="time"></small>
                     </div>
                 </li>
-                <small class="ms-2" style="font-weight: 400; font-size: .7rem; color: darkgrey">BPHUB Version 1.0</small>
+                <?php include("../version.php") ?>
             </div>
         </div>
     </nav>
@@ -550,7 +550,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                                 <h3 class="fw-bold text-secondary-emphasis">Companies</h3>
                                 <button class="btn btn-sm bg-danger-subtle btn-danger text-danger-emphasis" data-bs-toggle="modal" data-bs-target="#companies">Trash</button>
                             </div>
-                            <form action="config.php" method="post">
+                            <form id="addCompany" method="post">
                                 <div class="d-block d-md-flex justify-content-start align-items-baseline gap-2">
                                     <div class="col">
                                         <input type="text" name="company" class="form-control" id="inputCompany" placeholder="Enter company" pattern="[A-Za-z\s]+" title="Only letters and white spaces are allowed." required>
@@ -752,6 +752,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                                         <select name="lot" id="lot" class="form-select">
                                             <?php
                                             $lots = [
+                                                '1',
                                                 '500',
                                                 '600',
                                                 '700',
@@ -790,6 +791,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                                         <select name="frontage" id="frontage" class="form-select">
                                             <?php
                                             $frontage = [
+                                                '1',
                                                 '20',
                                                 '30',
                                                 '40',
@@ -964,6 +966,8 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
     <script src="js/restore_settings.js"></script>
     <!-- ADD DATA -->
     <script src="js/addSettings.js"></script>
+    <!-- CHECK INTERNET CONNECTION -->
+    <script src="js/checkInternetConnection.js"></script>
 
     <script>
         $(document).ready(function() {

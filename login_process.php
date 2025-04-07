@@ -15,7 +15,7 @@ set_error_handler("errorHandler");
 // connection configuration
 
 $servername = "192.168.101.68";
-$db = "IAP_BPHUB";
+$db = "BPHUB_TEST";
 $username = "sa";
 $password = "SB1Admin";
 

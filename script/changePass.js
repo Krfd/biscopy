@@ -23,6 +23,7 @@ $(document).ready(function () {
                             timer: 2000,
                             timerProgressBar: true,
                             showConfirmButton: false,
+                            allowOutsideClick: false,
                             willClose: () => {
                                 myModal.hide();
                                 location.reload();

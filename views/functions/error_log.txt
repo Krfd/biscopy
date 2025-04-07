@@ -1,2 +1,0 @@
-[2025-02-18 09:46:32] Error: [2] Undefined array key "viewer" in C:\xampp\htdocs\bphub\views\functions\login.php on line 30
-[2025-02-18 09:46:32] Error: [8192] htmlspecialchars(): Passing null to parameter #1 ($string) of type string is deprecated in C:\xampp\htdocs\bphub\views\functions\login.php on line 30

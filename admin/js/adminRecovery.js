@@ -3,8 +3,6 @@ $(document).ready(function () {
         e.preventDefault();
 
         const recover = $(this).serialize();
-        const rcvryBtn = document.getElementById("recoveryBtn");
-        rcvryBtn.disabled = true;
 
         $.ajax({
             type: "POST",
@@ -20,6 +18,7 @@ $(document).ready(function () {
                         timer: 4000,
                         timerProgressBar: true,
                         showConfirmButton: false,
+                        allowOutsideClick: false,
                         willClose: () => {
                             location.reload();
                         },

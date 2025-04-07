@@ -69,7 +69,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
-          <h1 class="modal-title fw-bold">Create User</h1>
+          <h3 class="modal-title fw-bold text-primary-emphasis">Create User</h3>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
@@ -130,7 +130,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
                   <div class="modal-content rounded-3 shadow">
                       <div class="modal-body p-4">
                       <div class="d-flex align-items-center">
-                          <h5 class="text-center fw-bold text-secondary-emphasis text-center">Update User Access</h5>
+                          <h5 class="text-center fw-bold text-secondary-emphasis text-center">Update User</h5>
                           <button class="btn btn-sm btn-close ms-auto" data-bs-dismiss="modal"></button>
                       </div>
                       <form id="setAdmin_' . $person_id . '" class="mt-3 mb-0" method="post">
@@ -168,7 +168,6 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
           </div>';
     }
   }
-
   ?>
 
   <nav class="sidebar close h-auto">
@@ -234,7 +233,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
             <small id="time"></small>
           </div>
         </li>
-        <small class="ms-2" style="font-weight: 400; font-size: .7rem; color: darkgrey">BPHUB Version 1.0</small>
+        <?php include("../version.php") ?>
       </div>
     </div>
   </nav>
@@ -265,6 +264,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
       </div>
     </div>
   </div>
+  <!-- ADMIN PROFILE -->
   <div
     class="modal p-4 py-md -5 fade"
     tabindex="-1"
@@ -291,6 +291,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
       </div>
     </div>
   </div>
+  <!-- CHANGE PASSWORD -->
   <div
     class="modal p-4 py-md-5 fade" data-bs-keyboard="false" id="updateAdminPass"
     tabindex="-1"
@@ -331,7 +332,6 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
       </div>
     </div>
   </div>
-
   <section class="home slate">
     <main class="container-fluid p-0 p-md-3 p-lg-4 pt-3 slate">
       <!-- Floating Button -->
@@ -347,7 +347,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
           </div>
         </div>
       </div>
-      <div class="d-flex justify-content-between align-items-end border-bottom border-5 border-secondary mb-3 pb-3 mx-3 mx-md-0 mt-3 pe-3 pe-md-0">
+      <div class="d-flex justify-content-between align-items-center border-bottom border-5 border-secondary mb-3 pb-3 mx-3 mx-md-0 mt-3 pe-3 pe-md-0">
         <div>
           <h1 class="fw-bold text-primary-emphasis">Accounts</h1>
         </div>
@@ -373,7 +373,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
           </thead>
           <tbody>
             <?php
-            $users = $conn->prepare("SELECT user_id, rm, region, profile, admin, disabled, modified FROM [user] WHERE admin = 0 AND region != '' ORDER BY user_id");
+            $users = $conn->prepare("SELECT user_id, rm, region, profile, admin, disabled, resigned, modified FROM [user] WHERE admin = 0 AND region != '' ORDER BY user_id");
             $users->execute();
 
             $fetchUsers = $users->fetchAll(PDO::FETCH_OBJ);
@@ -387,6 +387,8 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
                 $region = $user->region;
                 $pp = $user->profile;
                 $created = date('h:i A - M. j, Y', strtotime($user->modified));
+                $resigned = $user->resigned;
+                $resign = '';
 
                 $modal_id = 'update' . $id;
 
@@ -401,7 +403,6 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
                 if ($pp == "" || empty($pp)) {
                   $root = "../icons/dummy-profile.jpg";
                 } else {
-                  // $root = "../users/" . $id . ' - ' . $rm . '/profile/' . $pp;
 
                   $checkDept = $conn->prepare("SELECT departments FROM dept");
                   $checkDept->execute();
@@ -428,9 +429,15 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
                 }
 
                 $update = '<li><a class="dropdown-item rounded-1 text-primary-emphasis" data-bs-toggle="modal" data-bs-target="#modal_' . $id . '" href="#">Update</a></li>';
+                $reset = '<li><a class="dropdown-item rounded-1 text-primary-emphasis reset" data-id="' . $id . '" data-user="' . $rm . '" href="#">Reset Password</a></li>';
+                if ($resigned == 0) {
+                  $resign = '<li><a class="dropdown-item rounded-1 text-primary-emphasis resign" data-id="' . $id . '" href="#">Remove</a></li>';
+                }
+
+                $rowClass = $resigned == 1 ? 'class="bg-secondary-subtle"' : '';
 
                 echo '
-                    <tr>
+                    <tr ' . $rowClass . '>
                       <td>' . $id . '</td>
                       <td>' . $rm . '</td>
                       <td><a href="' . $root . '" target="_blank" class="text-decoration-none"><img src="' . $root . '" style="width: 40px; height: 40px; border-radius: 100%" class="border border-2 border-primary object-fit-cover"></a></td>
@@ -440,11 +447,13 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
                       <td>' . $status . '</td>
                     <td>
                       <div class="dropdown col-1 rounded-3">
-                        <i class="bi bi-three-dots fs-5" data-bs-toggle="dropdown" style="cursor:pointer"></i>
-                        <ul class="dropdown-menu px-1 shadow">
-                        ' . $option . $update . '
-                        </ul>
-                      </div>
+                        <i class="bi bi-three-dots fs-5" data-bs-toggle="dropdown" ></i>';
+                if ($resigned != 1) {
+                  echo '<ul class="dropdown-menu px-1 shadow">
+                        ' . $option . $update . $reset . $resign . '
+                        </ul>';
+                }
+                echo '</div>
                     </td>
                   </tr>';
               }
@@ -473,6 +482,10 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
   <script src="js/autoLogout.js"></script>
   <!-- SET USER AS ADMIN -->
   <script src="js/userAsAdmin.js"></script>
+  <!-- RESET USER PASSWORD -->
+  <script src="js/resetUserPassword.js"></script>
+  <!-- CHECK INTERNET CONNECTION -->
+  <script src="js/checkAdminInternetConnection.js"></script>
   <script>
     $(document).ready(function() {
       $("#myTable").DataTable({
@@ -495,6 +508,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
           confirmButtonColor: "#45eb45",
           cancelButtonText: "Cancel",
           cancelButtonColor: "#dc3545",
+          allowOutsideClick: false,
         }).then((result) => {
           if (result.isConfirmed) {
             $.ajax({
@@ -513,6 +527,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
                     text: "User has been disabled",
                     confirmButtonColor: "#67CC65",
                     confirmButtonText: "Continue",
+                    allowOutsideClick: false,
                   }).then(() => {
                     location.reload();
                   });
@@ -522,6 +537,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
                     title: res,
                     confirmButtonColor: "#EB5546",
                     confirmButtonText: "Try Again",
+                    allowOutsideClick: false,
                   }).then(() => {
                     location.reload();
                   });
@@ -546,6 +562,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
           confirmButtonColor: "#45eb45",
           cancelButtonText: "Cancel",
           cancelButtonColor: "#dc3545",
+          allowOutsideClick: false,
         }).then((result) => {
           if (result.isConfirmed) {
             $.ajax({
@@ -564,6 +581,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
                     text: "User has been enabled",
                     confirmButtonColor: "#67CC65",
                     confirmButtonText: "Continue",
+                    allowOutsideClick: false,
                   }).then(() => {
                     location.reload();
                   });
@@ -573,6 +591,61 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
                     title: res,
                     confirmButtonColor: "#EB5546",
                     confirmButtonText: "Try Again",
+                    allowOutsideClick: false,
+                  }).then(() => {
+                    location.reload();
+                  });
+                }
+              }
+            })
+          }
+        })
+      })
+
+      $(".resign").click(function(e) {
+        e.preventDefault();
+
+        var user_id = $(this).attr("data-id");
+
+        Swal.fire({
+          title: "Remove this user?",
+          text: "This action will remove the user from the system.",
+          icon: "warning",
+          showCancelButton: true,
+          confirmButtonText: "Confirm",
+          confirmButtonColor: "#45eb45",
+          cancelButtonText: "Cancel",
+          cancelButtonColor: "#dc3545",
+          allowOutsideClick: false,
+        }).then((result) => {
+          if (result.isConfirmed) {
+            $.ajax({
+              type: "GET",
+              url: "function/resigned.php",
+              data: {
+                id: user_id
+              },
+              success: function(res) {
+
+                if (res == "done") {
+                  Swal.fire({
+                    icon: "success",
+                    iconColor: "#45eb45",
+                    title: "Success!",
+                    text: "User has been removed",
+                    confirmButtonColor: "#45eb45",
+                    confirmButtonText: "Continue",
+                    allowOutsideClick: false,
+                  }).then(() => {
+                    location.reload();
+                  });
+                } else {
+                  Swal.fire({
+                    icon: "error",
+                    title: res,
+                    confirmButtonColor: "#EB5546",
+                    confirmButtonText: "Try Again",
+                    allowOutsideClick: false,
                   }).then(() => {
                     location.reload();
                   });
@@ -589,14 +662,8 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
       })
 
       const usernameFields = document.querySelectorAll('[id^="user_"]');
-      // Function to force uppercase
-      function toUpperCase(event) {
-        const regex = /^[A-Za-z\s]*$/;
 
-        // If input doesn't match the pattern, remove the invalid characters
-        if (!regex.test(event.target.value)) {
-          event.target.value = event.target.value.replace(/[^A-Za-z\s]/g, '');
-        }
+      function toUpperCase(event) {
         event.target.value = event.target.value.toUpperCase();
       }
       // Attach the toUpperCase function to each username input field
@@ -624,13 +691,12 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
           const noRegions = regionsData.length === 0;
 
           // Disable submit button if the username is empty, the role is "admin", and no regions data is available
-          if (!usernameIsNotEmpty || (roleIsAdmin && noRegions)) {
+          if (!usernameIsNotEmpty && (roleIsAdmin && noRegions)) {
             submitBtn.disabled = true;
           } else {
             submitBtn.disabled = false;
           }
         }
-
         // Attach input event to monitor changes
         usernameField.addEventListener('input', toggleSubmitButton);
       });
@@ -694,6 +760,11 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
             disableSubmitButton(true);
           } else {
             // Add options for each region
+            const defaultOption = document.createElement('option');
+            defaultOption.value = '';
+            defaultOption.textContent = 'Select region';
+            defaultOption.selected = true;
+            selectElement.appendChild(defaultOption);
             regionsData.forEach(region => {
               const option = document.createElement('option');
               option.value = region;
@@ -742,7 +813,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
           // Show region selection and hide admin input
           regionContainer.classList.remove('d-none');
           adminInput.classList.add('d-none');
-          // disableSubmitButton(true); 
+          disableSubmitButton(true);
         } else {
           // Show admin input and hide region selection
           regionContainer.classList.add('d-none');
@@ -750,7 +821,6 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
           disableSubmitButton(false); // Enable button when role is "admin"
         }
       }
-
     });
   </script>
 </body>

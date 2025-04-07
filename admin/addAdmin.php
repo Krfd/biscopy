@@ -58,7 +58,7 @@ try {
                         echo "exists";
                         exit();
                     } else {
-                        $adduser = $conn->prepare("INSERT INTO [user] (admin, rm, region, pass, disabled, firstLogin, reset, modified) VALUES (1, :rm, :region, :pass, 0, 1, 1, SYSDATETIME())");
+                        $adduser = $conn->prepare("INSERT INTO [user] (admin, rm, region, pass, disabled, firstLogin, reset, resigned, modified) VALUES (1, :rm, :region, :pass, 0, 1, 1, 0, SYSDATETIME())");
                         $adduser->bindParam(":rm", $rm);
                         $adduser->bindParam(":region", $region);
                         $adduser->bindParam(":pass", $hashedPassword);
@@ -95,7 +95,7 @@ try {
                 }
             }
         } else {
-            $adduser = $conn->prepare("INSERT INTO [user] (admin, rm, region, pass, disabled, firstLogin, reset, modified) VALUES (1, :rm, :region, :pass, 0, 1, 1, SYSDATETIME())");
+            $adduser = $conn->prepare("INSERT INTO [user] (admin, rm, region, pass, disabled, firstLogin, reset, resigned, modified) VALUES (1, :rm, :region, :pass, 0, 1, 1, 0, SYSDATETIME())");
             $adduser->bindParam(":rm", $rm);
             $adduser->bindParam(":region", $region);
             $adduser->bindParam(":pass", $hashedPassword);

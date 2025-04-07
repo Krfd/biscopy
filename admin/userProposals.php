@@ -224,7 +224,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
                         <small id="time"></small>
                     </div>
                 </li>
-                <small class="ms-2" style="font-weight: 400; font-size: .7rem; color: darkgrey">BPHUB Version 1.0</small>
+                <?php include("../version.php") ?>
             </div>
         </div>
     </nav>
@@ -330,7 +330,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
                     </div>
                 </div>
             </div>
-            <div class="d-flex justify-content-between align-items-end border-bottom border-5 border-secondary mb-3 pb-3 mx-3 mx-md-0 mt-3 pe-3 pe-md-0">
+            <div class="d-flex justify-content-between align-items-center border-bottom border-5 border-secondary mb-3 pb-3 mx-3 mx-md-0 mt-3 pe-3 pe-md-0">
                 <div>
                     <h1 class="fw-bold text-primary-emphasis">Proposals</h1>
                 </div>
@@ -446,9 +446,13 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
     <script src="js/adminUpdatePassword.js"></script>
     <!-- AUTO LOGOUT -->
     <script src="js/autoLogout.js"></script>
+    <!-- CHECK INTERNET CONNECTION -->
+    <script src="js/checkAdminInternetConnection.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            $("#myTable").DataTable();
+            $("#myTable").DataTable({
+                "pageLength": 50
+            });
 
             // FOR FIRST TIME LOG IN
             <?php if ($firstLogin == 1) { ?>

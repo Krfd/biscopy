@@ -1,1 +1,9 @@
 ErrorDocument 404 /bphub/notfound.php
+
+RewriteEngine On
+
+RewriteCond %{DOCUMENT_ROOT}/bphub/update_in_progress.txt -f
+
+RewriteCond %{REQUEST_URI} !^/bphub/maintenance.php$
+RewriteCond %{REQUEST_URI} !\.(png|jpe?g|gif|svg|css|js|woff2?|ttf|eot|ico)$ [NC]
+RewriteRule ^.*$ /bphub/maintenance.php [L] 

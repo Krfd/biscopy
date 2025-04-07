@@ -3,8 +3,8 @@ $(document).ready(function () {
         e.preventDefault();
 
         const change = $(this).serialize();
-        const savePassBtn = document.getElementById("savePassBtn");
-        savePassBtn.disabled = true;
+        // const savePassBtn = document.getElementById("savePassBtn");
+        // savePassBtn.disabled = true;
 
         var myModal = new bootstrap.Modal(document.getElementById("modal"));
 
@@ -23,6 +23,7 @@ $(document).ready(function () {
                             timer: 2000,
                             timerProgressBar: true,
                             showConfirmButton: false,
+                            allowOutsideClick: false,
                             willClose: () => {
                                 myModal.hide();
                                 location.reload();
@@ -39,11 +40,10 @@ $(document).ready(function () {
                             icon: "error",
                             title: "Password does not match.",
                             text: "Please match your password",
+                            allowOutsideClick: false,
                             confirmButtonText: "Try again",
                             confirmButtonColor: "#d33",
-                        }).then(() => {
-                            location.reload();
-                        });
+                        })
                         break;
                     case "csrf":
                         location.href = "./functions/config.php?logout=true";
@@ -53,10 +53,9 @@ $(document).ready(function () {
                             title: "Something went wrong.",
                             text: "Please try again.",
                             confirmButtonText: "Try again",
+                            allowOutsideClick: false,
                             confirmButtonColor: "#d33",
-                        }).then(() => {
-                            location.reload();
-                        });
+                        })
                 }
             },
         });

@@ -2,9 +2,6 @@ $(document).ready(function () {
     $("#createUser").submit(function (e) {
       e.preventDefault();
       var newUser = $(this).serialize();
-
-      const newUserBtn = document.getElementById("newUserBtn");
-      newUserBtn.disabled = true
   
       $.ajax({
         type: "POST",
@@ -23,6 +20,7 @@ $(document).ready(function () {
                 timer: 2000,
                 timerProgressBar: true,
                 showConfirmButton: false,
+                allowOutsideClick: false,
                 willClose: () => {
                 window.location.href = "users.php";
                 },
@@ -40,9 +38,7 @@ $(document).ready(function () {
                 text: "Please check your username or password",
                 confirmButtonText: "Try again",
                             confirmButtonColor: "#d33",
-              }).then(() => {
-                location.reload();
-              });
+              })
               break;
             case "region existed":
               Swal.fire({
@@ -51,9 +47,7 @@ $(document).ready(function () {
                 text: "Please try other region",
                 confirmButtonText: "Try again",
                             confirmButtonColor: "#d33",
-              }).then(() => {
-                location.reload();
-              });
+              })
             break;
             case "invalidcsrf":
               Swal.fire({
@@ -62,9 +56,7 @@ $(document).ready(function () {
                 text: "Invalid CSRF Token",
                 confirmButtonText: "Try again",
                             confirmButtonColor: "#d33",
-              }).then(() => {
-                location.reload();
-              });
+              })
               break;
             case "exists":
               Swal.fire({
@@ -73,9 +65,7 @@ $(document).ready(function () {
                 text: "Please try other username",
                 confirmButtonText: "Try again",
                             confirmButtonColor: "#d33",
-              }).then(() => {
-                location.reload();
-              });
+              })
             break;
             case "existed":
               Swal.fire({
@@ -84,9 +74,7 @@ $(document).ready(function () {
                 text: "Please try again",
                 confirmButtonText: "Try again",
                             confirmButtonColor: "#d33",
-              }).then(() => {
-                location.reload();
-              });
+              })
             break;
             default:
               Swal.fire({
@@ -94,9 +82,7 @@ $(document).ready(function () {
                 title: res,
                 confirmButtonText: "Try again",
                             confirmButtonColor: "#d33",
-              }).then(() => {
-                location.reload();
-              });
+              })
           }
         },
       });

@@ -8,8 +8,6 @@ document.getElementById("draft").addEventListener("click", function (event) {
   const branch = document.getElementById("branch");
   const warehouse = document.getElementById("warehouse");
   const warning = document.getElementById("required");
-  // const frontage = document.getElementById("frontage");
-  // const lot = document.getElementById("lot");
 
   if (branch) {
     if (branch.value.trim() === "") {
@@ -74,6 +72,7 @@ document.getElementById("draft").addEventListener("click", function (event) {
               timer: 1500,
               showConfirmButton: false,
               timerProgressBar: true,
+              allowOutsideClick: false,
             }).then(() => {
               location.href = "drafts.php";
             });
@@ -86,6 +85,7 @@ document.getElementById("draft").addEventListener("click", function (event) {
               timer: 1500,
               showConfirmButton: false,
               timerProgressBar: true,
+              allowOutsideClick: false,
             });
           } else {
             Swal.fire({
@@ -98,6 +98,7 @@ document.getElementById("draft").addEventListener("click", function (event) {
               timer: 1500,
               showConfirmButton: false,
               timerProgressBar: true,
+              allowOutsideClick: false,
             }).then(() => {
               location.reload();
             });

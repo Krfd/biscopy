@@ -38,27 +38,6 @@ if (!isset($_SESSION['id'])) {
     redirect('../index.php');
 }
 
-// ADD COMPANY
-if (isset($_POST['addCompany']) && $_SERVER['HTTP_REFERER']) {
-    $company = htmlspecialchars($_POST['company']);
-    $url = $_SERVER['HTTP_REFERER'];
-
-    $checkCmpny = $conn->prepare("SELECT companyName FROM company WHERE companyName = :company");
-    $checkCmpny->bindParam(":company", $company);
-    $checkCmpny->execute();
-
-    $fetchCompany = $checkCmpny->fetchAll(PDO::FETCH_OBJ);
-
-    if (count($fetchCompany) > 0) {
-        redirect($url);
-    } else {
-        $insertcompany = $conn->prepare("INSERT INTO company (companyName, removed, def) VALUES (:companyName, 0, 0)");
-        $insertcompany->bindParam(":companyName", $company);
-        $insertcompany->execute();
-    }
-    redirect($url);
-}
-
 // user id is stored for session all over the pages
 $user_id = htmlspecialchars($_SESSION['id']);
 
