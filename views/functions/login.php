@@ -1,31 +1,11 @@
 <?php
 
-session_start();
+include("../../config/conn.php");
+include("../../functions/activityLog.php");
 
-if (!isset($_POST['viewer']) || !isset($_POST['password']) || !isset($_POST['key']) || !isset($_POST['token'])) {
-    header("Location: config.php?logout=true");
-}
-
-function errorHandler($errno, $errstr, $errfile, $errline)
-{
-    $logMessage = "[" . date("Y-m-d H:i:s") . "] Error: [$errno] $errstr in $errfile on line $errline" . PHP_EOL;
-    file_put_contents('error_log.txt', $logMessage, FILE_APPEND);
-}
-
-// Set the error handler
-set_error_handler("errorHandler");
-
-$servername = "192.168.101.68";
-$db = "IAP_BPHUB";
-$password = "SB1Admin";
-
-try {
-    $conn = new PDO("sqlsrv:server=$servername;database=IAP_BPHUB;TrustServerCertificate=true", "sa", $password);
-    $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-} catch (PDOException $e) {
-    errorHandler(E_WARNING, $e->getMessage(), $e->getFile(), $e->getLine());
-    die("Connection failed: " . $e->getMessage());
-}
+$ip = $_SERVER['REMOTE_ADDR'] ?? 'UNKNOWN';
+$hostname = gethostbyaddr($ip) ?: 'UNKNOWN';
+$deviceInfo = $hostname;
 
 $viewer = trim(htmlspecialchars($_POST['viewer']));
 $pass = trim(htmlspecialchars($_POST['password']));
@@ -42,11 +22,13 @@ try {
         if ($row) {
             if (password_verify($pass, $row->pass)) {
                 if ($row->disabled == 1) {
-                    echo "disabled";
+                    echo "banned";
                     exit();
                 } else {
                     if ($row->rm == $viewer) {
                         $_SESSION['id'] = $row->user_id;
+
+                        actLog($deviceInfo, $row->rm, "LOGGED IN - " . $row->rm);
                         echo "authenticate";
                         exit();
                     } else {

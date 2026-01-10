@@ -3,7 +3,7 @@
 session_start();
 
 $servername = "192.168.101.68";
-$db = "BPHUB_TEST";
+$db = "IAP_BPHUB";
 $username = "sa";
 $password = "SB1Admin";
 $options = array(
@@ -57,8 +57,8 @@ try {
                     $user_id = $row->id;
                     $username = $row->username;
 
-                    $fetchUser = $conn->prepare("SELECT admin_id, username, q1, q2 FROM admin_recovery WHERE admin_id = :admin_id AND username = :username AND q1 = :q1 AND q2 = :q2");
-                    $fetchUser->bindParam(":admin_id", $user_id);
+                    $fetchUser = $conn->prepare("SELECT id, username, q1, q2 FROM admin WHERE id = :id AND username = :username AND q1 = :q1 AND q2 = :q2");
+                    $fetchUser->bindParam(":id", $user_id);
                     $fetchUser->bindParam(":username", $username);
                     $fetchUser->bindParam(":q1", $q1);
                     $fetchUser->bindParam(":q2", $q2);

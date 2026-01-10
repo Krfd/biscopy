@@ -13,7 +13,7 @@ $(document).ready(function () {
             Swal.fire({
               icon: "success",
               iconColor: "#28a745",
-              title: "Logged in successfully",
+              title: "Logging in",
               text: "Please wait...",
               timer: 2000,
               timerProgressBar: true,
@@ -37,7 +37,7 @@ $(document).ready(function () {
               confirmButtonText: "OKAY",
               confirmButtonColor: "#d33",
               allowOutsideClick: false,
-            })
+            });
             break;
           case "banned":
             Swal.fire({
@@ -47,7 +47,7 @@ $(document).ready(function () {
               confirmButtonText: "OKAY",
               confirmButtonColor: "#d33",
               allowOutsideClick: false,
-            })
+            });
             break;
           case "unknown":
             Swal.fire({
@@ -57,7 +57,7 @@ $(document).ready(function () {
               confirmButtonText: "OKAY",
               confirmButtonColor: "#d33",
               allowOutsideClick: false,
-            })
+            });
             break;
           case "incorrect":
             Swal.fire({
@@ -67,7 +67,7 @@ $(document).ready(function () {
               confirmButtonText: "OKAY",
               confirmButtonColor: "#d33",
               allowOutsideClick: false,
-            })
+            });
             break;
           case "csrf":
             location.href = "./functions/config.php?logout=true";
@@ -79,7 +79,7 @@ $(document).ready(function () {
               confirmButtonText: "OKAY",
               confirmButtonColor: "#d33",
               allowOutsideClick: false,
-            })
+            });
         }
       },
     });

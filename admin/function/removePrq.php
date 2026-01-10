@@ -1,6 +1,6 @@
 <?php
 
-include("config.php");
+include("../../config/conn.php");
 
 if (!isset($_GET['id']) || !isset($_GET['user_id']) || !isset($_GET['task'])) {
     echo "Invalid request";

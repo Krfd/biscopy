@@ -94,10 +94,6 @@ if (isset($_POST['upload'])) {
 
     <!-- BOOTSTRAP ICONS -->
     <link href="../lib/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
-    <!-- JQUERY -->
-    <script src="../lib/jquery/jquery-3.7.1.min.js"></script>
-    <!-- BOOTSTRAP JS -->
-    <script src="../lib/js/bootstrap.bundle.min.js"></script>
 
     <style>
         .form-control,
@@ -144,7 +140,7 @@ if (isset($_POST['upload'])) {
 </head>
 
 <body>
-    <nav class="sidebar close h-auto">
+    <nav class="sidebar close">
         <header>
             <div class="image-text toggle" style="cursor: pointer">
                 <span class="image">
@@ -196,16 +192,22 @@ if (isset($_POST['upload'])) {
                             <span class="text ms-2 text-primary-emphasis">Profile</span>
                         </a>
                     </li>
+                    <li class="nav-link rounded-3">
+                        <a href="overall_tasks.php" type="button">
+                            <i class="ms-3 bi bi-person-lines-fill fs-3 text-primary-emphasis"></i>
+                            <span class="text text-primary ms-2">Overall Tasks</span>
+                        </a>
+                    </li>
+                    <hr>
+                    <li class="nav-link rounded-3">
+                        <a href="#" data-bs-toggle="modal" data-bs-target="#logout">
+                            <i class="ms-3 bi bi-door-closed-fill fs-3 text-primary-emphasis"></i>
+                            <span class="text text-primary ms-2">Logout</span>
+                        </a>
+                    </li>
                 </ul>
             </div>
-            <hr>
             <div class="bottom-content gap-5 d-flex flex-column gap-5 gap-md-3">
-                <li class="nav-link rounded-3">
-                    <a href="#" data-bs-toggle="modal" data-bs-target="#logout">
-                        <i class="ms-3 bi bi-door-closed-fill fs-3 text-primary-emphasis"></i>
-                        <span class="text text-primary ms-2">Logout</span>
-                    </a>
-                </li>
                 <li>
                     <div class="text-start ms-2 text-primary-emphasis">
                         <small id="date"></small>
@@ -213,9 +215,7 @@ if (isset($_POST['upload'])) {
                         <small id="time"></small>
                     </div>
                 </li>
-                <div class="ms-2 mt-5 mt-md-0">
-                    <small style="font-weight: 400; font-size: .7rem; color: darkgrey">BPHUB Version 1.0</small>
-                </div>
+                <?php include("../version.php") ?>
             </div>
         </div>
     </nav>
@@ -246,16 +246,20 @@ if (isset($_POST['upload'])) {
             </div>
         </div>
     </div>
-    <section class="home">
-        <main class="container-fluid p-0 p-md-3 p-lg-5 pt-3">
+    <section class="home h-auto">
+        <main class="container-fluid p-0 p-md-3 p-lg-4 pt-3">
             <div class="d-block menu-box ms-3">
-                <div class="rounded-5 bg-light p-2 d-md-none menu-toggler">
+                <div class="rounded-5 bg-light p-2 d-md-none menu-toggler" style="max-width: 50px; cursor: pointer">
                     <div class="text-center">
                         <i class="bi bi-list fs-5"></i>
                     </div>
                 </div>
             </div>
-            <h1 class="fw-bold text-primary-emphasis ms-3 ms-md-0 mt-3">Profile</h1>
+            <div class="d-flex justify-content-between align-items-end border-bottom border-5 border-secondary mb-3 pb-3 mx-3 mx-md-0 mt-3 pe-3 pe-md-0">
+                <div>
+                    <h1 class="fw-bold text-primary-emphasis">Profile</h1>
+                </div>
+            </div>
             <div class="d-flex flex-column flex-md-row mt-3 px-3 px-md-0 gap-3">
                 <div class="col-xl-4">
                     <div class="card shadow-sm">
@@ -363,11 +367,12 @@ if (isset($_POST['upload'])) {
                 <div class="col-xl-8">
                     <div class="card shadow-sm">
                         <div class="card-body pt-3">
-                            <ul class="nav nav-underline align-items-center">
+                            <!-- <ul class="nav nav-underline align-items-center">
                                 <li class="nav-item"><button data-bs-toggle="tab" data-bs-target="#proposal-overall" class="nav-link active">Overall</button></li>
                                 <li class="nav-item"><button data-bs-toggle="tab" data-bs-target="#proposal-monthly" class="nav-link">Monthly</button></li>
                                 <li class="nav-item"><button data-bs-toggle="tab" data-bs-target="#proposal-annual" class="nav-link">Annual</button></li>
-                            </ul>
+                            </ul> -->
+                            <h2 class="fw-semibold">Underdevelopment</h2>
                         </div>
                     </div>
                 </div>
@@ -377,8 +382,6 @@ if (isset($_POST['upload'])) {
 
     <!-- JQUERY -->
     <script src="../lib/jquery/jquery-3.7.1.min.js"></script>
-    <!-- DATATABLES -->
-    <script src="../lib/datatables/dataTables.js"></script>
     <!-- BOOTSTRAP -->
     <script src="../lib/js/bootstrap.bundle.min.js"></script>
     <!-- ALERTS -->
@@ -391,43 +394,111 @@ if (isset($_POST['upload'])) {
     <script src="js/update.js"></script>
     <!-- AUTO LOGOUT -->
     <script src="js/autoLogout.js"></script>
+    <!-- CHECK CONNECTION -->
+    <script src="js/checkInternetConnection.js"></script>
     <script>
-        const form = document.getElementById("updateAccount");
-        const inputs = form.querySelectorAll("input");
-        const saveBtn = document.getElementById("save");
+        const BASE_URL = "<?php echo '/bphub'; ?>";
+    </script>
+    <script src="js/customLogoutBoss.js"></script>
+    <script>
+        $(document).ready(function() {
+            const form = document.getElementById("updateAccount");
+            const inputs = form.querySelectorAll("input");
+            const saveBtn = document.getElementById("save");
 
-        function checkForm() {
-            let allFilled = true;
+            function checkForm() {
+                let allFilled = true;
+
+                inputs.forEach(input => {
+                    if (input.value.trim() === "") {
+                        allFilled = false;
+                    }
+                })
+                saveBtn.disabled = !allFilled;
+            }
 
             inputs.forEach(input => {
-                if (input.value.trim() === "") {
-                    allFilled = false;
-                }
+                input.addEventListener('input', checkForm);
             })
-            saveBtn.disabled = !allFilled;
-        }
 
-        inputs.forEach(input => {
-            input.addEventListener('input', checkForm);
-        })
+            checkForm();
 
-        checkForm();
+            // SHOW PASSWORD
+            const showChkbox = document.getElementById("show");
 
-        // SHOW PASSWORD
-        const showChkbox = document.getElementById("show");
+            showChkbox.addEventListener("click", show);
 
-        showChkbox.addEventListener("click", show);
-
-        function show() {
-            var pass = document.getElementsByClassName("pass-field");
-            for (i = 0; i < pass.length; i++) {
-                if (pass[i].type === "password") {
-                    pass[i].type = "text";
-                } else {
-                    pass[i].type = "password";
+            function show() {
+                var pass = document.getElementsByClassName("pass-field");
+                for (i = 0; i < pass.length; i++) {
+                    if (pass[i].type === "password") {
+                        pass[i].type = "text";
+                    } else {
+                        pass[i].type = "password";
+                    }
                 }
             }
-        }
+
+            // Handle file selection and display file name
+            document.getElementById('fileInput').addEventListener('change', function(event) {
+                const fileName = event.target.files.length > 0 ? event.target.files[0].name : 'No file chosen';
+                document.querySelector('.file-name').textContent = fileName.slice(0, 15) + '...';
+            });
+
+            // Optional: Implement file removal logic
+            function removeFile() {
+                document.getElementById('fileInput').value = ''; // Clear file input
+                document.querySelector('.file-name').textContent = 'No file chosen'; // Reset file name display
+            }
+
+            const fileInput = document.getElementById("fileInput");
+            fileInput.addEventListener("change", function() {
+                const uploadBtn = document.getElementById("uploadBtn");
+                uploadBtn.disabled = false
+            })
+
+            $(".remove-profile").click(function(e) {
+                e.preventDefault();
+
+                var profile_id = $(this).attr('data-id');
+
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "This will delete your profile picture.",
+                    icon: "question",
+                    showCancelButton: true,
+                    confirmButtonText: "Remove",
+                    confirmButtonColor: "#45eb45",
+                    cancelButtonText: "Cancel",
+                    cancelButtonColor: "#dc3545",
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            type: "GET",
+                            url: "functions/remove_profile.php",
+                            data: {
+                                id: profile_id
+                            },
+                            success: function(res) {
+                                let message = (res === "ok") ? "Profile has been removed" : "Something went wrong!";
+                                let icon = (res === "ok") ? "success" : "error";
+                                let iconColor = (res === "ok") ? "#28a745" : "#dc3545";
+
+                                Swal.fire({
+                                    icon: icon,
+                                    title: message,
+                                    iconColor: iconColor,
+                                    confirmButtonColor: "#45eb45",
+                                    confirmButtonText: "Okay",
+                                }).then(() => {
+                                    window.location.reload(); // Reload the page
+                                });
+                            }
+                        });
+                    }
+                });
+            });
+        })
     </script>
 </body>
 

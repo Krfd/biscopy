@@ -1,6 +1,6 @@
 <?php
 
-include("config.php");
+include("../../config/conn.php");
 
 if (isset($_GET['id'])) {
     $user_id = $_GET['id'];

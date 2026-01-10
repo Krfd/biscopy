@@ -13,10 +13,17 @@ function errorHandler($errno, $errstr, $errfile, $errline)
 set_error_handler("errorHandler");
 
 $servername = "192.168.101.68";
-$db = "BPHUB_TEST";
+$db = "IAP_BPHUB";
 $username = "sa";
 $password = "SB1Admin";
-// check connection
+
+include("functions/activityLog.php");
+
+$ip = $_SERVER['REMOTE_ADDR'] ?? 'UNKNOWN';
+$hostname = gethostbyaddr($ip) ?: 'UNKNOWN';
+$deviceInfo = $hostname;
+
+// INTERNET CONNECTION
 try {
     $conn = new PDO("sqlsrv:server=$servername;database=$db;TrustServerCertificate=true", $username, $password);
     $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -29,15 +36,16 @@ if (!isset($_POST['username']) || !isset($_POST['password']) || !isset($_POST['k
     header("Location: user.php");
     exit();
 }
-// Login user
-$username = htmlspecialchars($_POST['username']);
-$password = htmlspecialchars($_POST['password']);
+
+// LOGIN USER
+$username = trim(htmlspecialchars($_POST['username']));
+$password = trim(htmlspecialchars($_POST['password']));
 $key = htmlspecialchars($_POST['key']);
 $token = hash_hmac('sha256', 'For super login', $key);
 
 try {
 
-    $user = $conn->prepare("SELECT id, password FROM admin WHERE username = :username");
+    $user = $conn->prepare("SELECT id, username, password FROM admin WHERE username = :username");
     $user->bindParam(":username", $username);
     $user->execute();
 
@@ -49,6 +57,8 @@ try {
                 if ($user->rowCount() == 1) {
                     if (password_verify($password, $row->password)) {
                         $_SESSION['id'] = $row->id;
+
+                        actLog($deviceInfo, $row->username, "LOGGED IN - " . $row->username);
                         echo "user";
                         exit();
                     } else {

@@ -1,6 +1,6 @@
 <?php
 
-include("config.php");
+include("../../config/conn.php");
 
 if (!isset($_POST['dept']) || !isset($_POST['deptKey']) || !isset($_POST['deptToken'])) {
     header("location: config.php?logout=true");
@@ -25,14 +25,12 @@ try {
         } else {
 
             $password = password_hash("Password", PASSWORD_DEFAULT);
-            $profile = "";
 
-            $insert = $conn->prepare("INSERT INTO [user] (admin, rm, region, pass, profile, disabled, firstLogin, reset, modified) 
-            VALUES (0, :rm, :region, :pass, :profile, 0, 1, 1, SYSDATETIME())");
+            $insert = $conn->prepare("INSERT INTO [user] (admin, rm, region, pass, profile, disabled, firstLogin, resigned, modified) 
+            VALUES (0, :rm, :region, :pass, NULL, 0, 1, 0, SYSDATETIME())");
             $insert->bindParam(":rm", $supervisor);
             $insert->bindParam(":region", $dept);
             $insert->bindParam(":pass", $password);
-            $insert->bindParam(":profile", $profile);
             $insert->execute();
             echo "created";
             exit();

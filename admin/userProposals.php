@@ -7,9 +7,6 @@ $token = hash_hmac('sha256', 'For new user', $key);
 $changePassKey = bin2hex(random_bytes(128));
 $changePassToken = hash_hmac('sha256', 'Change password for first login of admin', $changePassKey);
 
-$recoveryPassKey = bin2hex(random_bytes(128));
-$recoveryPassToken = hash_hmac('sha256', 'For recovery questions', $recoveryPassKey);
-
 $updateAdminPassKey = bin2hex(random_bytes(128));
 $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $updateAdminPassKey);
 
@@ -22,28 +19,20 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Proposals</title>
-    <!-- Icon -->
     <link rel="icon" href="./icons/logo.jpg" />
-
-    <!-- CSS -->
     <link rel="stylesheet" href="css/sidebar_style.css" />
-
-    <!-- INPUT SHADOW CSS -->
     <link rel="stylesheet" href="css/shadow.css" />
-
-    <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="../lib/css/bootstrap.min.css" />
-
-    <!-- Datatables CSS -->
     <link rel="stylesheet" href="../lib/datatables/dataTables.css" />
-
-    <!-- Alerts -->
     <link rel="stylesheet" href="../lib/sweetalert/dist/sweetalert2.min.css" />
-
-    <!-- BOOTSTRAP ICONS -->
     <link href="../lib/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
 
     <style>
+        .table-container {
+            max-height: 75vh;
+            overflow-y: auto;
+        }
+
         .form-control,
         .form-select {
             border: 0px solid transparent;
@@ -57,56 +46,35 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
             outline: 0.3px solid #333333;
             box-shadow: 5px 5px #333333;
         }
+
+        .overall-progress {
+            overflow-y: auto;
+        }
+
+        .overall-progress::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .overall-progress::-webkit-scrollbar-track {
+            background: #CECECE;
+            border-radius: 50px;
+        }
+
+        .overall-progress::-webkit-scrollbar-thumb {
+            background: #33A1F1;
+            border-radius: 50px;
+        }
+
+        table thead {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            background-color: #f8f9fa
+        }
     </style>
 </head>
 
-<body>
-    <?php
-    if ($reset == 1) {  ?>
-        <div
-            class="modal p-4 py-md-5 fade"
-            data-bs-backdrop="static" data-bs-keyboard="false" id="reset"
-            tabindex="-1"
-            role="dialog">
-            <div class="modal-dialog" role="document">
-                <div class="modal-content rounded-3 shadow">
-                    <div class="modal-body p-4">
-                        <h5 class="mb-0 text-center fw-bold">Recovery Questions</h5>
-                        <p class="mb-0 text-center mt-3">
-                            To ensure your account's password, please answer the following question. This helps us verify your identity and protect your personal information.
-                        </p>
-                        <form id="adminRecoveryPass" method="post" class="mt-3">
-                            <input type="hidden" name="recoveryPassKey" value="<?php echo $recoveryPassKey ?>" required>
-                            <input type="hidden" name="recoveryPassToken" value="<?php echo $recoveryPassToken ?>" required>
-                            <input type="hidden" name="user_id" value="<?php echo $user_id ?>" required>
-                            <input type="hidden" name="name" value="<?php echo $username ?>" required>
-                            <div class="form-floating">
-                                <input type="text" name="q1" id="q1" class="form-control" placeholder="What is your Mother's maiden name?" required autocomplete="off" oninput="convertToUppercase(this)" maxlength="20">
-                                <label for="q1" class="form-label">What is your Mother's maiden name?</label>
-                            </div>
-                            <div class="form-floating mt-3">
-                                <input type="text" name="q2" id="q2" class="form-control" placeholder="What was the name of your first pet?" required autocomplete="off" oninput="convertToUppercase(this)" maxlength="20">
-                                <label for="q2" class="form-label">What was the name of your first pet?</label>
-                            </div>
-                            <div class="form-floating mt-3">
-                                <input type="text" name="q3" id="q3" class="form-control" placeholder="What is your favorite food?" required autocomplete="off" oninput="convertToUppercase(this)" maxlength="20">
-                                <label for="q3" class="form-label">What is your favorite food?</label>
-                            </div>
-                            <div class="flex-nowrap p-0">
-                                <button
-                                    type="submit"
-                                    class="btn d-block mx-auto btn-link fs-6 text-decoration-none m-0 mt-3 rounded-0" id="recoveryBtn">
-                                    <strong>Submit</strong>
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
-    <?php
-    }
-    ?>
+<body class="overall-progress">
     <?php
     if ($firstLogin == 1) {
     ?>
@@ -126,7 +94,6 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
                             <input type="hidden" name="changePassKey" value="<?php echo $changePassKey ?>" required>
                             <input type="hidden" name="changePassToken" value="<?php echo $changePassToken ?>" required>
                             <input type="hidden" name="adminId" value="<?php echo $user_id ?>" required>
-                            <input type="hidden" name="reset" value="<?php echo $reset ?>" required>
                             <div class="input-group">
                                 <div class="form-floating">
                                     <input type="password" name="newPassword" id="newPassword" class="form-control" placeholder="New Password" pattern="(?=.*[A-Z])[A-Za-z]{7,}" title="Password must be at least 7 characters long, contain at least one capital letter, and no special characters." required autocomplete="off">
@@ -160,8 +127,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
     <?php
     }
     ?>
-
-    <nav class="sidebar close h-auto">
+    <nav class="sidebar close">
         <header>
             <div class="image-text toggle" style="cursor: pointer">
                 <span class="image">
@@ -207,9 +173,21 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
                             <span class="text ms-2 text-primary">Account</span>
                         </a>
                     </li>
+                    <!-- <li class="nav-link rounded-3">
+                        <a href="departments.php" type="button">
+                            <i class="ms-3 bi bi-people-fill fs-3 text-primary-emphasis"></i>
+                            <span class="text text-primary ms-2">Departments</span>
+                        </a>
+                    </li>
+                    <li class="nav-link rounded-3">
+                        <a href="overall_tasks.php" type="button">
+                            <i class="ms-3 bi bi-person-lines-fill fs-3 text-primary-emphasis"></i>
+                            <span class="text text-primary ms-2">Overall Tasks</span>
+                        </a>
+                    </li> -->
+                    <hr>
                 </ul>
             </div>
-            <hr>
             <div class="bottom-content gap-5 d-flex flex-column gap-5 gap-md-3">
                 <li class="nav-link rounded-3">
                     <a href="#" data-bs-toggle="modal" data-bs-target="#logout">
@@ -321,10 +299,10 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
             </div>
         </div>
     </div>
-    <section class="home slate" id="printableArea">
+    <section class="home slate">
         <main class="container-fluid p-0 p-md-3 p-lg-4 pt-3 slate">
             <div class="d-block menu-box ms-3">
-                <div class="rounded-5 bg-light p-2 d-md-none menu-toggler" style="max-width: 50px">
+                <div class="rounded-5 bg-light p-2 d-md-none menu-toggler" style="max-width: 50px; cursor: pointer">
                     <div class="text-center">
                         <i class="bi bi-list fs-5"></i>
                     </div>
@@ -340,7 +318,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
                     </button>
                 </div>
             </div>
-            <div class="table-responsive mx-3 mx-md-0">
+            <div class="table-responsive table-responsive-lg mx-3 mx-md-0 table-container overall-progress">
                 <table class="w-100 table-auto table-striped display shadow-sm bg-light" id="myTable">
                     <thead class="text-primary-emphasis">
                         <tr>
@@ -358,8 +336,55 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
                     </thead>
                     <tbody>
                         <?php
-                        $proposal = $conn->prepare("SELECT id, user_id, manager, branch, branch_status, province, municipality, brgy, status, modified FROM form WHERE cancelled = 0 ORDER BY id DESC");
-                        $proposal->execute();
+
+                        // $proposal = $conn->prepare("SELECT id, user_id, manager, branch, branch_status, province, municipality, brgy, status, modified 
+                        // FROM form WHERE cancelled = 0 
+                        // AND (
+                        //     (
+                        //         area IN ('SOUTHERN LUZON', 'NORTHERN LUZON', 'SOUTH NCR & CAVITE') AND tagged = 1
+                        //     )
+                        // OR
+                        //     (
+                        //         area NOT IN ('SOUTHERN LUZON', 'NORTHERN LUZON', 'SOUTH NCR & CAVITE') AND tagged = 0
+                        //     )
+                        // )
+                        // ORDER BY id DESC");
+                        // $proposal->execute();
+
+                        $sql = "SELECT id, user_id, manager, branch, branch_status, province, municipality, brgy, status, modified 
+                        FROM form WHERE cancelled = 0 
+                        AND (
+                            (
+                                area IN ('SOUTHERN LUZON', 'NORTHERN LUZON', 'SOUTH NCR AND CAVITE') 
+                                AND tagged = 1
+                            )
+                        OR
+                            (
+                                area NOT IN ('SOUTHERN LUZON', 'NORTHERN LUZON', 'SOUTH NCR AND CAVITE') 
+                                AND tagged = 0
+                            )
+                        )";
+
+                        $params = [];
+
+                        if (!empty($areaResponsibility)) {
+                            // Convert comma-separated areas to array
+                            $areas = array_map('trim', explode(',', $areaResponsibility));
+
+                            // Build placeholders for PDO binding (:area0, :area1, ...)
+                            $placeholders = [];
+                            foreach ($areas as $index => $area) {
+                                $placeholders[] = ":area$index";
+                                $params[":area$index"] = $area;
+                            }
+
+                            // Dynamically add condition to filter by area if $areaResponsibility is not empty
+                            $sql .= " AND area IN (" . implode(',', $placeholders) . ")";
+                        }
+
+                        // Prepare and execute the query
+                        $proposal = $conn->prepare($sql);
+                        $proposal->execute($params);
 
                         $fetchProposal = $proposal->fetchAll(PDO::FETCH_OBJ);
 
@@ -403,8 +428,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
                                     $root = "../users/" . $userId . ' - ' . $rm . '/profile/' . $pp;
                                 }
 
-                                echo '
-                                <tr>
+                                echo '<tr>
                                 <td>' . $proposal_id . '</td>
                                 <td>
                                     <a href="userForm.php?rm_id=' . $userId . '&form_id=' . $proposal_id . '" class="text-decoration-none text-dark">' . $rm . '</a>
@@ -440,8 +464,6 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
     <script src="js/time.js"></script>
     <!-- PROMPT FOR FIRST LOGIN -->
     <script src="js/adminChangePass.js"></script>
-    <!-- PROMPT FOR RECOVERY QUESTIONS -->
-    <script src="js/adminRecovery.js"></script>
     <!-- UPDATE ADMIN PASSWORD -->
     <script src="js/adminUpdatePassword.js"></script>
     <!-- AUTO LOGOUT -->
@@ -449,18 +471,23 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
     <!-- CHECK INTERNET CONNECTION -->
     <script src="js/checkAdminInternetConnection.js"></script>
     <script>
+        const BASE_URL = "<?php echo "/bphub"; ?>";
+    </script>
+    <!-- AUTOLOGOUT FOR INACTIVE USER -->
+    <script src="../script/customLogout.js"></script>
+    <script>
         document.addEventListener('DOMContentLoaded', function() {
             $("#myTable").DataTable({
-                "pageLength": 50
+                "pageLength": 100,
+                order: [
+                    [0, "desc"]
+                ]
             });
 
             // FOR FIRST TIME LOG IN
             <?php if ($firstLogin == 1) { ?>
                 var myModal = new bootstrap.Modal(document.getElementById('modal'));
                 myModal.show();
-            <?php } elseif ($reset == 1) { ?>
-                var resetModal = new bootstrap.Modal(document.getElementById("reset"));
-                resetModal.show();
             <?php } ?>
 
             const newPassInput = document.getElementById('newPassword');
@@ -503,20 +530,6 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
                         showConfirmPass.classList.add("bi-eye-fill")
                     }
                 })
-            }
-
-            function printSection(id) {
-                var printWindow = window.open('', '', 'height=600,width=800');
-                var content = document.getElementById(id).innerHTML;
-                printWindow.document.write('<html><head><title>Print Proposals</title>' +
-                    '<link rel="stylesheet" href="css/style.css" />' + '<link rel="stylesheet" href="../lib/css/bootstrap.min.css" />' +
-                    '<link rel="stylesheet" href="../lib/datatables/dataTables.css" />');
-                printWindow.document.write('</head><body>');
-                printWindow.document.write(content);
-                printWindow.document.write('</body></html>');
-                printWindow.document.close();
-                printWindow.focus();
-                printWindow.print();
             }
         })
 

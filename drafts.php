@@ -19,8 +19,6 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title><?php echo $userName ?></title>
-
-    <!-- BOOTSTRAP ICONS -->
     <link href="lib/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
 
     <?php include("layout/header.php") ?>
@@ -90,12 +88,12 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
                             <span class="text text-primary ms-2">Profile</span>
                         </a>
                     </li>
-                    <li class="nav-link rounded-3">
+                    <!-- <li class="nav-link rounded-3">
                         <a href="tasks.php" type="button">
                             <i class="ms-3 bi bi-person-lines-fill fs-3 text-primary-emphasis"></i>
                             <span class="text text-primary ms-2">Tasks</span>
                         </a>
-                    </li>
+                    </li> -->
                     <hr>
                     <li class="nav-link rounded-3">
                         <a href="#" type="button" data-bs-toggle="modal" data-bs-target="#logout">
@@ -113,6 +111,7 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
                         <small id="time"></small>
                     </div>
                 </li>
+                <?php include("version.php") ?>
             </div>
         </div>
     </nav>
@@ -144,24 +143,22 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
         </div>
     </div>
     <section class="home" style="height: auto;">
-        <main class="container-fluid p-0 p-md-3 p-lg-5 pt-3">
+        <main class="container-fluid p-0 p-md-3 p-lg-4 pt-3">
             <div class="d-block d-md-none menu-box ms-3">
-                <div class="rounded-5 bg-light p-2 d-md-none menu-toggler" style="max-width: 50px">
+                <div class="rounded-5 bg-light p-2 d-md-none menu-toggler" style="max-width: 50px; cursor: pointer">
                     <div class="text-center">
                         <i class="bi bi-list fs-5"></i>
                     </div>
                 </div>
             </div>
             <div class="d-flex justify-content-between align-items-center border-bottom border-5 border-secondary mb-3 pb-3 mt-3 mx-3 mx-md-0 pe-3 pe-md-0">
-                <div>
-                    <h1 class="fw-bold ms-3 ms-md-0 text-primary-emphasis">Drafts</h1>
-                </div>
+                <h1 class="fw-bold ms-3 ms-md-0 text-primary-emphasis">Drafts</h1>
                 <button class="btn bg-primary-subtle border-primary text-primary-emphasis" onclick="location.reload()" data-bs-toggle="tooltip" title="Refresh">
                     <i class="bi bi-arrow-clockwise pb-1 d-md-none"></i> <span class="d-none d-md-block">Refresh</span>
                 </button>
             </div>
-            <div class="table-responsive-sm mx-3 mx-md-0">
-                <table class="w-100 table-auto display shadow-sm bg-light" id="myTable">
+            <div class="table-responsive table-responsive-md mx-3 mx-md-0 table-container overall-progress">
+                <table class="w-100 table-auto display shadow-sm text-start bg-light" id="myTable">
                     <thead class="text-primary-emphasis">
                         <tr>
                             <th>ID</th>
@@ -175,13 +172,17 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
                     <tbody>
 
                         <?php
-                        $users = $conn->prepare("SELECT id, user_id, branch, branch_status, created, modified FROM drafts WHERE user_id = :user_id AND removed = 0 ORDER BY id");
+
+                        $users = $conn->prepare("SELECT id, user_id, branch, branch_status, created, modified FROM drafts WHERE user_id = :user_id AND removed = 0 AND isProposal = 0 ORDER BY id");
                         $users->bindParam(":user_id", $user_id);
                         $users->execute();
 
                         $fetchForms = $users->fetchAll(PDO::FETCH_OBJ);
 
                         if ($fetchForms) {
+
+                            $rowCounter = 1;
+
                             foreach ($fetchForms as $user) {
 
                                 $id = $user->id;
@@ -192,21 +193,23 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
                                 $modified = date('h:i A - M. j, Y', strtotime($user->modified));
 
                                 echo '<tr>
-                                    <td>' . $id . '</td>
+                                    <td>' . $rowCounter . '</td>
                                     <td>' . $file . '</td>
                                     <td>' . $state . '</td>
                                     <td>' . $created . '</td>
                                     <td>' . $modified . '</td>
                                 <td>
-                            <div class="dropdown">
-                            <i class="bi bi-three-dots fs-5" data-bs-toggle="dropdown" style="cursor:pointer"></i>
-                                <ul class="dropdown-menu px-1 shadow">
-                                <li><a href="update_draft.php?draft_id=' . $id . '&user-id=' . $user_id . '" class="dropdown-item rounded-1 text-primary-emphasis">Open</a></li>    
-                                <li><a href="#" class="dropdown-item rounded-1 text-danger-emphasis remove" data-id="' . $id . '">Delete</a></li>    
-                                </ul>
-                            </div>
-                            </td>
-                        </tr>';
+                                    <div class="dropdown">
+                                    <i class="bi bi-three-dots fs-5" data-bs-toggle="dropdown" style="cursor:pointer"></i>
+                                        <ul class="dropdown-menu px-1 shadow">
+                                        <li><a href="update_draft.php?draft_id=' . $id . '&user-id=' . $user_id . '" class="dropdown-item rounded-1 text-primary-emphasis">Open</a></li>    
+                                        <li><a href="#" class="dropdown-item rounded-1 text-danger-emphasis remove" data-id="' . $id . '">Delete</a></li>    
+                                        </ul>
+                                    </div>
+                                    </td>
+                                </tr>';
+
+                                $rowCounter++;
                             }
                         }
                         ?>
@@ -216,7 +219,6 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
             <br />
         </main>
     </section>
-
     <!-- JQUERY -->
     <script src="lib/jquery/jquery-3.7.1.min.js"></script>
     <!-- ALERTS -->
@@ -229,8 +231,13 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
     <script src="script/sidebar.js"></script>
     <!-- TIME -->
     <script src="lib/js/time.js"></script>
-    <!-- AUTO LOGOUT -->
+    <!-- AUTO LOGOUT AT MIDNIGHT -->
     <script src="script/autoLogout.js"></script>
+    <script>
+        const BASE_URL = "<?php echo "/bphub"; ?>";
+    </script>
+    <!-- AUTOLOGOUT FOR INACTIVE USER -->
+    <script src="script/customLogout.js"></script>
     <script>
         $(document).ready(function() {
             $("#myTable").DataTable();

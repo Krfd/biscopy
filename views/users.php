@@ -10,34 +10,52 @@ include("functions/config.php");
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Users</title>
-  <!-- Icon -->
   <link rel="icon" href="../icons/logo.jpg" />
-
-  <!-- SIDEBAR CSS -->
   <link rel="stylesheet" href="css/sidebar_style.css" />
-
-  <!-- CSS -->
   <link rel="stylesheet" href="css/style.css" />
-
-  <!-- INPUT SHADOW CSS -->
   <link rel="stylesheet" href="css/shadow.css" />
-
-  <!-- Bootstrap CSS -->
   <link rel="stylesheet" href="../lib/css/bootstrap.min.css" />
-
-  <!-- Datatables CSS -->
   <link rel="stylesheet" href="../lib/datatables/dataTables.css" />
-
-  <!-- Alerts -->
   <link rel="stylesheet" href="../lib/sweetalert/dist/sweetalert2.min.css" />
-
-  <!-- BOOTSTRAP ICONS -->
   <link href="../lib/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
+
+
+  <style>
+    .table-container {
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+
+    .overall-progress {
+      overflow-y: auto;
+    }
+
+    .overall-progress::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .overall-progress::-webkit-scrollbar-track {
+      background: #CECECE;
+      border-radius: 50px;
+    }
+
+    .overall-progress::-webkit-scrollbar-thumb {
+      background: #33A1F1;
+      border-radius: 50px;
+    }
+
+    table thead {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      /* Make sure the header stays above other content */
+      background-color: #f8f9fa
+    }
+  </style>
 </head>
 
 <body>
-
-  <nav class="sidebar close h-auto">
+  <nav class="sidebar close">
     <header>
       <div class="image-text toggle" style="cursor: pointer">
         <span class="image">
@@ -90,16 +108,22 @@ include("functions/config.php");
               <span class="text ms-2 text-primary">Profile</span>
             </a>
           </li>
+          <li class="nav-link rounded-3">
+            <a href="overall_tasks.php" type="button">
+              <i class="ms-3 bi bi-person-lines-fill fs-3 text-primary-emphasis"></i>
+              <span class="text text-primary ms-2">Overall Tasks</span>
+            </a>
+          </li>
+          <hr>
+          <li class="nav-link rounded-3">
+            <a href="#" data-bs-toggle="modal" data-bs-target="#logout">
+              <i class="ms-3 bi bi-door-closed-fill fs-3 text-primary-emphasis"></i>
+              <span class="text text-primary ms-2">Logout</span>
+            </a>
+          </li>
         </ul>
       </div>
-      <hr>
       <div class="bottom-content gap-5 d-flex flex-column gap-5 gap-md-3">
-        <li class="nav-link rounded-3">
-          <a href="#" data-bs-toggle="modal" data-bs-target="#logout">
-            <i class="ms-3 bi bi-door-closed-fill fs-3 text-primary-emphasis"></i>
-            <span class="text text-primary ms-2">Logout</span>
-          </a>
-        </li>
         <li>
           <div class="text-start ms-2 text-primary-emphasis">
             <small id="date"></small>
@@ -107,9 +131,7 @@ include("functions/config.php");
             <small id="time"></small>
           </div>
         </li>
-        <div class="ms-2 mt-5 mt-md-0">
-          <small style="font-weight: 400; font-size: .7rem; color: darkgrey">BPHUB Version 1.0</small>
-        </div>
+        <?php include("../version.php") ?>
       </div>
     </div>
   </nav>
@@ -140,10 +162,10 @@ include("functions/config.php");
       </div>
     </div>
   </div>
-  <section class="home slate" id="printableArea">
-    <main class="container-fluid p-0 p-md-3 p-lg-5 pt-3 slate">
+  <section class="home slate">
+    <main class="container-fluid p-0 p-md-3 p-lg-4 pt-3 slate">
       <div class="d-block menu-box ms-3">
-        <div class="rounded-5 bg-light p-2 d-md-none menu-toggler">
+        <div class="rounded-5 bg-light p-2 d-md-none menu-toggler" style="max-width: 50px; cursor: pointer">
           <div class="text-center">
             <i class="bi bi-list fs-5"></i>
           </div>
@@ -154,13 +176,12 @@ include("functions/config.php");
           <h1 class="fw-bold text-primary-emphasis">Accounts</h1>
         </div>
         <div class="d-flex justify-content-center gap-1 d-block mx-0 mx-md-auto my-2 my-md-0 me-md-0">
-
           <button class="btn bg-primary-subtle border-primary text-primary-emphasis" onclick="location.reload()" data-bs-toggle="tooltip" title="Refresh">
             <i class="bi bi-arrow-clockwise d-block d-md-none"></i><span class="d-none d-md-block">Refresh</span>
           </button>
         </div>
       </div>
-      <div class="table-responsive-sm mx-3 mx-md-0">
+      <div class="table-responsive-md mx-3 mx-md-0 table-container overall-progress">
         <table class="w-100 table-auto display shadow-sm table-responsive bg-light" id="myTable">
           <thead class="text-start text-primary-emphasis">
             <tr class="text-start">
@@ -205,8 +226,7 @@ include("functions/config.php");
 
                 $update = '<li><a class="dropdown-item rounded-1 text-primary-emphasis" data-bs-toggle="modal" data-bs-target="#modal_' . $id . '" href="#">Update</a></li>';
 
-                echo '
-                    <tr>
+                echo '<tr>
                       <td>' . $id . '</td>
                       <td><a href="user.php?user_id=' . $id . '" class="text-decoration-none">' . $rm . '</a></td>
                       <td>' . $region . '</td>
@@ -231,13 +251,23 @@ include("functions/config.php");
   <script src="../lib/sweetalert/dist/sweetalert2.all.min.js"></script>
   <!-- DATATABLES -->
   <script src="../lib/datatables/dataTables.js"></script>
+  <!-- SIDEBAR -->
   <script src="js/sidebar.js"></script>
+  <!-- TIME -->
   <script src="js/time.js"></script>
   <!-- AUTO LOGOUT -->
   <script src="js/autoLogout.js"></script>
+  <!-- CHECK CONNECTION -->
+  <script src="js/checkInternetConnection.js"></script>
+  <script>
+    const BASE_URL = "<?php echo '/bphub'; ?>";
+  </script>
+  <script src="js/customLogoutBoss.js"></script>
   <script>
     $(document).ready(function() {
-      $("#myTable").DataTable();
+      $("#myTable").DataTable({
+        "pageLength": 50
+      });
     });
   </script>
 </body>

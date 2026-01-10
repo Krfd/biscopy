@@ -1,63 +1,64 @@
 $(document).ready(function () {
-    $("#changePass").submit(function (e) {
-        e.preventDefault();
+  $("#changePass").submit(function (e) {
+    e.preventDefault();
 
-        const change = $(this).serialize();
-        const savePassBtn = document.getElementById("savePassBtn");
-        savePassBtn.disabled = true;
+    const change = $(this).serialize();
+    const savePassBtn = document.getElementById("savePassBtn");
+    savePassBtn.disabled = true;
 
-        var myModal = new bootstrap.Modal(document.getElementById("modal"));
+    var myModal = new bootstrap.Modal(document.getElementById("modal"));
 
-        $.ajax({
-            type: "POST",
-            url: "./changePass.php",
-            data: change,
-            success: function (response) {
-                switch (response) {
-                    case "changed":
-                        Swal.fire({
-                            icon: "success",
-                            title: "Success",
-                            iconColor: "#28a745",
-                            text: "Your password has been updated!",
-                            timer: 2000,
-                            timerProgressBar: true,
-                            showConfirmButton: false,
-                            allowOutsideClick: false,
-                            willClose: () => {
-                                myModal.hide();
-                                location.reload();
-                            },
-                            customClass: {
-                                popup: 'small-alert',
-                                title: 'small-title',
-                                content: 'small-content'
-                            }
-                        })
-                        break;
-                    case "unmatched":
-                        Swal.fire({
-                            icon: "error",
-                            title: "Password does not match.",
-                            text: "Please match your password",
-                            confirmButtonText: "Try again",
-                            confirmButtonColor: "#d33",
-                        }).then(() => {
-                            location.reload();
-                        });
-                        break;
-                    default:
-                        Swal.fire({
-                            icon: "error",
-                            title: "Something went wrong.",
-                            text: "Please try again.",
-                            confirmButtonText: "Try again",
-                            confirmButtonColor: "#d33",
-                        }).then(() => {
-                            location.reload();
-                        });
-                }
-            },
-        });
+    $.ajax({
+      type: "POST",
+      url: "./changePass.php",
+      data: change,
+      success: function (response) {
+        switch (response) {
+          case "changed":
+            Swal.fire({
+              icon: "success",
+              title: "Success",
+              iconColor: "#28a745",
+              text: "Your password has been updated!",
+              timer: 2000,
+              timerProgressBar: true,
+              showConfirmButton: false,
+              allowOutsideClick: false,
+              willClose: () => {
+                myModal.hide();
+                location.reload();
+              },
+              customClass: {
+                popup: "small-alert",
+                title: "small-title",
+                content: "small-content",
+              },
+            });
+            break;
+          case "unmatched":
+            Swal.fire({
+              icon: "error",
+              title: "Password does not match.",
+              text: "Please match your password",
+              confirmButtonText: "Try again",
+              confirmButtonColor: "#d33",
+            }).then(() => {
+              location.reload();
+            });
+            break;
+          default:
+            Swal.fire({
+              icon: "error",
+              // title: "Something went wrong.",
+              title: response,
+              text: "Please try again.",
+              confirmButtonText: "Try again",
+              confirmButtonColor: "#d33",
+            }).then(() => {
+              location.reload();
+            });
+        }
+      },
     });
+  });
 });

@@ -1,6 +1,6 @@
 <?php
 
-include("config.php");
+include("../../config/conn.php");
 
 $id = htmlspecialchars($_POST['returnId']);
 $region = htmlspecialchars($_POST['returnRegion']);

@@ -8,7 +8,6 @@ function errorHandler($errno, $errstr, $errfile, $errline)
     file_put_contents('error_log.txt', $logMessage, FILE_APPEND);
 }
 
-// Set the error handler
 set_error_handler("errorHandler");
 
 $servername = "192.168.101.68";
@@ -28,21 +27,16 @@ try {
     die("Connection failed: " . $e->getMessage());
 }
 
-// Check if user is authenticated
-// If not, back to login
 function redirect($location)
 {
     header("location: $location");
     exit();
 }
 
-// Fetch user id if authenticated
-// if not, back to login
 if (!isset($_SESSION['id'])) {
     redirect('../user.php');
 }
 
-// user id is stored for session all over the pages
 $id = htmlspecialchars($_SESSION['id']);
 
 try {
@@ -65,10 +59,17 @@ try {
     echo "Error: " . $e->getMessage();
 }
 
-// Logout functionality
 if (isset($_GET['logout'])) {
     session_unset();
     session_destroy();
+
+    $ip = $_SERVER['REMOTE_ADDR'] ?? 'UNKNOWN';
+    $hostname = gethostbyaddr($ip) ?: 'UNKNOWN';
+    $deviceInfo = $hostname;
+
+    include("../functions/activityLog.php");
+    actLog($deviceInfo, $username, 'LOGGED OUT - ' . $username);
+
     redirect('../user.php');
     exit();
 }

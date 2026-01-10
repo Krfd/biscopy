@@ -1,8 +1,6 @@
 <?php
 
 include("super_config.php");
-$key = bin2hex(random_bytes(128));
-$token = hash_hmac('sha256', 'For new user', $key);
 
 $viewerKey = bin2hex(random_bytes(128));
 $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
@@ -16,25 +14,12 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Settings</title>
-    <!-- Icon -->
     <link rel="icon" href="icons/logo.jpg" />
-
-    <!-- CSS -->
     <link rel="stylesheet" href="css/sidebar_style.css" />
-
-    <!-- INPUT SHADOW CSS -->
     <link rel="stylesheet" href="css/shadow.css" />
-
-    <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="../lib/css/bootstrap.min.css" />
-
-    <!-- Datatables CSS -->
     <link rel="stylesheet" href="../lib/datatables/dataTables.css" />
-
-    <!-- SWEETALERT -->
     <link rel="stylesheet" href="../lib/sweetalert/dist/sweetalert2.min.css" />
-
-    <!-- BOOTSTRAP ICONS -->
     <link href="../lib/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
 
     <style>
@@ -52,16 +37,20 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
             box-shadow: 5px 5px #333333;
         }
 
-        #myTabContent::-webkit-scrollbar {
-            width: 10px;
+        .overall-progress {
+            overflow-y: auto;
         }
 
-        #myTabContent::-webkit-scrollbar-track {
-            background: #CECEFE;
+        .overall-progress::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .overall-progress::-webkit-scrollbar-track {
+            background: #CECECE;
             border-radius: 50px;
         }
 
-        #myTabContent::-webkit-scrollbar-thumb {
+        .overall-progress::-webkit-scrollbar-thumb {
             background: #33A1F1;
             border-radius: 50px;
         }
@@ -69,10 +58,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
 </head>
 
 <body>
-    <?php
-    include("super_profile.php");
-
-    ?>
+    <?php include("super_profile.php"); ?>
     <!-- COMPANIES -->
     <div
         class="modal p-4 py-md-5 fade"
@@ -252,6 +238,77 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
             </div>
         </div>
     </div>
+    <!-- COMPETITOR -->
+    <div
+        class="modal p-4 py-md-5 fade"
+        tabindex="-1"
+        role="dialog"
+        id="competitor">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content rounded-3 shadow">
+                <div class="modal-body p-4 text-center">
+                    <h5 class="mb-0 fw-semibold">Removed Competitors</h5>
+                    <hr>
+
+                    <ul class="list-group list-group-flush mt-2 gap-2">
+                        <?php
+
+                        $compeLists = $conn->query("SELECT id, competitor FROM competitors WHERE removed = 1 ORDER BY id DESC");
+                        $compeLists->execute();
+
+                        $removedCompeLists = $compeLists->fetchAll(PDO::FETCH_OBJ);
+
+                        if (count($removedCompeLists) > 0) {
+                            foreach ($removedCompeLists as $comItems) {
+                                $id = $comItems->id;
+                                $comItems = $comItems->competitor;
+                                echo '<li class="list-group-item list-group-item-danger">' . $comItems . '<i class="bi bi-recycle text-white float-end bg-success restore-competitor rounded-1 px-1" data-id=' . $id . ' data-bs-toggle="tooltip" title="Restore Competitor" style="cursor: pointer"></i></li>';
+                            }
+                        } else {
+                            echo '<li class="list-group-item list-group-item-secondary">Empty.</li>';
+                        }
+                        ?>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- LIVELIHOOD -->
+    <div
+        class="modal p-4 py-md-5 fade"
+        tabindex="-1"
+        role="dialog"
+        id="livelihood">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content rounded-3 shadow">
+                <div class="modal-body p-4 text-center">
+                    <h5 class="mb-0 fw-semibold">Removed Livelihood</h5>
+                    <hr>
+                    <ul class="list-group list-group-flush mt-2 gap-2">
+                        <?php
+
+                        $LivelihoodLists = $conn->query("SELECT id, livelihood FROM livelihood WHERE removed = 1 ORDER BY id DESC");
+                        $LivelihoodLists->execute();
+
+                        $removedLivelihoodLists = $LivelihoodLists->fetchAll(PDO::FETCH_OBJ);
+
+                        if (count($removedLivelihoodLists) > 0) {
+                            foreach ($removedLivelihoodLists as $livelihoodItems) {
+                                $livelihood_id = $livelihoodItems->id;
+                                $livelihood_ = $livelihoodItems->livelihood;
+
+                                echo '<li class="list-group-item list-group-item-danger">' . $livelihood_ . '
+                                <i class="bi bi-recycle text-white float-end bg-success restore-livelihood rounded-1 px-1" data-id=' . $livelihood_id . ' data-bs-toggle="tooltip" title="Restore Livelihood" style="cursor: pointer"></i></li>';
+                            }
+                        } else {
+                            echo '<li class="list-group-item list-group-item-secondary">Empty.</li>';
+                        }
+                        ?>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <?php
 
@@ -356,6 +413,8 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
             $region_id = $rgn->id;
             $region_ = $rgn->region;
 
+            // <input type="text" class="form-control text-uppercase" name="new_region" value="' . $region_ . '" maxlength="50" oninput="this.value = this.value.toUpperCase().replace(/[^A-Za-z& ]/g, \'\')">
+
             echo '<div class="modal fade p-4 py-md-5" id="region_' . $region_id . '">
                 <div class="modal-dialog modal-dialog-centered" role="document">
                     <div class="modal-content rounded-3 shadow">
@@ -364,10 +423,102 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                                 <h5 class="fw-semibold mb-3">Rename Region</h5>
                                 <input type="hidden" name="region_id" value="' . $region_id . '">
                                 <input type="hidden" name="old_region" value="' . $region_ . '">
-                                <input type="text" class="form-control text-uppercase" name="new_region" value="' . $region_ . '" maxlength="50" oninput="this.value = this.value.toUpperCase().replace(/[^A-Za-z& ]/g, \'\')">
+                                <input type="text" class="form-control text-uppercase" name="new_region" value="' . $region_ . '" maxlength="50" oninput="this.value = this.value.toUpperCase()./[^A-Z\s\/&]/g">
                             </div>
                             <div class="modal-footer flex-nowrap p-0">
                                 <button type="submit" id="renameBtn_' . $region_id . '" class="btn btn-link fs-6 text-decoration-none col-6 py-3 m-0 rounded-0 border-end fw-semibold">Save</button>
+                                <button type="button" class="btn btn-link fs-6 text-decoration-none col-6 py-3 m-0 rounded-0"
+                                data-bs-dismiss="modal">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>';
+        }
+    }
+
+    // RENAME DEPARTMENT
+    $updateDept = $conn->prepare("SELECT id, departments FROM dept WHERE removed = 0 ORDER BY departments");
+    $updateDept->execute();
+
+    $fetchDeptLists = $updateDept->fetchAll(PDO::FETCH_OBJ);
+
+    if ($fetchDeptLists) {
+        foreach ($fetchDeptLists as $dpt) {
+            $dpt_id = $dpt->id;
+            $dept_ = $dpt->departments;
+
+            echo '<div class="modal fade p-4 py-md-5" id="dept_' . $dpt_id . '">
+                <div class="modal-dialog modal-dialog-centered" role="document">
+                    <div class="modal-content rounded-3 shadow">
+                        <form id="updateDept_' . $dpt_id . '" method="post">
+                            <div class="modal-body p-4 text-center col-md-8 mx-auto">
+                                <h5 class="fw-semibold mb-3">Rename Department</h5>
+                                <input type="hidden" name="dept_id" value="' . $dpt_id . '">
+                                <input type="hidden" name="old_dept" value="' . $dept_ . '">
+                                <input type="text" class="form-control text-uppercase" name="new_dept" value="' . $dept_ . '" maxlength="50" oninput="this.value = this.value.toUpperCase().replace(/[^A-Za-z& ]/g, \'\')">
+                            </div>
+                            <div class="modal-footer flex-wrap p-0">
+                                <button type="submit" id="renameDept_' . $dpt_id . '" class="btn btn-link fs-6 text-decoration-none col-6 py-3 m-0 rounded-0 border-end fw-semibold">Save</button>
+                                <button type="button" class="btn btn-link fs-6 text-decoration-none col-6 py-3 m-0 rounded-0" data-bs-dismiss="modal">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>';
+        }
+    }
+
+    // RENAME LIVELIHOOD
+    $updateLivelihood = $conn->prepare("SELECT id, livelihood FROM livelihood WHERE removed = 0");
+    $updateLivelihood->execute();
+    $fetchLivelihood = $updateLivelihood->fetchAll(PDO::FETCH_OBJ);
+    if ($fetchLivelihood) {
+        foreach ($fetchLivelihood as $livelihoodEdit) {
+            $currentLivelihoodId = $livelihoodEdit->id;
+            $currentLivelihood = $livelihoodEdit->livelihood;
+
+            echo '<div class="modal fade p-4 py-md-5" id="livelihood_' . $currentLivelihoodId . '">
+                <div class="modal-dialog modal-dialog-centered" role="document">
+                    <div class="modal-content rounded-3 shadow">
+                        <form id="renameLivelihood_' . $currentLivelihoodId . '" method="post">
+                            <div class="modal-body p-4 text-center col-md-8 mx-auto">
+                                <h5 class="fw-semibold mb-3">Rename Livelihood</h5>
+                                <input type="hidden" name="livelihoodId" value="' . $currentLivelihoodId . '">
+                                <input type="text" class="form-control" name="livelihood" value="' . $currentLivelihood . '">
+                            </div>
+                            <div class="modal-footer flex-nowrap p-0">
+                                <button type="submit" id="renameLivelihoodBtn_' . $currentLivelihoodId . '" class="btn btn-link fs-6 text-decoration-none col-6 py-3 m-0 rounded-0 border-end fw-semibold">Save</button>
+                                <button type="button" class="btn btn-link fs-6 text-decoration-none col-6 py-3 m-0 rounded-0"
+                                data-bs-dismiss="modal">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>';
+        }
+    }
+
+    // RENAME COMPETITOR
+    $updateCompetitor = $conn->prepare("SELECT id, competitor FROM competitors WHERE removed = 0 ORDER BY competitor");
+    $updateCompetitor->execute();
+    $fetchCompetitor = $updateCompetitor->fetchAll(PDO::FETCH_OBJ);
+    if ($fetchCompetitor) {
+        foreach ($fetchCompetitor as $competitorEdit) {
+            $currentCompetitorId = $competitorEdit->id;
+            $currentCompetitor = $competitorEdit->competitor;
+
+            echo '<div class="modal fade p-4 py-md-5" id="competitor_' . $currentCompetitorId . '">
+                <div class="modal-dialog modal-dialog-centered" role="document">
+                    <div class="modal-content rounded-3 shadow">
+                        <form id="renameCompetitor_' . $currentCompetitorId . '" method="post">
+                            <div class="modal-body p-4 text-center col-md-8 mx-auto">
+                                <h5 class="fw-semibold mb-3">Rename Competitor</h5>
+                                <input type="hidden" name="competitorId" value="' . $currentCompetitorId . '">
+                                <input type="text" class="form-control" name="competitor" value="' . $currentCompetitor . '">
+                            </div>
+                            <div class="modal-footer flex-nowrap p-0">
+                                <button type="submit" id="renameCompetitorBtn_' . $currentCompetitorId . '" class="btn btn-link fs-6 text-decoration-none col-6 py-3 m-0 rounded-0 border-end fw-semibold">Save</button>
                                 <button type="button" class="btn btn-link fs-6 text-decoration-none col-6 py-3 m-0 rounded-0"
                                 data-bs-dismiss="modal">Cancel</button>
                             </div>
@@ -414,7 +565,73 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
             </div>
         </div>
     </div>
-    <nav class="sidebar close h-auto">
+    <!-- NEW ADMIN -->
+    <div class="modal fade p-4 py-md-5"
+        tabindex="-1"
+        role="dialog"
+        id="addAdmin">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content rounded-3 shadow">
+                <form action="" method="post" id="addAdminForm">
+                    <div class="modal-body p-4 text-center">
+                        <h5 class="mb-0 fw-semibold">Create Admin</h5>
+                    </div>
+                    <div class="px-5 mx-auto mb-3">
+                        <input type="text" name="admin" id="superadmin" placeholder="Enter name" class="form-control" maxlength="20" required>
+                    </div>
+                    <div class="modal-footer flex-nowrap p-0">
+                        <button
+                            type="submit"
+                            name="addAdminBtn"
+                            id="addAdminBtn"
+                            class="btn btn-lg btn-link fs-6 text-decoration-none col-6 py-3 m-0 rounded-0 border-end">
+                            <strong>Add</strong>
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-lg btn-link fs-6 text-decoration-none col-6 py-3 m-0 rounded-0"
+                            data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- NEW SUPER ADMIN -->
+    <div class="modal fade p-4 py-md-5"
+        tabindex="-1"
+        role="dialog"
+        id="addSuperAdmin">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content rounded-3 shadow">
+                <form action="" method="post" id="addSuperAdminForm">
+                    <div class="modal-body p-4 text-center">
+                        <h5 class="mb-0 fw-semibold">Create Admin</h5>
+                    </div>
+                    <div class="px-5 mx-auto mb-3">
+                        <input type="text" name="admin" id="admin" placeholder="Enter name" class="form-control" maxlength="20" required>
+                    </div>
+                    <div class="modal-footer flex-nowrap p-0">
+                        <button
+                            type="submit"
+                            name="addAdminBtn"
+                            id="addSuperAdminBtn"
+                            class="btn btn-lg btn-link fs-6 text-decoration-none col-6 py-3 m-0 rounded-0 border-end">
+                            <strong>Add</strong>
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-lg btn-link fs-6 text-decoration-none col-6 py-3 m-0 rounded-0"
+                            data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <nav class="sidebar close">
         <header>
             <div class="image-text toggle" style="cursor: pointer">
                 <span class="image">
@@ -461,9 +678,21 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                         </a>
                     </li>
                     <li class="nav-link rounded-3">
+                        <a type="button" data-bs-toggle="modal" data-bs-target="#addSuperAdmin">
+                            <i class="ms-3 bi bi-person-fill-lock fs-3 text-primary-emphasis"></i>
+                            <span class="text text-primary ms-2">New Super Admin</span>
+                        </a>
+                    </li>
+                    <li class="nav-link rounded-3">
                         <a href="super_department.php">
-                            <i class="ms-3 bi bi-share-fill fs-4 text-primary-emphasis"></i>
+                            <i class="ms-3 bi bi-people-fill fs-4 text-primary-emphasis"></i>
                             <span class="text text-primary ms-2">Departments</span>
+                        </a>
+                    </li>
+                    <li class="nav-link rounded-3">
+                        <a href="super_departments.php" type="button">
+                            <i class="ms-3 bi bi-person-lines-fill fs-3 text-primary-emphasis"></i>
+                            <span class="text text-primary ms-2">Overall Tasks</span>
                         </a>
                     </li>
                     <li class="nav-link rounded-3">
@@ -472,9 +701,15 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                             <span class="text text-primary ms-2">Account</span>
                         </a>
                     </li>
+                    <li class="nav-link rounded-3">
+                        <a href="proposal_logs.php">
+                            <i class="ms-3 bi bi-clock-fill fs-4 text-primary-emphasis"></i>
+                            <span class="text text-primary ms-2">Proposal Logs</span>
+                        </a>
+                    </li>
+                    <hr>
                 </ul>
             </div>
-            <hr>
             <div class="bottom-content gap-5 d-flex flex-column gap-5 gap-md-3">
                 <li class="nav-link rounded-3">
                     <a href="#" data-bs-toggle="modal" data-bs-target="#logout">
@@ -523,7 +758,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
     <section class="home">
         <main class="container-fluid p-0 p-md-3 p-lg-4 pt-3 slate">
             <div class="d-block menu-box ms-3">
-                <div class="rounded-5 bg-light p-2 d-md-none menu-toggler" style="max-width: 50px">
+                <div class="rounded-5 bg-light p-2 d-md-none menu-toggler" style="max-width: 50px; cursor: pointer">
                     <div class="text-center">
                         <i class="bi bi-list fs-5"></i>
                     </div>
@@ -538,10 +773,11 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                 <ul class="nav nav-underline" id="myTab" role="tablist">
                     <li class="nav-item" role="presentation"><a href="#form" id="form-tab" class="nav-link active" data-bs-toggle="tab" role="tab" aria-controls="form" aria-selected="true">Form</a></li>
                     <li class="nav-item" role="presentation"><a href="#regions" id="regions-tab" class="nav-link" data-bs-toggle="tab" role="tab" aria-controls="regions" aria-selected="false">Regions</a></li>
-                    <li class="nav-item" role="presentation"><a href="#departments" id="departments-tab" class="nav-link" data-bs-toggle="tab" role="tab" aria-controls="departments" aria-selected="false">Departments</a></li>
+                    <li class="nav-item" role="presentation"><a href="#dept" id="dept-tab" class="nav-link" data-bs-toggle="tab" role="tab" aria-controls="dept" aria-selected="false">Departments</a></li>
+                    <li class="nav-item" role="presentation"><a href="#general" id="general-tab" class="nav-link" data-bs-toggle="tab" role="tab" aria-controls="general" aria-selected="false">General</a></li>
                 </ul>
                 <hr>
-                <div class="container-fluid tab-content overflow-y-scroll" style="max-height: 100vh;" id="myTabContent">
+                <div class="container-fluid tab-content overflow-y-scroll overall-progress" style="max-height: 100vh;" id="myTabContent">
                     <!-- FORM -->
                     <div class="tab-pane active show fade col-md-7 active" id="form" role="tabpanel">
                         <!-- COMPANIES -->
@@ -558,7 +794,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                                     <button type="submit" name="addCompany" id="companyBtn" class="btn btn-primary mt-3 mt-md-0 col-12 col-md-auto ms-auto"><i class="bi bi-plus-lg"></i> Add</button>
                                 </div>
                             </form>
-                            <ul class="list-group list-group-flush mt-3 mt-md-2 gap-2 overflow-y-auto" style="height: 250px">
+                            <ul class="list-group list-group-flush mt-3 mt-md-2 gap-2 overflow-y-auto overall-progress" style="height: 250px">
                                 <?php
 
                                 $companies = $conn->query("SELECT company_id, companyName FROM company WHERE removed = 0 ORDER BY companyName");
@@ -598,7 +834,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                                     <button type="submit" id="addBankBtn" class="btn btn-primary mt-3 mt-md-0 col-12 col-md-auto ms-auto" id="bankBtn"><i class="bi bi-plus-lg"></i> Add</button>
                                 </div>
                             </form>
-                            <ul class="list-group list-group-flush mt-3 mt-md-2 gap-2 overflow-y-auto" style="height: 250px">
+                            <ul class="list-group list-group-flush mt-3 mt-md-2 gap-2 overflow-y-auto overall-progress" style="height: 250px">
                                 <?php
 
                                 $banks = $conn->query("SELECT id, bankName FROM bank WHERE removed = 0 ORDER BY bankName");
@@ -637,7 +873,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                                     <button type="submit" id="addTelcoBtn" class="btn btn-primary mt-3 mt-md-0 col-12 col-md-auto ms-auto" id="telcoBtn"><i class="bi bi-plus-lg"></i> Add</button>
                                 </div>
                             </form>
-                            <ul class="list-group list-group-flush mt-3 mt-md-2 gap-2 overflow-y-auto" style="height: 250px">
+                            <ul class="list-group list-group-flush mt-3 mt-md-2 gap-2 overflow-y-auto overall-progress" style="height: 250px">
                                 <?php
 
                                 $telcos = $conn->query("SELECT id, telco FROM telco WHERE removed = 0 ORDER BY telco");
@@ -661,8 +897,57 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                             </ul>
                         </div>
                         <hr>
+                        <!-- LIVELIHOOD -->
+                        <div class="mt-5 mt-md-0" id="livelihoodContainer">
+                            <div class="d-flex justify-content-between align-items-baseline pb-2 mb-3">
+                                <h3 class="fw-bold text-secondary-emphasis">Livelihood</h3>
+                                <button class="btn btn-sm bg-danger-subtle btn-danger text-danger-emphasis" data-bs-toggle="modal" data-bs-target="#livelihood">Trash</button>
+                            </div>
+                            <form id="addLivelihood" method="post">
+                                <div class="d-block d-md-flex justify-content-start align-items-baseline gap-2">
+                                    <div class="col">
+                                        <div class="input-group">
+                                            <span class="input-group-text">Livelihood:</span>
+                                            <input type="text" name="livelihood" class="form-control" id="inputLivelihood" placeholder="Enter Livelihood" pattern="[A-Za-z\s]+" title="Only letters and white spaces are allowed." required>
+                                            <!-- <span class="input-group-text">Category:</span>
+                                            <input type="text" name="category" class="form-control" id="inputLivelihoodCategory" placeholder="Enter category" pattern="[A-Za-z\s]+" title="Only letters and white spaces are allowed." required> -->
+                                        </div>
+                                    </div>
+                                    <button type="submit" id="addLivelihoodBtn" class="btn btn-primary mt-3 mt-md-0 col-12 col-md-auto ms-auto" id="livelihoodBtn"><i class="bi bi-plus-lg"></i> Add</button>
+                                </div>
+                            </form>
+                            <ul class="list-group list-group-flush mt-3 mt-md-2 gap-2 overflow-y-auto overall-progress" style="height: 250px">
+                                <?php
+
+                                try {
+                                    $livelihood = $conn->prepare("SELECT id, livelihood FROM livelihood WHERE removed = 0 ORDER BY livelihood");
+                                    $livelihood->execute();
+
+                                    $fetchLivelihood = $livelihood->fetchAll(PDO::FETCH_OBJ);
+                                    if ($fetchLivelihood) {
+                                        foreach ($fetchLivelihood as $source) {
+                                            $sourceId = $source->id;
+                                            $sourceLivelihood = $source->livelihood;
+                                            // $sourceCategory = $source->category;
+
+                                            echo '<li class="list-group-item list-group-item-primary">' . $sourceLivelihood . '
+                                                <div class="float-end d-flex gap-2">
+                                                    <button class="btn btn-sm btn-primary"><i class="bi bi-pencil-square" style="cursor: pointer" data-bs-toggle="modal" data-bs-target="#livelihood_' . $sourceId . '"></i></button>
+                                                    <button class="btn btn-sm btn-danger"><i class="bi bi-trash3 remove-livelihood" data-id=' . $sourceId . ' data-bs-toggle="tooltip" title="Remove Livelihood" style="cursor: pointer"></i></button>
+                                                </div>
+                                            </li>';
+                                        }
+                                    }
+                                } catch (PDOException $e) {
+                                    errorHandler(E_WARNING, $e->getMessage(), $e->getFile(), $e->getLine());
+                                }
+
+                                ?>
+                            </ul>
+                        </div>
+                        <hr>
                         <!-- TARGET MONTH -->
-                        <div class="mt-5 mt-md-0" id="dateContainer">
+                        <div class=" mt-5 mt-md-0" id="dateContainer">
                             <div class="d-flex justify-content-between align-items-baseline pb-2 mb-3">
                                 <h3 class="fw-bold text-secondary-emphasis">Target Month</h3>
                                 <button class="btn btn-sm bg-danger-subtle btn-danger text-danger-emphasis" data-bs-toggle="modal" data-bs-target="#targetMonth">Trash</button>
@@ -687,13 +972,13 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                                             }
                                             ?>
                                         </select>
-                                        <input type="number" class="form-select" name="month" id="month" value="3" min="3" max="50" oninput="validateInput(event)" required>
+                                        <input type="number" class="form-select" name="month" id="month" value="2" min="2" max="50" oninput="validateInput(event)" required>
                                     </div>
                                     <button type="submit" id="addDateBtn" class="btn btn-primary mt-3 mt-md-0 col-12 col-md-auto ms-auto"><i class="bi bi-plus-lg"></i>Add</button>
                                 </div>
                             </form>
                             <!-- FOR DISPLAY ONLY -->
-                            <ul class="list-group list-group-flush mt-3 mt-md-2 gap-2 overflow-y-auto" style="height: 250px">
+                            <ul class="list-group list-group-flush mt-3 mt-md-2 gap-2 overflow-y-auto overall-progress" style="height: 250px">
                                 <?php
 
                                 $targetMonth = $conn->query("SELECT id, month_num, target_month, region FROM target_date WHERE removed = 0 ORDER BY region");
@@ -722,6 +1007,44 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                                 }
                                 ?>
                             </ul>
+                        </div>
+                        <hr>
+                        <!-- COMPETITORS -->
+                        <div class="mt-5 mt-md-0" id="competitorContainer">
+                            <div class="d-flex justify-content-between align-items-baseline pb-2 mb-3">
+                                <h3 class="fw-bold text-secondary-emphasis">Add Competitor</h3>
+                                <button class="btn btn-sm bg-danger-subtle btn-danger text-danger-emphasis" data-bs-toggle="modal" data-bs-target="#competitor">Trash</button>
+                            </div>
+                            <form id="addCompetitor" method="post">
+                                <div class="d-block d-md-flex justify-content-start align-items-baseline gap-2">
+                                    <div class="col">
+                                        <input type="text" name="competitor" class="form-control" id="inputCompetitor" placeholder="Enter Competitor" pattern="[A-Za-z\s]+" title="Only letters and white spaces are allowed." required>
+                                    </div>
+                                    <button type="submit" id="addCompetitorBtn" class="btn btn-primary mt-3 mt-md-0 col-12 col-md-auto ms-auto" id="competitorBtn"><i class="bi bi-plus-lg"></i> Add</button>
+                                </div>
+                                <ul class="list-group list-group-flush mt-5 mt-md-2 gap-2 overflow-y-auto overall-progress" style="height: 250px">
+                                    <?php
+
+                                    $competitors = $conn->query("SELECT id, competitor FROM competitors WHERE removed = 0 ORDER BY competitor");
+                                    $competitors->execute();
+
+                                    $fetchCompetitors = $competitors->fetchAll(PDO::FETCH_OBJ);
+
+                                    if (count($fetchCompetitors) > 0) {
+                                        foreach ($fetchCompetitors as $competitor) {
+                                            $id = $competitor->id;
+                                            $compe = $competitor->competitor;
+                                            echo '<li class="list-group-item list-group-item-primary">' . $compe . '<div class="d-flex float-end gap-2">
+                                            <button type="button" class="btn btn-sm btn-primary"><i class="bi bi-pencil-square" style="cursor:pointer" data-bs-toggle="modal" data-bs-target="#competitor_' . $id . '"></i></button>
+                                            <button type="button" class="btn btn-sm btn-danger"><i class="bi bi-trash3 remove-competitor" data-id=' . $id . ' data-bs-toggle="tooltip" title="Remove Competitor" style="cursor: pointer"></i></buton>
+                                            </div></li>';
+                                        }
+                                    } else {
+                                        echo '<li class="list-group-item list-group-item-secondary">No competitor</li>';
+                                    }
+                                    ?>
+                                </ul>
+                            </form>
                         </div>
                         <hr>
                         <!-- LOT AND FRONTAGE AREA -->
@@ -812,7 +1135,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                                 </div>
                             </form>
                             <!-- FOR DISPLAY ONLY-->
-                            <ul class="list-group list-group-flush mt-3 mt-md-2 gap-2 overflow-y-auto" style="height: 250px">
+                            <ul class="list-group list-group-flush mt-3 mt-md-2 gap-2 overflow-y-auto overall-progress" style="height: 250px">
                                 <?php
 
                                 $areaLists = $conn->query("SELECT id, lot, frontage, region FROM area WHERE removed = 0 ORDER BY region");
@@ -851,7 +1174,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                                     <button type="submit" id="addRegionBtn" class="btn btn-primary mt-3 mt-md-0 col-12 col-md-auto ms-auto" disabled><i class="bi bi-plus-lg"></i> Add</button>
                                 </div>
                             </form>
-                            <ul class="list-group list-group-flush mt-3 mt-md-2 gap-2 overflow-y-auto" style="height: 250px">
+                            <ul class="list-group list-group-flush mt-3 mt-md-2 gap-2 overall-progress" style="height: 250px">
                                 <?php
 
                                 $regions = $conn->query("SELECT id, region FROM regionlist ORDER BY region");
@@ -877,66 +1200,61 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                         </div>
                     </div>
                     <!-- DEPARTMENTS -->
-                    <div class="tab-pane fade" id="departments" role="tabpanel" aria-labelledby="departments-tab">
-                        <div class="table-responsive-sm min-vh-100">
-                            <table class="w-100 table table-striped table-auto shadow-sm table-light" id="myTable">
-                                <thead class="text-primary-emphasis">
-                                    <tr>
-                                        <th>Supervisor</th>
-                                        <th>Profile</th>
-                                        <th>Department</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <?php
+                    <div class="tab-pane fade col-md-6" id="dept" role="tabpanel" aria-labelledby="dept-tab">
+                        <div class="min-vh-100" id="deptContainer">
+                            <div class="mt-3 d-flex justify-content-between align-items-baseline pb-2 mb-3">
+                                <h3 class="fw-bold text-secondary-emphasis">Departments</h3>
+                            </div>
+                            <form id="addDepartment" method="post">
+                                <div class="d-block d-md-flex justify-content-start align-items-baseline gap-2">
+                                    <div class="col">
+                                        <input type="text" name="dept" class="form-control" id="inputDept" placeholder="Enter department" maxlength="40" title="Only letters and white spaces are allowed." required oninput="handleDept()">
+                                    </div>
+                                    <button type="submit" id="addDeptBtn" class="btn btn-primary mt-3 mt-md-0 col-12 col-md-auto ms-auto" disabled><i class="bi bi-plus-lg"></i> Add</button>
+                                </div>
+                            </form>
+                            <ul class="list-group list-group-flush mt-3 mt-md-2 gap-2 overflow-y-auto overall-progress" style="height: 250px">
+                                <?php
 
-                                    $dept = $conn->prepare("SELECT departments FROM dept");
-                                    $dept->execute();
+                                $depts = $conn->query("SELECT id, departments FROM dept ORDER BY departments");
+                                $depts->execute();
 
-                                    $fetchDept = $dept->fetchAll(PDO::FETCH_COLUMN);
+                                $fetchDept = $depts->fetchAll(PDO::FETCH_OBJ);
 
-                                    if (count($fetchDept) > 0) {
+                                if (count($fetchDept) > 0) {
+                                    foreach ($fetchDept as $dept) {
+                                        $deptId = $dept->id;
+                                        $dept_name = $dept->departments;
 
-                                        $placeholders = implode(',', array_fill(0, count($fetchDept), '?'));
-
-                                        $supervisors = $conn->prepare("SELECT user_id, rm, region, profile FROM [user] WHERE region IN ($placeholders)");
-                                        $supervisors->execute($fetchDept);
-
-                                        $supervisorList = $supervisors->fetchAll(PDO::FETCH_OBJ);
-
-                                        if ($supervisorList) {
-                                            foreach ($supervisorList as $sup) {
-                                                $sup_id = $sup->user_id;
-                                                $supervisor = $sup->rm;
-                                                $department = $sup->region;
-                                                $dp = $sup->profile;
-
-                                                if ($dp != "" || !empty($dp)) {
-                                                    $pp = "../departments/users/" . $sup_id . " - " . $supervisor . "/profile/" . $dp;
-                                                } else {
-                                                    $pp = "../icons/dummy-profile.jpg";
-                                                }
-
-                                                echo '<tr>
-                                                    <td><a href="supervisor.php?user_id=' . $sup_id . '" class="text-decoration-none">' . $supervisor . '</a></td>
-                                                    <td><a href="' . $pp . '" target="_blank"><img src="' . $pp . '" alt="' . $dp . '" style="width: 40px; height: 40px; border-radius: 100%" class="object-fit-cover border border-2 border-danger" data-bs-toggle="tooltip" title="' . $supervisor . '"></a></td>
-                                                    <td>' . $department . '</td>
-                                                    <td>
-                                                        <div class="dropdown">
-                                                            <i class="bi bi-three-dots fs-5 mt-2" type="button" data-bs-toggle="dropdown" aria-expanded="false"></i>
-                                                            <ul class="dropdown-menu px-1 shadow">
-                                                                <li><a class="dropdown-item text-primary-emphasis bg-light-subtle" href="supervisor.php?user_id=' . $sup_id . '">View Profile</a></li>
-                                                            </ul>
-                                                        </div>
-                                                    </td>
-                                                </tr>';
-                                            }
-                                        }
+                                        echo '<li class="list-group-item list-group-item-primary"> ' . $dept_name . '<div class="float-end d-flex gap-2">
+                                        <button class="btn btn-sm btn-primary"><i class="bi bi-pencil-square" style="cursor: pointer" data-bs-toggle="modal" data-bs-target="#dept_' . $deptId . '"></i></button>
+                                        </div>
+                                        </li>';
                                     }
-                                    ?>
-                                </tbody>
-                            </table>
+                                } else {
+                                    echo '<li class="list-group-item list-group-item-secondary">No Department</li>';
+                                }
+                                ?>
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- GENERAL -->
+                    <div class="tab-pane fade col-md-6" id="general" role="tabpanel" aria-labelledby="general-tab">
+                        <div class="min-vh-100" id="logoutDurationContainer">
+                            <div class="mt-3 d-flex justify-content-between align-items-baseline pb-2 mb-3">
+                                <h3 class="fw-bold text-secondary-emphasis">Auto Logout Duration</h3>
+                            </div>
+                            <form id="addLogoutDuration" method="post">
+                                <div class="d-block d-md-flex justify-content-start align-items-baseline gap-2">
+                                    <div class="col">
+                                        <div class="input-group">
+                                            <span class="input-group-text">Minutes: </span>
+                                            <input type="number" name="duration" id="duration" class="form-control" step="1" min="1" required>
+                                        </div>
+                                    </div>
+                                    <button type="submit" name="addDuration" id="durationBtn" class="btn btn-primary mt-3 mt-md-0 col-12 col-md-auto ms-auto"><i class="bi bi-plus-lg"></i> Add</button>
+                                </div>
+                            </form>
                         </div>
                     </div>
                 </div>
@@ -949,6 +1267,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
     <script src="../lib/jquery/jquery-3.7.1.min.js"></script>
     <!-- ALERTS -->
     <script src="../lib/sweetalert/dist/sweetalert2.all.min.js"></script>
+    <!-- SIDEBAR -->
     <script src="js/sidebar.js"></script>
     <script src="js/time.js"></script>
     <script src="js/superUpdate.js"></script>
@@ -956,6 +1275,8 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
     <script src="js/autoLogoutSuper.js"></script>
     <!-- ADD VIEWER FORM -->
     <script src="js/addViewerForm.js"></script>
+    <!-- ADD SUPER ADMIN FORM -->
+    <script src="js/addAdminForm.js"></script>
     <!-- DATATABLES -->
     <script src="../lib/datatables/dataTables.js"></script>
     <!-- RENAME DATA -->
@@ -968,52 +1289,76 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
     <script src="js/addSettings.js"></script>
     <!-- CHECK INTERNET CONNECTION -->
     <script src="js/checkInternetConnection.js"></script>
+    <script>
+        const BASE_URL = "<?php echo "/bphub"; ?>";
+    </script>
+    <!-- AUTOLOGOUT FOR INACTIVE USER -->
+    <script src="./js/customLogoutAdmin.js"></script>
 
     <script>
         $(document).ready(function() {
             $("#myTable").DataTable();
         });
 
-        // FOR TARGET MONTH ONLY
         function validateInput(event) {
             let input = event.target;
-
             let value = input.value;
-
             if (value.length === 1 && value === '0') {
                 input.value = '';
                 return;
             }
-
             input.value = value.replace(/[^0-9]/g, '');
-
             if (input.value[0] === '0' && input.value.length > 1) {
                 input.value = input.value.slice(1);
             }
-
+            if (parseInt(input.value) < 2) {
+                input.value = '2';
+            }
             if (input.value.length > 2) {
                 input.value = input.value.slice(0, 2);
             }
         }
 
+        const durationInput = document.getElementById("duration");
+        durationInput.addEventListener("input", function() {
+            let value = durationInput.value;
+            if (value.length > 1 && value.startsWith("0")) {
+                value = value.replace(/^0+/, '');
+            }
+            if (value.length > 3) {
+                value = value.slice(0, 3);
+            }
+            if (parseInt(value) > 300) {
+                value = '300';
+            }
+            durationInput.value = value;
+        });
+
         function handleRegion() {
-            const inputField = document.getElementById('inputRegion');
-            let inputValue = inputField.value;
+            const inputRegion = document.getElementById('inputRegion');
+            processInput(inputRegion, 'addRegionBtn');
+        }
 
-            inputValue = inputValue.toUpperCase();
+        function handleDept() {
+            const inputDept = document.getElementById('inputDept');
+            processInput(inputDept, 'addDeptBtn');
+        }
 
-            const validInput = /^[A-Z\s&]*$/;
+        // function processInput(inputField, buttonId) {
+        //     let inputValue = inputField.value.toUpperCase().replace(/[^A-Z\s&]/g, '');
+        //     inputField.value = inputValue;
 
-            inputValue = inputValue.replace(/[^A-Z\s&]/g, '');
+        //     const button = document.getElementById(buttonId);
+        //     button.disabled = inputValue.trim() === '';
+        // }
 
+        function processInput(inputField, buttonId) {
+            // Allow uppercase letters, spaces, &, and slash
+            let inputValue = inputField.value.toUpperCase().replace(/[^A-Z\s&\/]/g, '');
             inputField.value = inputValue;
 
-            const regionBtn = document.getElementById('addRegionBtn');
-            if (inputValue.trim() !== '') {
-                regionBtn.disabled = false;
-            } else {
-                regionBtn.disabled = true;
-            }
+            const button = document.getElementById(buttonId);
+            button.disabled = inputValue.trim() === '';
         }
 
         const companyBtn = document.getElementById('companyBtn');
@@ -1022,8 +1367,12 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
         const bankInput = document.getElementById('inputBank');
         const telcoBtn = document.getElementById("addTelcoBtn");
         const telcoInput = document.getElementById('inputTelco');
+        const compeInput = document.getElementById('inputCompetitor');
+        const competitorBtn = document.getElementById("addCompetitorBtn")
+        const livelihoodInput = document.getElementById("inputLivelihood")
+        const livelihoodBtn = document.getElementById("addLivelihoodBtn")
 
-        function checkCompanyInput() {
+        function checkInput() {
             if (companyInput.value.trim() === "") {
                 companyBtn.disabled = true;
             } else {
@@ -1041,13 +1390,27 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
             } else {
                 telcoBtn.disabled = false;
             }
+
+            if (compeInput.value.trim() === "") {
+                competitorBtn.disabled = true
+            } else {
+                competitorBtn.disabled = false
+            }
+
+            if (livelihoodInput.value.trim() === "") {
+                livelihoodBtn.disabled = true
+            } else {
+                livelihoodBtn.disabled = false
+            }
         }
 
-        companyInput.addEventListener("input", checkCompanyInput);
-        bankInput.addEventListener("input", checkCompanyInput);
-        telcoInput.addEventListener("input", checkCompanyInput);
+        companyInput.addEventListener("input", checkInput);
+        bankInput.addEventListener("input", checkInput);
+        telcoInput.addEventListener("input", checkInput);
+        compeInput.addEventListener("input", checkInput);
+        livelihoodInput.addEventListener("input", checkInput);
 
-        checkCompanyInput();
+        checkInput();
 
         const showChkbox = document.getElementById("show");
 
@@ -1064,7 +1427,6 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
             }
         }
 
-        // Get the form, all input fields, and the submit button
         const form = document.getElementById("updateSuperAccount");
         const inputs = form.querySelectorAll("input");
         const saveBtn = document.getElementById("save");
@@ -1091,19 +1453,25 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
             e.target.value = e.target.value.replace(/[^A-Z\s]/g, '');
         });
 
-        // Function to restrict input to only letters and whitespace, and convert to uppercase
+        // function restrictAndUppercaseInput(event) {
+        //     const input = event.target;
+
+        //     input.value = input.value.replace(/[^A-Za-z\s]/g, '');
+        // }
+
         function restrictAndUppercaseInput(event) {
             const input = event.target;
-
-            // Replace any non-letter and non-space characters with an empty string
-            input.value = input.value.replace(/[^A-Za-z\s]/g, '');
+            input.value = input.value
+                .toUpperCase()
+                .replace(/[^A-Z\s\/]/g, '');
         }
 
-        // Attach the event listeners to your inputs
-        const inputFields = document.querySelectorAll('.form-control'); // Select all inputs with the class 'form-control'
+        const inputFields = document.querySelectorAll('.form-control');
 
         inputFields.forEach(input => {
-            input.addEventListener('input', restrictAndUppercaseInput); // Listen for user input
+            if (input.id !== "duration") {
+                input.addEventListener('input', restrictAndUppercaseInput);
+            }
         });
     </script>
 </body>

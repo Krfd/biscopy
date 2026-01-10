@@ -2,6 +2,7 @@
 
 include("config.php");
 include("servers/server.php");
+include("functions/activityLog.php");
 
 $key = bin2hex(random_bytes(128));
 $token = hash_hmac('sha256', 'For new form', $key);
@@ -27,12 +28,9 @@ function insertTempData($conn, $user_id, $branch, $branch_status, $prov_code, $m
 
     if (count($fetchData) == 0) {
 
-      // Prepare the SQL query (using placeholders for PDO)
       $sql = "INSERT INTO persist_data (user_id, branch, branch_status, prov_code, mnc_code, brgy_code)
             VALUES (:user_id, :branch, :branch_status, :prov_code, :mnc_code, :brgy_code)";
       $stmt = $conn->prepare($sql);
-
-      // Bind parameters using bindValue (or bindParam if you need to bind variables directly)
       $stmt->bindValue(':user_id', $user_id, PDO::PARAM_STR);
       $stmt->bindValue(':branch', $branch, PDO::PARAM_STR);
       $stmt->bindValue(':branch_status', $branch_status, PDO::PARAM_STR);
@@ -43,7 +41,6 @@ function insertTempData($conn, $user_id, $branch, $branch_status, $prov_code, $m
     } else {
       $sql = "UPDATE persist_data SET branch = :branch, branch_status = :branch_status, prov_code = :prov_code, mnc_code = :mnc_code, brgy_code = :brgy_code WHERE user_id = :user_id";
       $stmt = $conn->prepare($sql);
-
       $stmt->bindValue(':user_id', $user_id, PDO::PARAM_STR);
       $stmt->bindValue(':branch', $branch, PDO::PARAM_STR);
       $stmt->bindValue(':branch_status', $branch_status, PDO::PARAM_STR);
@@ -58,17 +55,25 @@ function insertTempData($conn, $user_id, $branch, $branch_status, $prov_code, $m
     exit();
   }
 }
-// Form Process here
+
 if (isset($_POST['submit'])) {
+  try {
+    $warehouseLists = $conn->prepare("SELECT [branch]
+    FROM [WH_SEQUENCE].[dbo].WH_INFO
+    WHERE WHTYPE = 'M' AND (LEN(HUB) > 4 OR HUB = 'NWC1')");
+    $warehouseLists->execute();
+    $warehouses = $warehouseLists->fetchAll(PDO::FETCH_COLUMN);
+    // file_put_contents('warehouses.txt', $warehouses);
+  } catch (PDOException $e) {
+    errorHandler(E_WARNING, $e->getMessage(), $e->getFile(), $e->getLine());
+  }
 
-  $warehouses = ['PALAWAN TTK', 'BUTUAN TTK', 'BACOLOD TTK', 'DAVAO TTK', 'GENSAN WAREHOUSE', 'PAMPANGA WAREHOUSE', 'NEW SITE', 'KAUSWAGAN', 'FUNDIDOR'];
-
-  $manager = htmlspecialchars($_POST['manager']);
-  $user_id = htmlspecialchars($_POST['user_id']);
-  $branch = isset($_POST['warehouse']) ? htmlspecialchars($_POST['warehouse']) : (isset($_POST['transferBranch']) ? htmlspecialchars($_POST['transferBranch']) :
-    htmlspecialchars($_POST['branch']));
+  $manager = $_POST['manager'];
+  $user_id = $_POST['user_id'];
+  $branch = isset($_POST['warehouse']) ? $_POST['warehouse'] : (isset($_POST['transferBranch']) ? htmlspecialchars($_POST['transferBranch']) :
+    $_POST['branch']);
   $branch_status = htmlspecialchars($_POST['branch_status']);
-  $area = htmlspecialchars($_POST['area']);
+  $area = $_POST['area'];
   $ownership = htmlspecialchars($_POST['ownership']);
   $mnth = htmlspecialchars($_POST['mnth']);
   $yr = htmlspecialchars($_POST['yr']);
@@ -78,26 +83,30 @@ if (isset($_POST['submit'])) {
   } else {
     $population = "";
   }
+
+  if (isset($_POST['household'])) {
+    $household = trim(htmlspecialchars($_POST['household']));
+  } else {
+    $household = "";
+  }
+
   if (isset($_POST['livelihood'])) {
-    $livelihood = trim(htmlspecialchars($_POST['livelihood']));
+    $livelihood = trim($_POST['livelihood']);
   } else {
     $livelihood = "";
   }
 
-  // Competitors Checkbox
   if (isset($_POST['firms']) && !empty($_POST['firms'])) {
-    $firms = $_POST['firms'];  // This should be an array
+    $firms = $_POST['firms'];
     $countFirms = count($firms);
 
     for ($j = 0; $j < $countFirms; $j++) {
-      // Check if the value is empty or not
       if (empty($firms[$j])) {
         continue;
       }
       $selectedFirms[] = $firms[$j];
     }
 
-    // If any valid items were collected, implode them into a string
     if (isset($selectedFirms)) {
       $firm = implode(",", $selectedFirms);
     } else {
@@ -110,54 +119,68 @@ if (isset($_POST['submit'])) {
   $prov = $_POST['prov_code'];
   $mun = $_POST['mncplty_code'];
   $br = $_POST['brgy_code'];
+  try {
+    if ($branch_status == "New Branch") {
+      // $query = $conn->prepare("SELECT DISTINCT branch FROM branches WHERE isWarehouse = 0");
+      $query = $conn->prepare("SELECT [branch] FROM [WH_SEQUENCE].[dbo].WH_INFO WHERE LEN(HUB) >= 4 AND ((WHTYPE <> 'M' OR WHTYPE IS NULL) OR (WHTYPE = 'M' AND LEN(HUB) = 4 AND HUB != 'NWC1')) AND branch != 'OTON'");
+      $query->execute();
+      $fetchBranchLists = $query->fetchAll(PDO::FETCH_OBJ);
 
+      if ($fetchBranchLists) {
+        foreach ($fetchBranchLists as $branchName) {
+          $branchName = $branchName->branch;
 
-  if ($branch_status == "New Branch" || $branch_status == "Warehouse") {
-    $query = $conn->prepare("SELECT DISTINCT branch FROM branches");
-    $query->execute();
-    $fetchBranchLists = $query->fetchAll(PDO::FETCH_OBJ);
-
-    if ($fetchBranchLists) {
-      foreach ($fetchBranchLists as $branchName) {
-        $branchName = $branchName->branch;
-
-        if ($branch == $branchName) {
-          $_SESSION['exists'] = "exists";
-          insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br);
+          if ($branch == $branchName) {
+            $_SESSION['exists'] = "exists";
+            insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br);
+          }
         }
       }
     }
+
+    if ($branch_status == "Warehouse") {
+      // $query = $conn->prepare("SELECT DISTINCT branch FROM branches WHERE isWarehouse = 1");
+      $query = $conn->prepare("SELECT [branch] FROM [WH_SEQUENCE].[dbo].WH_INFO WHERE WHTYPE = 'M' AND (LEN(HUB) > 4 OR HUB = 'NWC1')");
+      $query->execute();
+      $fetchBranchLists = $query->fetchAll(PDO::FETCH_OBJ);
+
+      if ($fetchBranchLists) {
+        foreach ($fetchBranchLists as $branchName) {
+          $branchName = $branchName->branch;
+
+          if ($branch == $branchName) {
+            $_SESSION['exists'] = "exists";
+            insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br);
+          }
+        }
+      }
+    }
+  } catch (PDOException $e) {
+    errorHandler(E_WARNING, $e->getMessage(), $e->getFile(), $e->getLine());
   }
 
-  $checkMonth = $conn->prepare("SELECT target_month, target_year FROM target_date WHERE region = :region");
-  $checkMonth->bindParam(":region", $area);
+  $checkMonth = $conn->prepare("SELECT month_num, target_year FROM target_date WHERE region = :region AND removed = 0");
+  $checkMonth->bindParam(":region", $area, PDO::PARAM_STR);
   $checkMonth->execute();
 
   $fetchTargets = $checkMonth->fetchAll(PDO::FETCH_OBJ);
   if ($fetchTargets) {
-    foreach ($fetchTargets as $targetMonth) {
-      $target_Month = $targetMonth->target_month;
-      $targetYear = $targetMonth->target_year;
+    $target_Month = (int)$fetchTargets[0]->month_num;
+    $targetYear = (int)$fetchTargets[0]->target_year;
 
-      $inputDate = strtotime($mnth . ', ' . $yr);
-      $targetDate = strtotime($target_Month . ', ' . $targetYear);
+    $currentDate = new DateTime(date('Y-m-01'));
+    $currentDate->modify("+$target_Month months");
 
-      $inputMonthNum = date('n', strtotime($mnth));        // e.g., "March" => 3
-      $targetMonthNum = date('n', strtotime($target_Month)); // e.g., "May" => 5
+    $targetMonth = (int)$currentDate->format('n');
+    $targetYear = (int)$currentDate->format('Y');
 
-      // Compare years first
-      if ($yr < $targetYear) {
-        // Input year is less than target year => INVALID
-        $_SESSION['shortMonth'] = "invalid month";
-        insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br);
-      } elseif ($yr == $targetYear && $inputMonthNum < $targetMonthNum) {
-        // Same year, but input month is less than target month => INVALID
-        $_SESSION['shortMonth'] = "invalid month";
-        insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br);
-      }
+    $inputDate = DateTime::createFromFormat('F Y', $mnth . ' ' . $yr);
+
+    if ($inputDate <= $currentDate) {
+      $_SESSION['shortMonth'] = "invalid month";
+      insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br);
     }
   } else {
-    // Convert month names to numbers
     function monthToNumber($monthName)
     {
       $months = [
@@ -177,7 +200,6 @@ if (isset($_POST['submit'])) {
       return $months[$monthName];
     }
 
-    // Get the current month in full textual representation (e.g., "September")
     $currentMonth = date("F");
 
     $monthNumber = monthToNumber($mnth);
@@ -187,26 +209,41 @@ if (isset($_POST['submit'])) {
       $_SESSION['year'] = "year";
       insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br);
     } else {
-      if ($monthNumber <= $currentMonthNumber) {
+      if ($monthNumber < $currentMonthNumber && $yr < date('Y')) {
         $_SESSION['month'] = "month";
         insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br);
       }
     }
   }
 
-  $checkBranch = $conn->prepare("SELECT branch FROM form WHERE branch = :branch");
-  $checkBranch->bindParam(":branch", $branch);
-  $checkBranch->execute();
+  if ($branch_status !== "Transfer") {
+    $checkBranch = $conn->prepare("SELECT branch FROM form WHERE branch = :branch AND branch_status = :branch_status AND status != 'Rejected'");
+    $checkBranch->bindParam(":branch", $branch);
+    $checkBranch->bindParam(":branch_status", $branch_status);
+    $checkBranch->execute();
 
-  $countBranch = $checkBranch->fetchAll(PDO::FETCH_OBJ);
+    $countBranch = $checkBranch->fetchAll(PDO::FETCH_OBJ);
 
-  foreach ($countBranch as $doubleBranch) {
-    $double = $doubleBranch->branch;
+    foreach ($countBranch as $doubleBranch) {
+      $double = $doubleBranch->branch;
 
-    if ($branch == $double) {
-      $_SESSION['exists'] = "exists";
-      insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br);
+      if ($branch == $double) {
+        $_SESSION['exists'] = "exists";
+        insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br);
+      }
     }
+  }
+
+  $checkBranchName = $conn->prepare("SELECT branch FROM drafts WHERE branch = :branch AND branch_status = :branch_status AND removed = 0");
+  $checkBranchName->bindParam(":branch", $branch);
+  $checkBranchName->bindParam(":branch_status", $branch_status);
+  $checkBranchName->execute();
+
+  $fetchCheckBranchName = $checkBranchName->fetchAll(PDO::FETCH_OBJ);
+
+  if (count($fetchCheckBranchName) >= 1) {
+    $_SESSION['exists'] = "exists";
+    insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br);
   }
 
   $province = htmlspecialchars($_POST['prov_code']);
@@ -257,25 +294,6 @@ if (isset($_POST['submit'])) {
       $_SESSION['brgy'] = $brgy;
       $_SESSION['brgy_code'] = $brgy_code;
     }
-  }
-
-  try {
-    // VALIDATE ADDRESS
-    $valAddress = $conn->prepare("SELECT province, municipality, brgy FROM form WHERE ((province = :province AND municipality = :municipality) AND brgy = :brgy) AND (status = 'Approved' OR status = 'Declined' OR status = 'Processing' OR status = 'Dismissed')");
-    $valAddress->bindParam(":province", $provi);
-    $valAddress->bindParam(":municipality", $mnc);
-    $valAddress->bindParam(":brgy", $brgy);
-    $valAddress->execute();
-
-    $fetchValAddress = $valAddress->fetchAll(PDO::FETCH_OBJ);
-
-    if (count($fetchValAddress) >= 1) {
-      $_SESSION['address'] = "invalidAddress";
-      insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br);
-    }
-  } catch (PDOException $e) {
-    errorHandler(E_WARNING, $e->getMessage(), $e->getFile(), $e->getLine());
-    backToPage();
   }
 
   $rm = htmlspecialchars($_POST['rm']);
@@ -350,106 +368,91 @@ if (isset($_POST['submit'])) {
 
   $fetchArea = $checkArea->fetchAll(PDO::FETCH_OBJ);
 
-  if (count($fetchArea) > 0) {
-    foreach ($fetchArea as $land) {
-      $lotsqm = $land->lot;
-      $frontagesqm = $land->frontage;
+  if ($ownership == 'Company Owned') {
+    if (count($fetchArea) > 0) {
+      foreach ($fetchArea as $land) {
+        $lotsqm = $land->lot;
+        $frontagesqm = $land->frontage;
 
-      if ($lot < $lotsqm) {
+        if ($lot < $lotsqm) {
+          $_SESSION['lot'] = "lot";
+          insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br);
+        }
+        if ($frontage < $frontagesqm) {
+          $_SESSION['frontage'] = "frontage";
+          insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br);
+        }
+      }
+    } else {
+      if ($lot < 500) {
         $_SESSION['lot'] = "lot";
         insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br);
       }
-      if ($frontage < $frontagesqm) {
+      if ($frontage < 20) {
         $_SESSION['frontage'] = "frontage";
         insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br);
       }
     }
   }
-  // NOT WORKING DEFAULT SETTINGS
-  else {
-    if ($lot < 500) {
-      $_SESSION['lot'] = "lot";
-      insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br);
-    }
-    if ($frontage < 20) {
-      $_SESSION['frontage'] = "frontage";
-      insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br);
-    }
-  }
 
   // Bank Checkbox
   if (isset($_POST['bank']) && !empty($_POST['bank'])) {
-    $stat_bank = $_POST['bank'];  // This should be an array
+    $stat_bank = $_POST['bank'];
     $countBank = count($stat_bank);
 
     for ($j = 0; $j < $countBank; $j++) {
-      // Check if the value is empty or not
       if (empty($stat_bank[$j])) {
         continue;
       }
-      // Add the valid value to the stat_bank array
       $final_bank[] = $stat_bank[$j];
     }
 
-    // If any valid items were collected, implode them into a string
     if (isset($final_bank)) {
       $bank = implode(",", $final_bank);
     } else {
-      $bank = '';  // If no valid items were found
+      $bank = '';
     }
   } else {
     $bank = '';
   }
 
   if (isset($_POST['distance'])) {
-    // Initialize $dist as an empty array to avoid "undefined variable" errors
     $dist = [];
     if (empty($_POST['distance']) || $_POST['distance'] == []) {
-      // If no data, set $distance to an empty string
       $distance = [];
     } else {
-      // Process the provided distance data
       $selectedDistance = $_POST['distance'];
       $countDistance = count($selectedDistance);
 
       for ($k = 0; $k < $countDistance; $k++) {
-        // Skip empty entries
         if (
           $selectedDistance[$k] == "" || empty($selectedDistance[$k])
         ) {
           continue;
         }
-        $dist[] = $selectedDistance[$k];  // Add valid distances to $dist array
+        $dist[] = $selectedDistance[$k];
       }
-
-      // Join the valid distances into a comma-separated string
       $distance = implode(",", $dist);
     }
   } else {
-    // If 'distance' is not set, set $distance to an empty string
     $distance = '';
   }
 
-  // Initialize $telecommunication to ensure it's always defined
   $telecommunication = [];
 
   if (isset($_POST['telco']) && !empty($_POST['telco'])) {
-    // Process the provided telecommunication data
     $selectedTelco = $_POST['telco'];
     $countTelco = count($selectedTelco);
 
     for ($l = 0; $l < $countTelco; $l++) {
-      // Skip empty entries
       if (empty($selectedTelco[$l])) {
         continue;
       }
-      $telecommunication[] = $selectedTelco[$l]; // Add valid telco to array
+      $telecommunication[] = $selectedTelco[$l];
     }
 
-    // Join the valid telecommunication entries into a comma-separated string
     $telcom = implode(",", $telecommunication);
   } else {
-    // If no data is provided, set $telcom to an empty string
     $telcom = '';
   }
   $status = "Processing";
@@ -490,21 +493,6 @@ if (isset($_POST['submit'])) {
     insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br);
   }
 
-  // CHECK INTERNET CONNECTION
-  function checkInternetConnection($host = 'www.google.com', $port = 80, $timeout = 5)
-  {
-    $connection = @fsockopen($host, $port, $errno, $errstr, $timeout);
-
-    if (is_resource($connection)) {
-      fclose($connection);
-      return true;
-    } else {
-      return false;
-    }
-  }
-
-  $dir = 'users/' . $user_id . ' - ' . $manager . '/' . $user_id . ' - ' . $branch;
-
   if (!in_array($mapExt, $allowed)) {
     $_SESSION['invalid'] = "invalid";
     insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br);
@@ -537,105 +525,274 @@ if (isset($_POST['submit'])) {
   }
 
   try {
-
     if (hash_equals($token, $_POST['token'])) {
+      $counterQuery = "SELECT COUNT(branch) FROM form WHERE branch = :branch";
+      $counterQuery = $conn->prepare($counterQuery);
+      $counterQuery->execute([':branch' => $branch]);
 
-      // CHECK INTERNET CONNECTION
-      if (checkInternetConnection()) {
+      $branchCount = $counterQuery->fetchColumn();
 
-        if (file_exists($dir)) {
-          $_SESSION['exists'] = "exists";
+      if ($branchCount === false) {
+        $branchCount = 0;
+      }
+
+      $newCounter = $branchCount + 1;
+
+      // COUNT THE NUMBER OF LANDMARK
+      $countLandmark = count($_FILES['landmark']['tmp_name']);
+
+      if ($countLandmark == 1) {
+        // CHECK THE FILE SIZE OF AN IMAGE
+        if ($_FILES['map']['size'] > 5000000 || $_FILES['front']['size'] > 5000000 || $_FILES['right']['size'] > 5000000 || $_FILES['rear']['size'] > 5000000 || $_FILES['left']['size'] > 5000000 || $_FILES['landmark']['size'][0] > 5000000) {
+          $_SESSION['exceed'] = "exceed";
+          insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br);
+        } else {
           try {
-            insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br);
+
+            $directory = 'users/' . $user_id . ' - ' . $manager . '/' . $branch . '/' . $branch . '_' . $newCounter;
+
+            $mView = $_FILES['map']['name'];
+            $mExt = explode(".", $mView);
+            $actualMapFile = strtolower(end($mExt));
+
+            $newMView = $mExt[0];
+            $newMViewExt = $mExt[1];
+
+            $fView = $_FILES['front']['name'];
+            $fExt = explode(".", $fView);
+            $actualFrontFile = strtolower(end($fExt));
+
+            $newFView = $fExt[0];
+            $newFViewExt = $fExt[1];
+            // END OF FRONT
+
+            $rView = $_FILES['right']['name'];
+            $rExt = explode(".", $rView);
+            $actualRightFile = strtolower(end($rExt));
+
+            $newRView = $rExt[0];
+            $newRViewExt = $rExt[1];
+            // END OF RIGHT
+
+            $bView = $_FILES['rear']['name'];
+            $bExt = explode(".", $bView);
+            $actualRearFile = strtolower(end($bExt));
+
+            $newBView = $bExt[0];
+            $newBViewExt = $bExt[1];
+            // END OF REAR
+
+            $lView = $_FILES['left']['name'];
+            $lExt = explode(".", $lView);
+            $actualLeftFile = strtolower(end($lExt));
+
+            $newLView = $lExt[0];
+            $newLViewExt = $lExt[1];
+            // END OF LEFT
+
+            // LANDMARK
+            $landmark = $_FILES['landmark']['name'][0];
+            $landmarkTmpName = $_FILES['landmark']['tmp_name'][0];
+            $exploded = explode('.', $landmark);
+            $fileActualExt = strtolower(end($exploded));
+
+            $newFileName = explode('.', $_FILES['landmark']['name'][0]);
+            $newName = $exploded[0];
+            $newExt = $exploded[1];
+
+            // END OF LANDMARK
+
+            $insert = $conn->prepare("INSERT INTO form 
+                                        (user_id, manager, branch, branch_status, area, ownership, 
+                                        mnth, yr, regional_manager, rm_contact, branch_manager, bm_contact, cnc_manager, cncm_contact, whsman, whsman_contact,
+                                        company, property, population, household, livelihood, firms, street, building, brgy, municipality, province, zip_code, bank, distance, telcom, remarks, lot, frontage, 
+                                        mapView, frontView, rightView, rearView, leftView, landmark, cancelled, status, created, modified, mintarget, tagged) 
+                                        VALUES (:user_id, :manager, :branch, :branch_status, 
+                                        :area, :ownership, :mnth, :yr, :regional_manager, :rm_contact, :branch_manager, 
+                                        :bm_contact, :cnc_manager, :cncm_contact, :whsman, :whsman_contact, :company, :property, :population, :household, :livelihood, :firms, :street, :building, :brgy, :municipality, :province, :zip_code, :bank, :distance, :telcom, 
+                                        :remarks, :lot, :frontage, :mapView, :frontView, :rightView, :rearView, :leftView, :landmark, 0, :status, SYSDATETIME(), SYSDATETIME(), SYSDATETIME(), 0)");
+
+            $insert->bindParam(":user_id", $user_id, PDO::PARAM_INT);
+            $insert->bindParam(":manager", $manager, PDO::PARAM_STR);
+            $insert->bindParam(":branch", $branch, PDO::PARAM_STR);
+            $insert->bindParam(":branch_status", $branch_status, PDO::PARAM_STR);
+            $insert->bindParam(":area", $area, PDO::PARAM_STR);
+            $insert->bindParam(":ownership", $ownership, PDO::PARAM_STR);
+            $insert->bindParam(":mnth", $mnth, PDO::PARAM_STR);
+            $insert->bindParam(":yr", $yr, PDO::PARAM_STR);
+            $insert->bindParam(":regional_manager", $rm, PDO::PARAM_STR);
+            $insert->bindParam(":rm_contact", $rm_contact, PDO::PARAM_STR);
+            $insert->bindParam(":branch_manager", $bm, PDO::PARAM_STR);
+            $insert->bindParam(":bm_contact", $bm_contact, PDO::PARAM_STR);
+            $insert->bindParam(":cnc_manager", $cncm, PDO::PARAM_STR);
+            $insert->bindParam(":cncm_contact", $cncm_contact);
+            $insert->bindParam(":whsman", $warehouseman);
+            $insert->bindParam(":whsman_contact", $warehouseman_contact);
+            $insert->bindParam(":company", $company, PDO::PARAM_STR);
+            $insert->bindParam(":property", $prprty, PDO::PARAM_STR);
+            $insert->bindParam(":population", $population, PDO::PARAM_STR);
+            $insert->bindParam(":household", $household, PDO::PARAM_STR);
+            $insert->bindParam(":livelihood", $livelihood, PDO::PARAM_STR);
+            $insert->bindParam(":firms", $firm, PDO::PARAM_STR);
+            $insert->bindParam(":street", $street, PDO::PARAM_STR);
+            $insert->bindParam(":building", $building, PDO::PARAM_STR);
+            $insert->bindParam(":brgy", $brgy, PDO::PARAM_STR);
+            $insert->bindParam(":municipality", $mnc, PDO::PARAM_STR);
+            $insert->bindParam(":province", $provi, PDO::PARAM_STR);
+            $insert->bindParam(":zip_code", $zip_code, PDO::PARAM_INT);
+            $insert->bindParam(":bank", $bank, PDO::PARAM_STR);
+            $insert->bindParam(":distance", $distance, PDO::PARAM_STR);
+            $insert->bindParam(":telcom", $telcom, PDO::PARAM_STR);
+            $insert->bindParam(":remarks", $remarks, PDO::PARAM_STR);
+            $insert->bindParam(":lot", $lot, PDO::PARAM_STR);
+            $insert->bindParam(":frontage", $frontage, PDO::PARAM_STR);
+            $insert->bindValue(":mapView", isset($map) ? $directory . "/map/" . basename($map) : null, PDO::PARAM_STR);
+            $insert->bindValue(":frontView", isset($front) ? $directory . "/front/" . basename($front) : null, PDO::PARAM_STR);
+            $insert->bindValue(":rightView", isset($right) ? $directory . "/right/" . basename($right) : null, PDO::PARAM_STR);
+            $insert->bindValue(":rearView", isset($rear) ? $directory . "/rear/" . basename($rear) : null, PDO::PARAM_STR);
+            $insert->bindValue(":leftView", isset($left) ? $directory . "/left/" . basename($left) : null, PDO::PARAM_STR);
+            $insert->bindValue(":landmark", isset($landmark) ? $directory . "/landmark/" . basename($landmark) : null, PDO::PARAM_STR);
+            $insert->bindParam(":status", $status, PDO::PARAM_STR);
+            $insert->execute();
+
+            $baseDir = rtrim($directory, '/');
+            if (!file_exists($baseDir)) {
+              if (!mkdir($baseDir, 0755, true)) {
+                die("Failed to create base directory: $baseDir");
+              }
+            }
+
+            $subDirs = ['map', 'front', 'right', 'rear', 'left', 'landmark'];
+
+            foreach ($subDirs as $subDir) {
+              $path = $baseDir . '/' . $subDir;
+              if (!file_exists($path)) {
+                if (!mkdir($path, 0755, true)) {
+                  die("Failed to create subdirectory: $path");
+                }
+              }
+            }
+
+            function moveUploadedFile($tmpName, $path, $filename)
+            {
+              if (is_uploaded_file($tmpName)) {
+                return move_uploaded_file($tmpName, $path . '/' . $filename);
+              }
+              return false;
+            }
+
+            $uploads = [
+              'map' => 'map',
+              'front' => 'front',
+              'right' => 'right',
+              'rear' => 'rear',
+              'left' => 'left',
+              'landmark' => 'landmark',
+            ];
+
+            // function sanitizeFilename($filename)
+            // {
+            //   $filename = basename($filename);
+            //   return preg_replace('/[^A-Za-z0-9._()\-]/', '_', $filename);
+            // }
+
+            foreach ($uploads as $inputName => $subDir) {
+              if (isset($_FILES[$inputName])) {
+                if (!is_array($_FILES[$inputName]['name'])) {
+                  $tmpName = $_FILES[$inputName]['tmp_name'];
+                  $filename = $_FILES[$inputName]['name'];
+                  // $filename = sanitizeFilename($_FILES[$inputName]['name']);
+
+                  $uploadPath = $baseDir . '/' . $subDir;
+
+                  if (!file_exists($uploadPath)) {
+                    if (!mkdir($uploadPath, 0755, true)) {
+                      die("Failed to create directory for $subDir: $uploadPath");
+                    }
+                  }
+
+                  if (!is_writable($uploadPath)) {
+                    die("Directory is not writable for $subDir: $uploadPath");
+                  }
+
+                  $fileMoved = moveUploadedFile($tmpName, $uploadPath, $filename);
+
+                  if (!$fileMoved) {
+                    die("Failed to move file for $subDir: $filename");
+                  }
+                } elseif (is_array($_FILES[$inputName]['name'])) {
+                  foreach ($_FILES[$inputName]['name'] as $index => $filename) {
+                    $tmpName = $_FILES[$inputName]['tmp_name'][$index];
+
+                    $uploadPath = $baseDir . '/' . $subDir;
+
+                    if (!file_exists($uploadPath)) {
+                      if (!mkdir($uploadPath, 0755, true)) {
+                        die("Failed to create directory for $subDir: $uploadPath");
+                      }
+                    }
+
+                    if (!is_writable($uploadPath)) {
+                      die("Directory is not writable for $subDir: $uploadPath");
+                    }
+
+                    $fileMoved = moveUploadedFile($tmpName, $uploadPath, $filename);
+
+                    if (!$fileMoved) {
+                      die("Failed to move file for $subDir: $filename");
+                    }
+                  }
+                }
+              } else {
+                echo "Error with file upload for $subDir: " . $_FILES[$inputName]['error'] . "<br>";
+              }
+            }
+
+            actLog($deviceInfo, $userName, 'CREATED A PROPOSAL (' . $branch . ')');
+
+            $_SESSION['submitted'] = "submitted";
+            $_SESSION['inserted'] = "inserted";
+  ?>
+            <script>
+              localStorage.clear();
+            </script>
+            <?php
+
+            $truncate = $conn->prepare("DELETE FROM persist_data WHERE user_id = :user_id");
+            $truncate->bindParam(":user_id", $user_id);
+            $truncate->execute();
+
+            redirect("home.php");
           } catch (PDOException $e) {
             errorHandler(E_WARNING, $e->getMessage(), $e->getFile(), $e->getLine());
             backToPage();
           }
         }
+      } else {
+        try {
+          for ($l = 0; $l < $countLandmark; $l++) {
+            // CHECK THE FILE SIZE OF AN IMAGE
+            if ($_FILES['map']['size'] > 5000000 || $_FILES['front']['size'] > 5000000 || $_FILES['right']['size'] > 5000000 || $_FILES['rear']['size'] > 5000000 || $_FILES['left']['size'] > 5000000 || $_FILES['landmark']['size'][$l] > 5000000) {
+              $_SESSION['exceed'] = "exceed";
+              if (insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br)) {
+                echo "Temporary data inserted successfully!";
+              }
+            } else {
 
-        // COUNT THE NUMBER OF LANDMARK
-        $countLandmark = count($_FILES['landmark']['tmp_name']);
+              $directory = 'users/' . $user_id . ' - ' . $manager . '/' . $branch . '/' . $branch . '_'  . $newCounter;
 
-        if ($countLandmark == 1) {
+              $insertQuery = "INSERT INTO form 
+                                      (user_id, manager, branch, branch_status, area, ownership, 
+                                      mnth, yr, regional_manager, rm_contact, branch_manager, bm_contact, cnc_manager, cncm_contact, whsman, whsman_contact,
+                                      company, property, population, household, livelihood, firms, street, building, brgy, municipality, province, zip_code, bank, distance, telcom, remarks, lot, frontage,
+                                      mapView, frontView, rightView, rearView, leftView, landmark, cancelled, status, created, modified, mintarget, tagged) 
+                                      VALUES (:user_id, :manager, :branch, :branch_status, 
+                                      :area, :ownership, :mnth, :yr, :regional_manager, :rm_contact, :branch_manager, 
+                                      :bm_contact, :cnc_manager, :cncm_contact, :whsman, :whsman_contact, :company, :property, :population, :household, :livelihood, :firms, :street, :building, :brgy, :municipality, :province, 
+                                      :zip_code, :bank, :distance, :telcom, :remarks, :lot, :frontage, :mapView, :frontView, :rightView, :rearView, :leftView, :landmark, 0, :status, SYSDATETIME(), SYSDATETIME(), SYSDATETIME(), 0)";
 
-          // CHECK THE FILE SIZE OF AN IMAGE
-          if ($_FILES['map']['size'] > 5000000 || $_FILES['front']['size'] > 5000000 || $_FILES['right']['size'] > 5000000 || $_FILES['rear']['size'] > 5000000 || $_FILES['left']['size'] > 5000000 || $_FILES['landmark']['size'][0] > 5000000) {
-            $_SESSION['exceed'] = "exceed";
-            try {
-              insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br);
-            } catch (PDOException $e) {
-              errorHandler(E_WARNING, $e->getMessage(), $e->getFile(), $e->getLine());
-              backToPage();
-            }
-          } else {
-
-            try {
-
-              $directory = 'users/' . $user_id . ' - ' . $manager . '/' . $user_id . ' - ' . $branch . '/';
-
-              $mView = $_FILES['map']['name'];
-              $mExt = explode(".", $mView);
-              $actualMapFile = strtolower(end($mExt));
-
-              $newMView = $mExt[0];
-              $newMViewExt = $mExt[1];
-
-              $fView = $_FILES['front']['name'];
-              $fExt = explode(".", $fView);
-              $actualFrontFile = strtolower(end($fExt));
-
-              $newFView = $fExt[0];
-              $newFViewExt = $fExt[1];
-              // END OF FRONT
-
-              $rView = $_FILES['right']['name'];
-              $rExt = explode(".", $rView);
-              $actualRightFile = strtolower(end($rExt));
-
-              $newRView = $rExt[0];
-              $newRViewExt = $rExt[1];
-              // END OF RIGHT
-
-              $bView = $_FILES['rear']['name'];
-              $bExt = explode(".", $bView);
-              $actualRearFile = strtolower(end($bExt));
-
-              $newBView = $bExt[0];
-              $newBViewExt = $bExt[1];
-              // END OF REAR
-
-              $lView = $_FILES['left']['name'];
-              $lExt = explode(".", $lView);
-              $actualLeftFile = strtolower(end($lExt));
-
-              $newLView = $lExt[0];
-              $newLViewExt = $lExt[1];
-              // END OF LEFT
-
-              // LANDMARK
-              $landmark = $_FILES['landmark']['name'][0];
-              $landmarkTmpName = $_FILES['landmark']['tmp_name'][0];
-              $exploded = explode('.', $landmark);
-              $fileActualExt = strtolower(end($exploded));
-
-              $newFileName = explode('.', $_FILES['landmark']['name'][0]);
-              $newName = $exploded[0];
-              $newExt = $exploded[1];
-
-              // END OF LANDMARK
-
-              // Inserting the data to the database
-              $insert = $conn->prepare("INSERT INTO form 
-                                        (user_id, manager, branch, branch_status, area, ownership, 
-                                        mnth, yr, regional_manager, rm_contact, branch_manager, bm_contact, cnc_manager, cncm_contact, whsman, whsman_contact,
-                                        company, property, population, livelihood, firms, street, building, brgy, municipality, province, zip_code, bank, distance, telcom, remarks, lot, frontage, 
-                                        mapView, frontView, rightView, rearView, leftView, landmark, cancelled, status, created) 
-                                        VALUES (:user_id, :manager, :branch, :branch_status, 
-                                        :area, :ownership, :mnth, :yr, :regional_manager, :rm_contact, :branch_manager, 
-                                        :bm_contact, :cnc_manager, :cncm_contact, :whsman, :whsman_contact, :company, :property, :population, :livelihood, :firms, :street, :building, :brgy, :municipality, :province, :zip_code, :bank, :distance, :telcom, 
-                                        :remarks, :lot, :frontage, :mapView, :frontView, :rightView, :rearView, :leftView, :landmark, 0, :status, SYSDATETIME())");
-
-              $insert->bindParam(":user_id", $user_id, PDO::PARAM_INT);
+              $insert = $conn->prepare($insertQuery);
+              $insert->bindParam(":user_id", $user_id, PDO::PARAM_STR);
               $insert->bindParam(":manager", $manager, PDO::PARAM_STR);
               $insert->bindParam(":branch", $branch, PDO::PARAM_STR);
               $insert->bindParam(":branch_status", $branch_status, PDO::PARAM_STR);
@@ -648,12 +805,13 @@ if (isset($_POST['submit'])) {
               $insert->bindParam(":branch_manager", $bm, PDO::PARAM_STR);
               $insert->bindParam(":bm_contact", $bm_contact, PDO::PARAM_STR);
               $insert->bindParam(":cnc_manager", $cncm, PDO::PARAM_STR);
-              $insert->bindParam(":cncm_contact", $cncm_contact);
-              $insert->bindParam(":whsman", $warehouseman);
-              $insert->bindParam(":whsman_contact", $warehouseman_contact);
+              $insert->bindParam(":cncm_contact", $cncm_contact, PDO::PARAM_STR);
+              $insert->bindParam(":whsman", $warehouseman, PDO::PARAM_STR);
+              $insert->bindParam(":whsman_contact", $warehouseman_contact, PDO::PARAM_STR);
               $insert->bindParam(":company", $company, PDO::PARAM_STR);
               $insert->bindParam(":property", $prprty, PDO::PARAM_STR);
               $insert->bindParam(":population", $population, PDO::PARAM_STR);
+              $insert->bindParam(":household", $household, PDO::PARAM_STR);
               $insert->bindParam(":livelihood", $livelihood, PDO::PARAM_STR);
               $insert->bindParam(":firms", $firm, PDO::PARAM_STR);
               $insert->bindParam(":street", $street, PDO::PARAM_STR);
@@ -661,35 +819,43 @@ if (isset($_POST['submit'])) {
               $insert->bindParam(":brgy", $brgy, PDO::PARAM_STR);
               $insert->bindParam(":municipality", $mnc, PDO::PARAM_STR);
               $insert->bindParam(":province", $provi, PDO::PARAM_STR);
-              $insert->bindParam(":zip_code", $zip_code, PDO::PARAM_INT);
+              $insert->bindParam(":zip_code", $zip_code, PDO::PARAM_STR);
               $insert->bindParam(":bank", $bank, PDO::PARAM_STR);
               $insert->bindParam(":distance", $distance, PDO::PARAM_STR);
               $insert->bindParam(":telcom", $telcom, PDO::PARAM_STR);
               $insert->bindParam(":remarks", $remarks, PDO::PARAM_STR);
               $insert->bindParam(":lot", $lot, PDO::PARAM_STR);
               $insert->bindParam(":frontage", $frontage, PDO::PARAM_STR);
-              // Images
-              $insert->bindParam(":mapView", $map, PDO::PARAM_LOB);
-              $insert->bindParam(":frontView", $front, PDO::PARAM_LOB);
-              $insert->bindParam(":rightView", $right, PDO::PARAM_LOB);
-              $insert->bindParam(":rearView", $rear, PDO::PARAM_LOB);
-              $insert->bindParam(":leftView", $left, PDO::PARAM_LOB);
-              $insert->bindParam(":landmark", $landmark, PDO::PARAM_LOB);
-              $insert->bindParam(":status", $status, PDO::PARAM_STR);
-              $insert->execute();
+              $insert->bindValue(":mapView", isset($map) ? $directory . "/map/" . basename($map) : null, PDO::PARAM_STR);
+              $insert->bindValue(":frontView", isset($front) ? $directory . "/front/" . basename($front) : null, PDO::PARAM_STR);
+              $insert->bindValue(":rightView", isset($right) ? $directory . "/right/" . basename($right) : null, PDO::PARAM_STR);
+              $insert->bindValue(":rearView", isset($rear) ? $directory . "/rear/" . basename($rear) : null, PDO::PARAM_STR);
+              $insert->bindValue(":leftView", isset($left) ? $directory . "/left/" . basename($left) : null, PDO::PARAM_STR);
 
-              // Ensure the base directory exists, create if necessary
-              $baseDir = rtrim($directory, '/'); // Ensure no trailing slash
+              $insert->bindValue(
+                ":landmark",
+                !empty($landmarks) ? implode(", ", $landmarks) : null,
+                PDO::PARAM_STR
+              );
+
+              $insert->bindParam(":status", $status, PDO::PARAM_STR);
+
+              $baseDir = rtrim($directory, '/');
               if (!file_exists($baseDir)) {
                 if (!mkdir($baseDir, 0755, true)) {
                   die("Failed to create base directory: $baseDir");
                 }
               }
 
-              // List of subdirectories to create (for each type of file)
-              $subDirs = ['map', 'front', 'right', 'rear', 'left', 'landmark'];
+              $subDirs = [
+                'map',
+                'front',
+                'right',
+                'rear',
+                'left',
+                'landmark'
+              ];
 
-              // Create subdirectories inside the base directory
               foreach ($subDirs as $subDir) {
                 $path = $baseDir . '/' . $subDir;  // Correct path concatenation
                 if (!file_exists($path)) {
@@ -699,16 +865,14 @@ if (isset($_POST['submit'])) {
                 }
               }
 
-              // Function to move uploaded file
               function moveUploadedFile($tmpName, $path, $filename)
               {
                 if (is_uploaded_file($tmpName)) {
                   return move_uploaded_file($tmpName, $path . '/' . $filename);
                 }
-                return false;  // Return false if the file is not uploaded
+                return false;
               }
 
-              // List of file input names and corresponding subdirectories
               $uploads = [
                 'map' => 'map',
                 'front' => 'front',
@@ -718,322 +882,93 @@ if (isset($_POST['submit'])) {
                 'landmark' => 'landmark',
               ];
 
-              // Handle file uploads for each category (map, front, right, etc.)
               foreach ($uploads as $inputName => $subDir) {
-                // Check if the file is uploaded
                 if (isset($_FILES[$inputName])) {
-                  // If the input is a single file (not an array)
                   if (!is_array($_FILES[$inputName]['name'])) {
-                    // Single file upload
                     $tmpName = $_FILES[$inputName]['tmp_name'];
                     $filename = $_FILES[$inputName]['name'];
 
-                    // Define the target directory for this subdirectory
                     $uploadPath = $baseDir . '/' . $subDir;
 
-                    // Ensure the directory exists
                     if (!file_exists($uploadPath)) {
                       if (!mkdir($uploadPath, 0755, true)) {
                         die("Failed to create directory for $subDir: $uploadPath");
                       }
                     }
 
-                    // Ensure the directory is writable
                     if (!is_writable($uploadPath)) {
                       die("Directory is not writable for $subDir: $uploadPath");
                     }
 
-                    // Attempt to move the uploaded file to the appropriate subdirectory
                     $fileMoved = moveUploadedFile($tmpName, $uploadPath, $filename);
 
-                    // Check if the file was successfully moved
                     if (!$fileMoved) {
                       die("Failed to move file for $subDir: $filename");
                     }
-                  }
-                  // If the input is an array (landmark[]), handle multiple files
-                  elseif (is_array($_FILES[$inputName]['name'])) {
-                    // Loop through the uploaded files (in case multiple files are uploaded)
+                  } elseif (is_array($_FILES[$inputName]['name'])) {
                     foreach ($_FILES[$inputName]['name'] as $index => $filename) {
-                      // Get the temporary file name
                       $tmpName = $_FILES[$inputName]['tmp_name'][$index];
 
-                      // Define the target directory for this subdirectory
-                      $uploadPath = $baseDir . '/' . $subDir;
-
-                      // Ensure the directory exists
-                      if (!file_exists($uploadPath)) {
-                        if (!mkdir($uploadPath, 0755, true)) {
-                          die("Failed to create directory for $subDir: $uploadPath");
+                      if ($_FILES[$inputName]['size'][$index] > 5000000) {
+                        $_SESSION['exceed'] = "exceed";
+                        if (insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br)) {
+                          echo "Temporary data inserted successfully!";
                         }
                       }
 
-                      // Ensure the directory is writable
-                      if (!is_writable($uploadPath)) {
-                        die("Directory is not writable for $subDir: $uploadPath");
+                      $uploadPath = $baseDir . '/landmark';
+
+                      if (!file_exists($uploadPath)) {
+                        if (!mkdir($uploadPath, 0755, true)) {
+                          die("Failed to create landmark directory: $uploadPath");
+                        }
                       }
 
-                      // Attempt to move the uploaded file to the appropriate subdirectory
+                      if (!is_writable($uploadPath)) {
+                        die("Directory is not writable for landmark: $uploadPath");
+                      }
+
                       $fileMoved = moveUploadedFile($tmpName, $uploadPath, $filename);
 
-                      // Check if the file was successfully moved
                       if (!$fileMoved) {
-                        die("Failed to move file for $subDir: $filename");
+                        die("Failed to move landmark file: $filename");
                       }
+                      $filePath = $directory . "/landmark/" . $filename;
+                      $landmarks[] = $filePath;
                     }
                   }
                 } else {
-                  // Handle the case where no files are uploaded or there is an error
                   echo "Error with file upload for $subDir: " . $_FILES[$inputName]['error'] . "<br>";
                 }
               }
 
+              if (!empty($landmarks)) {
+                $items = implode(", ", $landmarks);
+                $insert->bindParam(":landmark", $items);
+                $insert->bindParam(":status", $status);
+                $insert->execute();
+              }
+
+              actLog($deviceInfo, $userName, 'CREATED A PROPOSAL (' . $branch . ')');
+
+              $_SESSION['submitted'] = "submitted";
               $_SESSION['inserted'] = "inserted";
-  ?>
+            ?>
               <script>
                 localStorage.clear();
               </script>
-              <?php
-
+<?php
               $truncate = $conn->prepare("DELETE FROM persist_data WHERE user_id = :user_id");
               $truncate->bindParam(":user_id", $user_id);
               $truncate->execute();
 
               redirect("home.php");
-            } catch (PDOException $e) {
-              errorHandler(E_WARNING, $e->getMessage(), $e->getFile(), $e->getLine());
-              backToPage();
             }
           }
-        } else {
-
-          try {
-
-            for ($l = 0; $l < $countLandmark; $l++) {
-
-              // CHECK THE FILE SIZE OF AN IMAGE
-              if ($_FILES['map']['size'] > 5000000 || $_FILES['front']['size'] > 5000000 || $_FILES['right']['size'] > 5000000 || $_FILES['rear']['size'] > 5000000 || $_FILES['left']['size'] > 5000000 || $_FILES['landmark']['size'][$l] > 5000000) {
-                $_SESSION['exceed'] = "exceed";
-                if (insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br)) {
-                  echo "Temporary data inserted successfully!";
-                }
-              } else {
-
-                $directory = 'users/' . $user_id . ' - ' . $manager . '/' . $user_id . ' - ' . $branch . '/';
-
-                // Inserting the data to the database
-                $insertQuery = "INSERT INTO form 
-                                      (user_id, manager, branch, branch_status, area, ownership, 
-                                      mnth, yr, regional_manager, rm_contact, branch_manager, bm_contact, cnc_manager, cncm_contact, whsman, whsman_contact,
-                                      company, property, population, livelihood, firms, street, building, brgy, municipality, province, zip_code, bank, distance, telcom, remarks, lot, frontage,
-                                      mapView, frontView, rightView, rearView, leftView, landmark, cancelled, status, created) 
-                                      VALUES (:user_id, :manager, :branch, :branch_status, 
-                                      :area, :ownership, :mnth, :yr, :regional_manager, :rm_contact, :branch_manager, 
-                                      :bm_contact, :cnc_manager, :cncm_contact, :whsman, :whsman_contact, :company, :property, :population, :livelihood, :firms, :street, :building, :brgy, :municipality, :province, 
-                                      :zip_code, :bank, :distance, :telcom, :remarks, :lot, :frontage, :mapView, :frontView, :rightView, :rearView, :leftView, :landmark, 0, :status, SYSDATETIME())";
-
-                $insert = $conn->prepare($insertQuery);
-                $insert->bindParam(":user_id", $user_id, PDO::PARAM_STR);
-                $insert->bindParam(":manager", $manager, PDO::PARAM_STR);
-                $insert->bindParam(":branch", $branch, PDO::PARAM_STR);
-                $insert->bindParam(":branch_status", $branch_status, PDO::PARAM_STR);
-                $insert->bindParam(":area", $area, PDO::PARAM_STR);
-                $insert->bindParam(":ownership", $ownership, PDO::PARAM_STR);
-                $insert->bindParam(":mnth", $mnth, PDO::PARAM_STR);
-                $insert->bindParam(":yr", $yr, PDO::PARAM_STR);
-                $insert->bindParam(":regional_manager", $rm, PDO::PARAM_STR);
-                $insert->bindParam(":rm_contact", $rm_contact, PDO::PARAM_STR);
-                $insert->bindParam(":branch_manager", $bm, PDO::PARAM_STR);
-                $insert->bindParam(":bm_contact", $bm_contact, PDO::PARAM_STR);
-                $insert->bindParam(":cnc_manager", $cncm, PDO::PARAM_STR);
-                $insert->bindParam(":cncm_contact", $cncm_contact, PDO::PARAM_STR);
-                $insert->bindParam(":whsman", $warehouseman, PDO::PARAM_STR);
-                $insert->bindParam(":whsman_contact", $warehouseman_contact, PDO::PARAM_STR);
-                $insert->bindParam(":company", $company, PDO::PARAM_STR);
-                $insert->bindParam(":property", $prprty, PDO::PARAM_STR);
-                $insert->bindParam(":population", $population, PDO::PARAM_STR);
-                $insert->bindParam(":livelihood", $livelihood, PDO::PARAM_STR);
-                $insert->bindParam(":firms", $firm, PDO::PARAM_STR);
-                $insert->bindParam(":street", $street, PDO::PARAM_STR);
-                $insert->bindParam(":building", $building, PDO::PARAM_STR);
-                $insert->bindParam(":brgy", $brgy, PDO::PARAM_STR);
-                $insert->bindParam(":municipality", $mnc, PDO::PARAM_STR);
-                $insert->bindParam(":province", $provi, PDO::PARAM_STR);
-                $insert->bindParam(":zip_code", $zip_code, PDO::PARAM_STR);
-                $insert->bindParam(":bank", $bank, PDO::PARAM_STR);
-                $insert->bindParam(":distance", $distance, PDO::PARAM_STR);
-                $insert->bindParam(":telcom", $telcom, PDO::PARAM_STR);
-                $insert->bindParam(":remarks", $remarks, PDO::PARAM_STR);
-                $insert->bindParam(":lot", $lot, PDO::PARAM_STR);
-                $insert->bindParam(":frontage", $frontage, PDO::PARAM_STR);
-                $insert->bindParam(":mapView", $map, PDO::PARAM_LOB);
-                $insert->bindParam(":frontView", $front, PDO::PARAM_LOB);
-                $insert->bindParam(":rightView", $right, PDO::PARAM_LOB);
-                $insert->bindParam(":rearView", $rear, PDO::PARAM_LOB);
-                $insert->bindParam(":leftView", $left, PDO::PARAM_LOB);
-                $insert->bindParam(":landmark", $items, PDO::PARAM_LOB);
-                $insert->bindParam(":status", $status, PDO::PARAM_STR);
-
-                // Ensure the base directory exists, create if necessary
-                $baseDir = rtrim($directory, '/'); // Ensure no trailing slash
-                if (!file_exists($baseDir)) {
-                  if (!mkdir($baseDir, 0755, true)) {
-                    die("Failed to create base directory: $baseDir");
-                  }
-                }
-
-                // List of subdirectories to create (for each type of file)
-                $subDirs = [
-                  'map',
-                  'front',
-                  'right',
-                  'rear',
-                  'left',
-                  'landmark'
-                ];
-
-                // Create subdirectories inside the base directory
-                foreach ($subDirs as $subDir) {
-                  $path = $baseDir . '/' . $subDir;  // Correct path concatenation
-                  if (!file_exists($path)) {
-                    if (!mkdir($path, 0755, true)) {
-                      die("Failed to create subdirectory: $path");
-                    }
-                  }
-                }
-
-                // Function to move uploaded file
-                function moveUploadedFile($tmpName, $path, $filename)
-                {
-                  if (is_uploaded_file($tmpName)) {
-                    return move_uploaded_file($tmpName, $path . '/' . $filename);
-                  }
-                  return false;  // Return false if the file is not uploaded
-                }
-
-                // List of file input names and corresponding subdirectories
-                $uploads = [
-                  'map' => 'map',
-                  'front' => 'front',
-                  'right' => 'right',
-                  'rear' => 'rear',
-                  'left' => 'left',
-                  'landmark' => 'landmark',
-                ];
-
-                // Handle file uploads for each category (map, front, right, etc.)
-                foreach ($uploads as $inputName => $subDir) {
-                  // Check if the file is uploaded
-                  if (isset($_FILES[$inputName])) {
-                    // If the input is a single file (not an array)
-                    if (!is_array($_FILES[$inputName]['name'])) {
-                      // Single file upload
-                      $tmpName = $_FILES[$inputName]['tmp_name'];
-                      $filename = $_FILES[$inputName]['name'];
-
-                      // Define the target directory for this subdirectory
-                      $uploadPath = $baseDir . '/' . $subDir;
-
-                      // Ensure the directory exists
-                      if (!file_exists($uploadPath)) {
-                        if (!mkdir($uploadPath, 0755, true)) {
-                          die("Failed to create directory for $subDir: $uploadPath");
-                        }
-                      }
-
-                      // Ensure the directory is writable
-                      if (!is_writable($uploadPath)) {
-                        die("Directory is not writable for $subDir: $uploadPath");
-                      }
-
-                      // Attempt to move the uploaded file to the appropriate subdirectory
-                      $fileMoved = moveUploadedFile($tmpName, $uploadPath, $filename);
-
-                      // Check if the file was successfully moved
-                      if (!$fileMoved) {
-                        die("Failed to move file for $subDir: $filename");
-                      }
-                    }
-                    // If the input is an array (landmark[]), handle multiple files
-                    elseif (is_array($_FILES[$inputName]['name'])) {
-                      // Loop through the uploaded files (in case multiple files are uploaded)
-                      foreach ($_FILES[$inputName]['name'] as $index => $filename) {
-                        // Get the temporary file name
-                        $tmpName = $_FILES[$inputName]['tmp_name'][$index];
-
-                        // Handle file size check (5MB limit)
-                        if ($_FILES[$inputName]['size'][$index] > 5000000) {
-                          $_SESSION['exceed'] = "exceed";
-                          if (insertTempData($conn, $user_id, $branch, $branch_status, $prov, $mun, $br)) {
-                            echo "Temporary data inserted successfully!";
-                          }
-                        }
-
-                        // Define the target directory for this subdirectory (landmark specifically)
-                        $uploadPath = $baseDir . '/landmark'; // Store all landmark files in 'landmark' subdir
-
-                        // Ensure the 'landmark' directory exists
-                        if (!file_exists($uploadPath)) {
-                          if (!mkdir($uploadPath, 0755, true)) {
-                            die("Failed to create landmark directory: $uploadPath");
-                          }
-                        }
-
-                        // Ensure the directory is writable
-                        if (!is_writable($uploadPath)) {
-                          die("Directory is not writable for landmark: $uploadPath");
-                        }
-
-                        // Attempt to move the uploaded landmark file to the 'landmark' subdirectory
-                        $fileMoved = moveUploadedFile($tmpName, $uploadPath, $filename);
-
-                        // Check if the file was successfully moved
-                        if (!$fileMoved) {
-                          die("Failed to move landmark file: $filename");
-                        }
-
-                        // Optionally, store the landmark filename in an array or database
-                        $landmarks[] = $filename;
-                      }
-                    }
-                  } else {
-                    // Handle the case where no files are uploaded or there is an error
-                    echo "Error with file upload for $subDir: " . $_FILES[$inputName]['error'] . "<br>";
-                  }
-                }
-
-                // If you need to insert the list of landmark files into a database
-                if (!empty($landmarks)) {
-                  $items = implode(", ", $landmarks);
-                  $insert->bindParam(":landmark", $items);
-                  $insert->bindParam(":status", $status);
-                  $insert->execute();
-                }
-
-                $_SESSION['inserted'] = "inserted";
-              ?>
-                <script>
-                  localStorage.clear();
-                </script>
-<?php
-                $truncate = $conn->prepare("DELETE FROM persist_data WHERE user_id = :user_id");
-                $truncate->bindParam(":user_id", $user_id);
-                $truncate->execute();
-
-                redirect("home.php");
-              }
-            }
-          } catch (PDOException $e) {
-            errorHandler(E_WARNING, $e->getMessage(), $e->getFile(), $e->getLine());
-            backToPage();
-          }
+        } catch (PDOException $e) {
+          errorHandler(E_WARNING, $e->getMessage(), $e->getFile(), $e->getLine());
+          backToPage();
         }
-      } else {
-        // IF NO INTERNET, STORE IN A LOCAL STORAGE. OTHERWISE STORE IN BOTH
-
-        $_SESSION['offline'] = "offline";
-        errorHandler(E_WARNING, $e->getMessage(), $e->getFile(), $e->getLine());
-        backToPage();
       }
     } else {
       $_SESSION['csrf'] = "csrf";
@@ -1061,20 +996,10 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Create Proposal</title>
-
-  <!-- Icon -->
   <link rel="icon" href="./icons/logo.jpg" />
-
-  <!-- User CSS -->
   <link rel="stylesheet" href="lib/css/user.css" />
-
-  <!-- Bootstrap CSS -->
   <link rel="stylesheet" href="lib/css/bootstrap.min.css" />
-
-  <!-- Alerts -->
   <link rel="stylesheet" href="lib/sweetalert/dist/sweetalert2.min.css" />
-
-  <!-- BOOTSTRAP ICONS -->
   <link href="lib/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
 
   <style>
@@ -1113,9 +1038,25 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
 
     .btn-grey {
       background-color: #f2f2f2;
-      /* grey background */
       color: #dc3545;
-      /* red text */
+    }
+
+    .overall-progress {
+      overflow-y: auto;
+    }
+
+    .overall-progress::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .overall-progress::-webkit-scrollbar-track {
+      background: #CECECE;
+      border-radius: 50px;
+    }
+
+    .overall-progress::-webkit-scrollbar-thumb {
+      background: #33A1F1;
+      border-radius: 50px;
     }
   </style>
 </head>
@@ -1123,21 +1064,169 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
 <body>
   <?php
 
-  $rejected = $conn->prepare("SELECT province, municipality, brgy FROM form WHERE status = 'Rejected'");
-  $rejected->execute();
+  try {
+    $warehouseLists = $conn->prepare("SELECT [branch], region FROM [WH_SEQUENCE].[dbo].WH_INFO WHERE WHTYPE = 'M' AND (LEN(HUB) > 4 OR HUB = 'NWC1')");
+    $warehouseLists->execute();
+    $warehouses = $warehouseLists->fetchAll(PDO::FETCH_COLUMN);
+  } catch (PDOException $e) {
+    errorHandler(E_WARNING, $e->getMessage(), $e->getFile(), $e->getLine());
+  }
+  $placeholders = implode(',', array_fill(0, count($warehouses), '?'));
 
-  $fetchRejected = $rejected->fetchAll(PDO::FETCH_OBJ);
+  // REJECTED BRANCH
+  $rejectedBranchQuery = "SELECT branch, branch_status, province, municipality, brgy, street, building FROM form WHERE status = 'Rejected' AND (branch_status = 'New Branch' OR branch_status = 'Transfer') AND branch IN (SELECT branch FROM rejectedProposals WHERE isWarehouse = 0)";
+  $rejectedBranch = $conn->prepare($rejectedBranchQuery);
+  $rejectedBranch->execute();
 
-  if ($fetchRejected) {
-    $rejectedArray = [];
-    foreach ($fetchRejected as $row) {
-      $rejectedArray[] = ['province' => $row->province, 'municipality' => $row->municipality, 'brgy' => $row->brgy];
+  $fetchRejectedBranch = $rejectedBranch->fetchAll(PDO::FETCH_OBJ);
+
+  if ($fetchRejectedBranch) {
+    $rejectedBranchArray = [];
+    foreach ($fetchRejectedBranch as $row) {
+      $rejectedBranchArray[] = ['province' => $row->province, 'municipality' => $row->municipality, 'brgy' => $row->brgy, 'street' => $row->street, 'building' => $row->building, 'branch_status' => $row->branch_status, 'branch' => $row->branch];
     }
   } else {
-    $rejectedArray = 0;
+    $rejectedBranchArray = 0;
   }
 
+  $rejectedBranchValidation = '';
+
+  if ($rejectedBranchArray !== 0) {
+    $rejectedBranchData = $rejectedBranchArray;
+    $rejectedBranchValidation = 'rejected';
+  } else {
+    $rejectedBranchData = 0;
+    $rejectedBranchValidation = '';
+  }
+  // END OF REJECTED BRANCH
+
+  // REJECTED WAREHOUSE
+  $rejectedWarehouseQuery = "SELECT branch_status, branch, province, municipality, brgy, street, building FROM form WHERE status = 'Rejected' AND (branch_status = 'Warehouse' OR branch_status = 'Transfer') AND branch IN (SELECT branch FROM rejectedProposals WHERE isWarehouse = 1)";
+  $rejectedWarehouse = $conn->prepare($rejectedWarehouseQuery);
+  $rejectedWarehouse->execute();
+
+  $fetchRejectedWarehouse = $rejectedWarehouse->fetchAll(PDO::FETCH_OBJ);
+
+  if ($fetchRejectedWarehouse) {
+    $rejectedWarehouseArray = [];
+    foreach ($fetchRejectedWarehouse as $row) {
+      $rejectedWarehouseArray[] = ['province' => $row->province, 'municipality' => $row->municipality, 'brgy' => $row->brgy, 'street' => $row->street, 'building' => $row->building, 'branch_status' => $row->branch_status, 'branch' => $row->branch];
+    }
+  } else {
+    $rejectedWarehouseArray = [];
+  }
+
+  $rejectedWarehouseValidation = '';
+
+  if ($rejectedWarehouseArray !== 0) {
+    $rejectedWarehouseData = $rejectedWarehouseArray;
+    $rejectedWarehouseValidation = 'rejected';
+  } else {
+    $rejectedWarehouseData = 0;
+    $rejectedWarehouseValidation = '';
+  }
+  // END OF REJECTED WAREHOUSE
+
+  // APPROVED BRANCH
+  $approvedBranchQuery = "SELECT branch, branch_status, province, municipality, brgy FROM form WHERE status = 'Approved' AND (branch_status = 'New Branch' OR branch_status = 'Transfer') AND branch NOT IN ($placeholders) AND mapView != ''";
+  $approvedBranch = $conn->prepare($approvedBranchQuery);
+  $approvedBranch->execute($warehouses);
+
+  $fetchApprovedBranch = $approvedBranch->fetchAll(PDO::FETCH_OBJ);
+
+  if ($fetchApprovedBranch) {
+    $approvedBranchArray = [];
+    foreach ($fetchApprovedBranch as $row) {
+      $approvedBranchArray[] = ['province' => $row->province, 'municipality' => $row->municipality, 'brgy' => $row->brgy, 'branch_status' => $row->branch_status, 'branch' => $row->branch];
+    }
+  } else {
+    $approvedBranchArray = [];
+  }
+
+  $approvedBranchValidation = '';
+
+  if ($approvedBranchArray !== 0) {
+    $approvedBranchData = $approvedBranchArray;
+    $approvedBranchValidation = 'approved';
+  } else {
+    $approvedBranchData = 0;
+    $approvedBranchValidation = '';
+  }
+  // END OF APPROVED BRANCH
+
+  // APPROVED WAREHOUSE
+  $approvedWarehouseQuery = "SELECT branch, branch_status, province, municipality, brgy FROM form WHERE status = 'Approved' AND (branch_status = 'Warehouse' OR branch_status = 'Transfer') AND branch IN ($placeholders) AND mapView != ''";
+  $approvedWarehouse = $conn->prepare($approvedWarehouseQuery);
+  $approvedWarehouse->execute($warehouses);
+
+  $fetchApprovedWarehouse = $approvedWarehouse->fetchAll(PDO::FETCH_OBJ);
+
+  if ($fetchApprovedWarehouse) {
+    $approvedWarehouseArray = [];
+    foreach ($fetchApprovedWarehouse as $row) {
+      $approvedWarehouseArray[] = ['province' => $row->province, 'municipality' => $row->municipality, 'brgy' => $row->brgy, 'branch_status' => $row->branch_status, 'branch' => $row->branch];
+    }
+  } else {
+    $approvedWarehouseArray = [];
+  }
+
+  $approvedWarehouseValidation = '';
+
+  if ($approvedWarehouseArray !== 0) {
+    $approvedWarehouseData = $approvedWarehouseArray;
+    $approvedWarehouseValidation = 'approved';
+  } else {
+    $approvedWarehouseData = 0;
+    $approvedWarehouseValidation = '';
+  }
+  // END OF APPROVED WAREHOUSE
   ?>
+
+  <!-- LIVELIHOOD -->
+  <div class="modal p-4 py-md-5 fade" tabindex="-1" role="dialog" id="livelihoodModal">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg" role="document">
+      <div class="modal-content rounded-3 shadow">
+        <div class="modal-body p-4 text-center">
+          <h5 class="mb-0 fw-semibold">Livelihood</h5>
+          <p>Please check the livelihood that applies</p>
+        </div>
+        <form id="livelihoodForm" method="post">
+          <div class="container px-lg-3">
+            <div class="d-block overflow-auto px-3 overall-progress" style="max-height: 500px">
+              <div class="row mb-3">
+                <?php
+
+                $livelihoods = $conn->prepare("SELECT id, livelihood FROM livelihood ORDER BY livelihood");
+                $livelihoods->execute();
+                $getLivelihoods = $livelihoods->fetchAll(PDO::FETCH_OBJ);
+
+                foreach ($getLivelihoods as $income) {
+                  $livelihood_ = $income->livelihood;
+                  echo '<div class="col-md-6">
+                  <div class="mb-1">
+                  <div class="form-check d-flex align-items-start mb-1">
+                        <input type="checkbox" name="livelihoodSelection[]" id="' . $livelihood_ . '" class="form-check-input mt-1 me-2" value="' . $livelihood_ . '">
+                        <label for="' . $livelihood_ . '" class="form-check-label lh-sm">' . $livelihood_ . '</label>
+                      </div>
+                      </div>
+                    </div>';
+                }
+                ?>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer flex-nowrap p-0">
+            <button type="button" id="saveLivelihood" class="btn btn-lg btn-link fs-6 text-decoration-none col-6 py-3 m-0 rounded-0 border-end">
+              <strong>Save</strong>
+            </button>
+            <button type="button" class="btn btn-lg btn-link fs-6 text-decoration-none col-6 py-3 m-0 rounded-0" data-bs-dismiss="modal">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
 
   <div class="d-block mx-auto py-0 py-md-5">
     <div class="d-flex">
@@ -1146,35 +1235,19 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
           <i class="bi bi-arrow-left text-dark"></i>
         </button>
       </a>
-      <?php
-
-      try {
-        $fetchBranch = $conn->prepare("SELECT ISNULL(U_Name,'')[BranchName], ISNULL(U_Region,'')[Region]
-        FROM VIAC_PROD_NEW.dbo.OWHS WHERE LEFT(WhsCode,4) NOT IN ('8888','9999') 
-        AND U_Region = :U_Region GROUP BY ISNULL(U_Name,''), ISNULL(U_Region,'')");
-        $fetchBranch->bindParam(":U_Region", $region);
-        $fetchBranch->execute();
-      } catch (PDOException $e) {
-        // Render the error
-        echo '<div class="container text-start text-md-center mt-5 mt-md-0">
-        <h1>Server Under Maintenance</h1>
-        <p>Please come back later. Thank You!</p>
-      </div>';
-        exit();
-      }
-      ?>
+      <!-- THIS IS WHERE THE UNDER MAINTENANCE TEXT IS RENDERED -->
     </div>
-    <h1 class="fw-bold text-center">
+    <h1 class="fw-bold text-center mt-3 mt-md-0">
       Branch Information Sheet
     </h1>
-    <form action="" id="form" class="d-block mx-auto container p-3 p-lg-5 " method="post" enctype="multipart/form-data">
+    <form id="form" class="d-block mx-auto container p-3 p-lg-5" method="post" enctype="multipart/form-data">
       <div class="container p-4 border border-1 rounded shadow-sm" style="background-color: rgb(241 245 249);">
-        <div class="px-md-5 pt-3 pt-md-5">
-          <div class="d-flex mx-auto justify-content-between align-items-center align-items-md-center">
+        <div class="px-md-4 px-lg-5 pt-3 pt-md-5">
+          <div class="d-flex mx-auto justify-content-between align-items-center">
             <h2 class="fw-bold">Branch Information</h2>
             <h5 class="fw-semibold text-end clearfix float-end"><span class="d-none d-md-block"><?php echo date("F j, Y") ?></span><span class="d-block d-md-none fs-6"><?php echo date("m-j-y") ?></span></h5>
           </div>
-          <div><strong>Note:</strong><span> Kindly complete the required checkboxes marked with asterisk (*)</span></div>
+          <div><strong>Note:</strong><span> Kindly complete the required checkboxes marked with asterisk (<span class="text-danger fw-bold">*</span>)</span></div>
         </div>
         <?php
 
@@ -1193,10 +1266,6 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
             $_SESSION['branch_status'] = $branch_status;
           }
         }
-
-        ?>
-
-        <?php
         if (isset($_SESSION['inserted'])) {
           redirect("home.php");
         } elseif (isset($_SESSION['offline'])) {
@@ -1216,7 +1285,7 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
         }
         ?>
         <!-- BRANCH AND REGION -->
-        <div class="d-block d-md-flex justify-content-center align-items-start py-4">
+        <div class="d-block d-md-flex justify-content-center align-items-start pt-4 pb-2">
           <input type="hidden" name="manager" value="<?php echo $userName ?>" required>
           <input type="hidden" name="user_id" value="<?php echo $user_id ?>" required>
           <input type="hidden" name="key" value="<?php echo $key ?>" required>
@@ -1224,19 +1293,19 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
           <div class="d-block col-12 col-md-5 mx-auto">
             <div class="col">
               <div id="branchFieldContainer">
-                <?php
-                if (isset($_SESSION['exists'])) {
-                  $alertTitle = "Branch name already exist!";
-                  $alertText = "Please try other names.";
-                  echo '<span class="text-danger invalidBranch">Already exists *</span>';
-                }
-                ?>
                 <br />
               </div>
+              <?php
+              if (isset($_SESSION['exists'])) {
+                $alertTitle = "Branch name already exist!";
+                $alertText = "Please try other names.";
+                echo '<span class="text-danger invalidBranch fw-bold float-end">Already exists</span>';
+              }
+              ?>
             </div>
             <span class="text-danger fw-semibold mt-1 float-end" hidden id="required">Required Field</span>
-            <div class="d-flex col my-3 gap-3 gap-md-5 align-items-end mt-3 justify-content-between">
-              <div class="d-block pt-2">
+            <div class="d-flex col my-3 gap-3 gap-md-5 align-items-end mt-4 justify-content-between">
+              <div class="d-block">
                 <?php
                 echo '<div class="d-flex form-check">
                   <input type="radio" checked class="form-check-input no-uppercase" name="branch_status" value="New Branch" id="new_branch" />
@@ -1260,7 +1329,7 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
               <br />
               <input type="text" name="area" id="area" required class="form-control mt-1" value="<?php echo $region ?>" readonly />
             </div>
-            <div class="d-block d-lg-flex col my-3 gap-3 gap-md-5 align-items-start mt-3 justify-content-between">
+            <div class="d-block d-lg-flex col my-3 gap-3 gap-md-5 align-items-start mt-4 justify-content-between">
               <div class="d-block pt-2">
                 <div class="d-block form-check">
                   <input type="radio" checked class="form-check-input no-uppercase" name="ownership" value="Company Owned" id="owned" />
@@ -1273,121 +1342,106 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
               </div>
               <div class="mt-3 mt-md-0">
                 <span class="fw-bold">Target Date <span class="text-danger">*</span> </span>
-                <div class="input-group mt-1">
+                <div class="input-group mt-1 col">
                   <select name="mnth" id="mnth" class="form-select dates w-auto" <?php if (isset($_SESSION['month']) || isset($_SESSION['shortMonth'])) echo 'style="border: 1px solid #dc3545; outline: 1px solid #dc3545"' ?>>
                     <?php
-                    $months = [
-                      'January',
-                      'February',
-                      'March',
-                      'April',
-                      'May',
-                      'June',
-                      'July',
-                      'August',
-                      'September',
-                      'October',
-                      'November',
-                      'December'
-                    ];
-
-                    $target = $conn->prepare("SELECT target_month, region FROM target_date WHERE region = :region AND removed = 0 ORDER BY id");
-                    $target->bindParam(":region", $region);
-                    $target->execute();
-
-                    $fetchTarget = $target->fetchAll(PDO::FETCH_OBJ);
-
-                    if (count($fetchTarget) > 0) {
-
-                      $firstRow = $fetchTarget[0];
-
-                      $target_month = $firstRow->target_month;
-
-                      $monthName = date("F");
-
-                      $monthNumbers = [
-                        'January' => 1,
-                        'February' => 2,
-                        'March' => 3,
-                        'April' => 4,
-                        'May' => 5,
-                        'June' => 6,
-                        'July' => 7,
-                        'August' => 8,
-                        'September' => 9,
-                        'October' => 10,
-                        'November' => 11,
-                        'December' => 12,
+                    try {
+                      $months = [
+                        'January',
+                        'February',
+                        'March',
+                        'April',
+                        'May',
+                        'June',
+                        'July',
+                        'August',
+                        'September',
+                        'October',
+                        'November',
+                        'December'
                       ];
 
-                      // Get the numeric value of the starting month
-                      $currentMonthNum = $monthNumbers[$monthName];
-                      // Get the numeric value of the target month
-                      $targetMonthNum = $monthNumbers[$target_month];
+                      // Fetch month_num from the database
+                      $target = $conn->prepare("SELECT month_num FROM target_date WHERE region = :region AND removed = 0");
+                      $target->bindParam(":region", $region);
+                      $target->execute();
 
-                      $monthsToAdd = $targetMonthNum - $currentMonthNum;
-                      if ($monthsToAdd <= 0) {
-                        $monthsToAdd += 12;
+                      $fetchTarget = $target->fetch(PDO::FETCH_OBJ);
+
+                      if ($fetchTarget) {
+                        $month_num = $fetchTarget->month_num; // Get the month_num from the DB
+                      } else {
+                        // Default to 0 or some fallback value if no record is found
+                        $month_num = 2;
                       }
 
-                      $date = DateTime::createFromFormat('F', $monthName);
-                      $date->modify("+$monthsToAdd months");
+                      // Get the current date (October 2025 for example)
+                      $currentDate = new DateTime(); // Current date
+                      $currentMonth = $currentDate->format('F'); // Current month name
+                      $currentYear = $currentDate->format('Y'); // Current year
 
-                      $newMonthName = $date->format("F");
+                      // Add month_num to the current date
+                      $currentDate->modify("+$month_num months");
 
+                      // Get the new target month after modifying by month_num
+                      $target_month = $currentDate->format("F");
+
+                      // Loop through months and set the selected option based on the new target month
                       foreach ($months as $month) {
                         if ($target_month == $month) {
-                          echo '<option value="' . $target_month . '" selected>' . $target_month . '</option>';
+                          echo '<option value="' . $month . '" selected>' . $month . '</option>';
                         } else {
                           echo '<option value="' . $month . '">' . $month . '</option>';
                         }
                       }
-                    } else {
-                      foreach ($months as $month) {
-                        $default = date("F");
-                        if ($month == $default) {
-                          echo '<option value="' . $default . '" selected>' . $default . '</option>';
-                        } else {
-                          echo '<option value="' . $month . '">' . $month . '</option>';
-                        }
-                      }
+                    } catch (PDOException $e) {
+                      errorHandler(E_WARNING, $e->getMessage(), $e->getFile(), $e->getLine());
                     }
                     ?>
                   </select>
                   <select name="yr" id="yr" class="form-select dates w-auto" <?php if (isset($_SESSION['year']) || isset($_SESSION['shortMonth'])) echo 'style="border: 1px solid #dc3545; outline: 1px solid #dc3545"' ?>>
-                    <?php
-
-                    $selectTargetYear = $conn->prepare("SELECT target_year FROM target_date WHERE region = :region AND removed = 0");
-                    $selectTargetYear->bindParam(":region", $region);
-                    $selectTargetYear->execute();
-
-                    $fetchTargetYear = $selectTargetYear->fetchAll(PDO::FETCH_OBJ);
-
-                    if ($fetchTargetYear) {
-                      foreach ($fetchTargetYear as $target_year) {
-                        $startYear = $target_year->target_year;
-                      }
-                    } else {
-                      $startYear = date("Y");
-                    }
-                    $endYear = 2050;
-                    $years = array();
-                    $yearLists = array();
-
-                    for ($year = $startYear; $year <= $endYear; $year++) {
-                      $yearLists[] = $year;
-                    }
-
-                    foreach ($yearLists as $yr) {
-                      if ($yr == $startYear) {
-                        echo '<option>' . $startYear . '</option>';
-                      } else {
-                        echo '<option value=' . $yr . '>' . $yr . '</option>';
-                      }
-                    }
-                    ?>
+                    <option value="">Loading...</option>
                   </select>
                 </div>
+                <script>
+                  document.addEventListener('DOMContentLoaded', function() {
+                    const monthNum = <?php echo isset($month_num) ? $month_num : 2; ?>; // Pass month_num from PHP
+
+                    // Make an AJAX request to the API
+                    fetch('api/targetYear.php', {
+                        method: 'POST',
+                        headers: {
+                          'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                          month_num: monthNum
+                        })
+                      })
+                      .then(response => response.json())
+                      .then(data => {
+                        // Assuming the API returns an object with "year" and "months"
+                        const targetYear = data.year;
+
+                        // Populate the year dropdown with the target year and other years if needed
+                        const yearDropdown = document.getElementById('yr');
+                        yearDropdown.innerHTML = ''; // Clear the loading text
+
+                        for (let year = targetYear; year <= 2050; year++) {
+                          const option = document.createElement('option');
+                          option.value = year;
+                          option.textContent = year;
+                          if (year === targetYear) {
+                            option.selected = true; // Set the calculated target year as selected
+                          }
+                          yearDropdown.appendChild(option);
+                        }
+                      })
+                      .catch(error => {
+                        console.error('Error fetching year from API:', error);
+                        alert('Something went wrong while fetching the year.');
+                      });
+                  });
+                </script>
                 <?php
 
                 if (isset($_SESSION['month']) || isset($_SESSION['year'])) {
@@ -1420,7 +1474,6 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
               <input type="tel" name="rm_contact" id="rm_contact" maxlength="11" minlength="11" required class="form-control" placeholder="Ex. 09XX-XXX-XXXX" oninput="autoFormatPhone(this)" />
             </div>
           </div>
-          <!-- Branch manager -->
           <div class="d-block col-12 col-md-3 mt-3 mt-md-0">
             <div class="mb-2">
               <label for="bm" class="fw-bold mb-1" id="bm_label">Branch Manager <span class="text-danger">*</span></label>
@@ -1433,7 +1486,6 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
               <input type="tel" name="bm_contact" id="bm_contact" maxlength="11" minlength="11" class="form-control" placeholder="Ex. 09XX-XXX-XXXX" required oninput="autoFormatPhone(this)" />
             </div>
           </div>
-          <!-- CNC Manager -->
           <div class="d-block col-12 col-md-3 mt-3 mt-md-0">
             <div class="mb-2">
               <label for="cncm" class="fw-bold mb-1" id="cncm_label">CNC Manager <span class="text-danger">*</span></label>
@@ -1448,7 +1500,7 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
           </div>
         </div>
         <!-- COMPANY AND BANKS -->
-        <div class="d-block d-md-flex justify-content-between align-items-start px-md-5 py-4 gap-3 mx-auto">
+        <div class="d-block d-md-flex justify-content-center align-items-start px-md-3 px-lg-5 pt-4 mx-auto">
           <div class="d-block col">
             <div>
               <h3 class="fw-bold">Company: </h3>
@@ -1465,8 +1517,7 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
                   foreach ($companies as $comp) {
                     $company = $comp->companyName;
 
-                    echo
-                    '<div>
+                    echo '<div class="d-flex align-items-baseline gap-2">
                           <input type="radio" name="company" class="form-check-input no-uppercase" value="' . $company . '" id="' . $company . '"/>
                           <label for="' . $company . '" class="fw-semibold">' . $company . '</label>
                         </div>';
@@ -1498,7 +1549,7 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
             </div>
           </div>
           <!-- PAYMENT CENTERS -->
-          <div class="d-block mt-3 mt-md-0 col">
+          <div class="d-block mt-3 mt-md-0 col me-3">
             <div class="d-flex justify-content-between align-items-baseline gap-3">
               <h3 class="fw-bold">Nearest Bank:</h3>
               <p class="text-end">Distance (Km):</p>
@@ -1518,7 +1569,7 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
                   $input_id = "input_" . $bank_id;
               ?>
                   <div class="d-flex align-items-start" id="distContainer">
-                    <input type="checkbox" name="bank[]" class="form-check-input" id="<?php echo $bank_id ?>" value="<?php echo $bankOption ?>" onchange="toggleInputField('<?php echo $bank_id ?>')">
+                    <input type="checkbox" name="bank[]" class="form-check-input no-uppercase" id="<?php echo $bank_id ?>" value="<?php echo $bankOption ?>" onchange="toggleInputField('<?php echo $bank_id ?>')">
                     <label for="<?php echo $bank_id ?>" class="fw-semibold ms-1"><?php echo $bankOption ?></label>
                     <input type="number" class="form-control w-25 ms-auto my-1 invisible distance-input" style="height: 20px" name="distance[]" id="<?php echo $input_id ?>" max="10" min="1" maxlength="3" />
                   </div>
@@ -1604,7 +1655,7 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
           </div>
           <!-- TELECOM -->
           <div class="d-block mt-md-0 col-md-3">
-            <div class="d-block ms-md-5">
+            <div class="d-block">
               <div>
                 <h3 class="fw-bold">Telco:</h3>
               </div>
@@ -1620,7 +1671,7 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
                     $telcom = $telcom->telco;
                     echo
                     '<div>
-                          <input type="checkbox" name="telco[]" class="form-check-input" id="' . $telcom . '" value="' . $telcom . '">
+                          <input type="checkbox" name="telco[]" class="form-check-input no-uppercase" id="' . $telcom . '" value="' . $telcom . '">
                           <label for="' . $telcom . '" class="fw-semibold">' . $telcom . '</label>
                         </div>';
                   }
@@ -1630,19 +1681,29 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
             </div>
           </div>
         </div>
-        <!-- POPULATION, LIVELIHOOD, COMPETITORS -->
-        <div class="d-block d-md-flex justify-content-between align-items-start px-md-5 gap-3 mx-auto">
-          <div class="d-block">
+        <!-- POPULATION AND HOUSEHOLD -->
+        <div class="d-block d-md-flex justify-content-start align-items-start px-md-3 px-lg-5 gap-5 col-lg-8">
+          <div class="d-block mt-3 mt-lg-0 col-lg-6">
             <label for="population" class="fw-bold" id="population_label">Population <span class="text-danger">*</span></label>
-            <input type="text" class="form-control mt-1" name="population" id="population" placeholder="Enter population" maxlength="7" required>
+            <input type="text" class="form-control mt-1 w-auto" name="population" id="population" placeholder="Enter population" maxlength="8" required>
           </div>
-          <div class="d-block mt-3 mt-md-0">
+          <div class="d-block mt-3 mt-lg-0 col-lg-6">
+            <label for="household" class="fw-bold" id="household_label">Household <span class="text-danger">*</span></label>
+            <input type="text" class="form-control mt-1 w-auto" name="household" id="household" placeholder="Enter household" maxlength="8" required>
+          </div>
+        </div>
+        <!-- LIVELIHOOD AND COMPETITORS -->
+        <div class="d-block d-md-flex justify-content-between align-items-start px-md-3 px-lg-5 gap-3 mx-auto mt-3">
+          <div class="d-block mt-3 mt-md-0 col-md-6">
             <div class="d-block">
               <label for="livelihood" class="fw-bold" id="livelihood_label">Livelihood <span class="text-danger">*</span></label>
-              <input type="text" class="form-control mt-1 manager" name="livelihood" id="livelihood" placeholder="Enter livelihood" maxlength="100" data-allow-comma="true" required oninput="checkManagers()">
+              <div class="d-flex gap-1">
+                <textarea name="livelihood" id="livelihood" class="form-control mt-1 flex-grow-1 overall-progress" style="resize: none; overflow-y:auto; width: auto; height: 80px" required readonly></textarea>
+                <button type="button" class="btn btn-secondary h-auto align-self-start" id="toggleLivelihood" data-bs-toggle="modal" data-bs-target="#livelihoodModal"><i class="bi bi-plus"></i></button>
+              </div>
             </div>
           </div>
-          <div class="d-block mt-3 mt-md-0">
+          <div class="d-block mt-3 mt-md-0 col-md-4 col-lg-3">
             <!-- COMPETITORS -->
             <div class="d-block mt-md-0">
               <div class="d-block col">
@@ -1661,7 +1722,7 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
                       $competitor = $competitor->competitor;
                       echo
                       '<div>
-                          <input type="checkbox" name="firms[]" class="form-check-input" id="' . $competitor . '" value="' . $competitor . '">
+                          <input type="checkbox" name="firms[]" class="form-check-input no-uppercase" id="' . $competitor . '" value="' . $competitor . '">
                           <label for="' . $competitor . '" class="fw-semibold">' . $competitor . '</label>
                         </div>';
                     }
@@ -1673,29 +1734,17 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
           </div>
         </div>
         <!-- ADDRESS -->
-        <div class="d-block pb-3 px-md-5 mx-auto mt-3 mt-md-0">
+        <div class="d-block px-md-3 px-lg-5 mx-auto mt-3 pb-3 pb-md-0">
           <div>
             <h3 class="fw-bold">Address:</h3>
           </div>
-          <?php
-          if (isset($_SESSION['address'])) {
-            $alertTitle = "Address is already been taken.";
-            $alertText = "You might want to propose on a different location.";
-            echo '<div class="fw-bold text-danger errorAddress">This address is already used. Please enter a different address *</div>';
-          }
-          ?>
-          <p class="fw-bold text-danger text-center d-none" id="rejected">Unavailable location. It may be rejected or preoccupied</p>
+          <div class="fw-bold text-danger d-none" id="rejected">This address was previously proposed, but it may have been rejected.</div>
+          <div class="fw-bold text-danger d-none" id="approved">This address is already in use, please try a different location.</div>
           <div class="pb-md-4">
             <div class="d-block d-md-flex justify-content-evenly gap-md-3 gap-lg-5">
               <div class="col form-group mb-3 mb-md-1">
-                <?php
-                if (isset($_SESSION['address'])) {
-                  echo '<label for="province" class="fw-bold form-label text-danger address-label">Province <span class="text-danger">*</span></label>';
-                } else {
-                  echo '<label for="province" class="fw-bold form-label address-label">Province <span class="text-danger">*</span></label>';
-                }
-                ?>
-                <select name="prov_code" id="province" class="form-control address" <?php if (isset($_SESSION['address'])) echo 'style="border: 1px solid #dc3545; outline: 1px solid #dc3545"' ?> required>
+                <label for="province" id="province_label" class="fw-bold form-label address-label">Province <span class="text-danger">*</span></label>
+                <select name="prov_code" id="province" class="form-control address" required>
                   <option value="">Select Province</option>
                   <?php
                   $provinceTable = $server->prepare("SELECT DISTINCT Name, Code FROM PHR1 ORDER BY Name");
@@ -1708,14 +1757,8 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
                 </select>
               </div>
               <div class="col form-group mb-3 mb-md-1" id="container">
-                <?php
-                if (isset($_SESSION['address'])) {
-                  echo '<label for="municipality" class="fw-bold form-label text-danger address-label">Municipality <span class="text-danger">*</span></label>';
-                } else {
-                  echo '<label for="municipality" class="fw-bold form-label address-label">Municipality <span class="text-danger">*</span></label>';
-                }
-                ?>
-                <select name="mncplty_code" id="municipality" class="form-control address" <?php if (isset($_SESSION['address'])) echo 'style="border: 1px solid #dc3545; outline: 1px solid #dc3545"' ?> required>
+                <label for="municipality" id="municipality_label" class="fw-bold form-label address-label">Municipality <span class="text-danger">*</span></label>
+                <select name="mncplty_code" id="municipality" class="form-control address" required>
                   <?php
 
                   $fetchMnc = $conn->prepare("SELECT prov_code FROM persist_data WHERE user_id = :user_id");
@@ -1754,15 +1797,8 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
             </div>
             <div class="d-block d-md-flex justify-content-evenly gap-md-3 gap-lg-5 mt-0 mt-md-3">
               <div class="col form-group mb-3 mb-md-1">
-                <?php
-                if (isset($_SESSION['address'])) {
-                  echo '<label for="brgy" class="fw-bold form-label text-danger address-label">Barangay <span class="text-danger">*</span></label>';
-                } else {
-                  echo '<label for="brgy" class="fw-bold form-label address-label">Barangay <span class="text-danger">*</span></label>';
-                }
-                ?>
-                <select name="brgy_code" id="brgy" class="form-control address" <?php if (isset($_SESSION['address'])) echo 'style="border: 1px solid #dc3545; outline: 1px solid #dc3545"' ?> required>
-
+                <label for="brgy" id="brgy_label" class="fw-bold form-label address-label">Barangay <span class="text-danger">*</span></label>
+                <select name="brgy_code" id="brgy" class="form-control address" required>
                   <?php
 
                   $fetchBrgy = $conn->prepare("SELECT mnc_code FROM persist_data WHERE user_id = :user_id");
@@ -1790,24 +1826,22 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
                   } else {
                     echo '<option value="">Select Municipality first</option>';
                   }
-
                   ?>
-
                 </select>
               </div>
               <div class="col form-group mb-3 mb-md-1">
-                <label for="st" class="fw-bold form-label">Street <span class="text-danger">*</span></label>
-                <input type="text" name="st" id="st" class="form-control" required placeholder="Ex. San Enrique St." maxlength="40" minlength="5" />
+                <label for="st" id="st_label" class="fw-bold form-label address-label">Street <span class="text-danger">*</span></label>
+                <input type="text" name="st" id="st" class="form-control" required placeholder="Ex. San Enrique St." maxlength="40" minlength="5" oninput="convertToUpper(this)" />
               </div>
               <div class="col form-group">
-                <label for="bldg" class="fw-bold form-label">Building Name <span class="text-danger">*</span></label>
-                <input type="text" name="bldg" id="bldg" class="form-control" required placeholder="Ex. XYZ Bldg." maxlength="40" minlength="5" />
+                <label for="bldg" class="fw-bold form-label address-label">Building Name <span class="text-danger">*</span></label>
+                <input type="text" name="bldg" id="bldg" class="form-control" required placeholder="Ex. XYZ Bldg." maxlength="40" minlength="5" oninput="convertToUpper(this)" />
               </div>
             </div>
           </div>
         </div>
-        <!-- AREA -->
-        <div class="px-md-5 d-block pb-4 mx-auto">
+        <!-- LOT AND FRONTAGE -->
+        <div class="px-md-3 px-lg-5 d-block pb-4 mx-auto">
           <div>
             <?php
 
@@ -1856,14 +1890,14 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
               }
             }
             ?>
-            <div class="d-flex justify-content-between align-items-center gap-3 col-12 col-md-5">
-              <div class="col form-group">
+            <div class="d-flex flex-column flex-md-row justify-content-start justify-content-lg-between align-items-center gap-3 col-lg-8">
+              <div class="form-group col-12 col-md-4 col-lg-6">
                 <label for="lot" class="fw-bold form-label">Lot area in sqm. <span class="text-danger">*</span></label>
-                <input type="number" class="form-control" name="lot" id="lot" <?php if (isset($_SESSION['lot'])) echo 'style="border: 1px solid #dc3545; outline: 1px solid #dc3545"' ?> oninput="limitLength(this, 5)" min="0" value="<?php echo isset($target_lot) ? $target_lot : 500 ?>" required>
+                <input type="number" class="form-control" name="lot" id="lot" style="width:auto" <?php if (isset($_SESSION['lot'])) echo 'style="border: 1px solid #dc3545; outline: 1px solid #dc3545"' ?> oninput="limitLength(this, 5)" min="0" value="<?php echo isset($target_lot) ? $target_lot : 500 ?>" required>
               </div>
-              <div class="col form-group">
+              <div class="form-group col-12 col-md-4 col-lg-6">
                 <label for="frontage" class="fw-bold form-label">Frontage in sqm. <span class="text-danger">*</span></label>
-                <input type="number" class="form-control" name="frontage" id="frontage" <?php if (isset($_SESSION['frontage'])) echo 'style="border: 1px solid #dc3545; outline: 1px solid #dc3545"' ?> oninput="limitLength(this, 4)" min="0" value="<?php echo isset($target_frontage) ? $target_frontage : 20 ?>" required>
+                <input type="number" class="form-control" name="frontage" id="frontage" style="width:auto" <?php if (isset($_SESSION['frontage'])) echo 'style="border: 1px solid #dc3545; outline: 1px solid #dc3545"' ?> oninput="limitLength(this, 4)" min="0" value="<?php echo isset($target_frontage) ? $target_frontage : 20 ?>" required>
               </div>
             </div>
             <script>
@@ -1877,8 +1911,8 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
           </div>
         </div>
         <!-- IMAGES AND REMARKS -->
-        <div class="d-block pb-4 pt-2 mx-auto px-md-5" id="imagesContainer">
-          <strong>Please attach picture of branch (specify landmark if any):
+        <div class="d-block py-2 mx-auto px-md-3 px-lg-5" id="imagesContainer">
+          <strong>Please attach picture of branch location (specify landmark if any)
           </strong>
           <?php if (isset($_SESSION['invalid'])):
             $alertTitle = "Invalid File format.";
@@ -1898,42 +1932,43 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
           ?>
             <div class="fw-bold text-danger mt-2 invalidFileQuantity invalidImage">Maximum number of items for landmark has been reached. Please upload maximum of 3 items only. *</div>
           <?php endif; ?>
-          <div class="mt-3 d-block d-md-flex flex-wrap gap-3">
-            <div class="mt-3 mt-md-0">
+          <div class="d-flex flex-column flex-md-row justify-content-start justify-content-lg-between align-items-center gap-3 gap-lg-5 mt-1">
+            <div class="mt-1 mt-md-3 mt-md-0">
               <label for="map" class="fw-bold form-label file-label">Google Map Location <span class="text-danger">*</span></label>
-              <input type="file" accept="image/*" name="map" id="map" class="file-input no-uppercase form-control pe-4" onchange="checkFile(this)" required />
+              <input type="file" accept="image/*" name="map" id="map" class="file-input no-uppercase form-control pe-4" required />
               <div id="mapError" class="error-message text-danger" style="display:none;">Invalid file type. Only jpg, jpeg, or png allowed.</div>
               <div id="mapSizeError" class="error-message text-danger" style="display:none;">File size should be less than 5MB.</div>
             </div>
-            <div class="mt-3 mt-md-0">
+            <div class="mt-1 mt-md-3 mt-md-0">
               <label for="front" class="fw-bold form-label file-label">Front View <span class="text-danger">*</span></label>
-              <input type="file" accept="image/*" name="front" id="front" class="file-input no-uppercase form-control pe-4" onchange="checkFile(this)" required />
+              <input type="file" accept="image/*" name="front" id="front" class="file-input no-uppercase form-control pe-4" required />
               <div id="frontError" class="error-message text-danger" style="display:none;">Invalid file type. Only jpg, jpeg, or png allowed.</div>
               <div id="frontSizeError" class="error-message text-danger" style="display:none;">File size should be less than 5MB.</div>
             </div>
-            <div class="mt-3 mt-md-0">
+            <div class="mt-1 mt-md-3 mt-md-0">
               <label for="right" class="fw-bold form-label file-label">Right View <span class="text-danger">*</span></label>
-              <input type="file" accept="image/*" name="right" id="right" class="file-input no-uppercase form-control pe-4" onchange="checkFile(this)" required />
+              <input type="file" accept="image/*" name="right" id="right" class="file-input no-uppercase form-control pe-4" required />
               <div id="rightError" class="error-message text-danger" style="display:none;">Invalid file type. Only jpg, jpeg, or png allowed.</div>
               <div id="rightSizeError" class="error-message text-danger" style="display:none;">File size should be less than 5MB.</div>
             </div>
-            <div class="mt-3 mt-md-0">
+          </div>
+          <div class="d-flex flex-column flex-md-row justify-content-start justify-content-between align-items-center gap-3 gap-lg-5 mt-1">
+            <div class="mt-1 mt-md-3 mt-md-0">
               <label for="rear" class="fw-bold form-label file-label">Rear View <span class="text-danger">*</span></label>
-              <input type="file" accept="image/*" name="rear" id="rear" class="file-input no-uppercase form-control pe-4" onchange="checkFile(this)" required />
+              <input type="file" accept="image/*" name="rear" id="rear" class="file-input no-uppercase form-control pe-4" required />
               <div id="rearError" class="error-message text-danger" style="display:none;">Invalid file type. Only jpg, jpeg, or png allowed.</div>
               <div id="rearSizeError" class="error-message text-danger" style="display:none;">File size should be less than 5MB.</div>
             </div>
-            <div class="mt-3 mt-md-0">
+            <div class="mt-1 mt-md-3 mt-md-0">
               <label for="left" class="fw-bold form-label file-label">Left View <span class="text-danger">*</span></label>
-              <input type="file" accept="image/*" name="left" id="left" class="file-input no-uppercase form-control pe-4" onchange="checkFile(this)" required />
+              <input type="file" accept="image/*" name="left" id="left" class="file-input no-uppercase form-control pe-4" required />
               <div id="leftError" class="error-message text-danger" style="display:none;">Invalid file type. Only jpg, jpeg, or png allowed.</div>
               <div id="leftSizeError" class="error-message text-danger" style="display:none;">File size should be less than 5MB.</div>
             </div>
-            <div class="mt-3 mt-md-0 file-label">
+            <div class="mt-1 mt-md-3 mt-md-0 file-label">
               <label for="landmark" class="fw-bold form-label">Landmark <span class="text-danger">*</span> (Maximum of 3 Images)</label>
               <input type="file" accept="image/*" name="landmark[]" id="landmark" multiple class="file-input no-uppercase form-control pe-4"
-                <?php if (isset($_SESSION['quantity'])) echo 'style="border: 1px solid #dc3545; outline: 1px solid #dc3545"' ?>
-                onchange="checkFile(this)" required />
+                <?php if (isset($_SESSION['quantity'])) echo 'style="border: 1px solid #dc3545; outline: 1px solid #dc3545"' ?>required />
               <div id="landmarkError" class="error-message text-danger" style="display:none;">Invalid file type. Only jpg, jpeg, or png allowed.</div>
               <div id="landmarkSizeError" class="error-message text-danger" style="display:none;">File size should be less than 5MB.</div>
             </div>
@@ -1946,8 +1981,8 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
             <label for="remarks" class="form-label">Type your remarks here...</label>
           </div>
           <div class="d-flex gap-3 mt-4">
-            <button class="btn btn-dark w-100" id="submit" name="submit" type="submit" disabled>Submit</button>
-            <button class="btn btn-secondary w-100" id="draft" name="draft" type="submit">Save as Draft</button>
+            <button class="btn btn-primary w-100" id="submit" name="submit" type="submit" disabled>Submit</button>
+            <button class="btn btn-primary w-100" id="draft" name="draft" type="submit">Save as Draft</button>
           </div>
         </div>
       </div>
@@ -1955,341 +1990,353 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
   </div>
   <?php include("layout/footer.php"); ?>
   <script>
-    window.onload = function() {
+    document.addEventListener('DOMContentLoaded', function() {
+      const form = document.getElementById('form');
+      const submitButton = document.getElementById('submit');
+      const draftButton = document.getElementById('draft');
 
-      // SCROLL TO THE TOP WHERE ERROR OCCUR
-      const errorElement = document.querySelector(".invalidDate");
-      const dateElement = document.querySelectorAll(".dates");
-      const branchElement = document.getElementById("branch")
-      const branchErrorElement = document.querySelector(".invalidBranch");
-      const addressElement = document.querySelectorAll(".address");
-      const addressErrorElement = document.querySelector(".errorAddress")
-      const addresses = document.querySelectorAll(".address-label")
-      const lotError = document.querySelectorAll(".lotError");
-      const frontageError = document.querySelectorAll(".frontageError");
-      const lotElement = document.getElementById("lot");
-      const frontageElement = document.getElementById("frontage");
-      const imagesElement = document.getElementById("imagesContainer")
-      const errorImage = document.querySelectorAll(".invalidImage")
-      const errorFileSize = document.querySelector(".invalidFileSize");
-      const landmark = document.getElementById("landmark");
-      const landmarkErrorQuantity = document.querySelector(".invalidFileQuantity");
-      const otherErrors = document.querySelectorAll(".existingFirm");
-      const isExistingFirm = <?php echo isset($_SESSION['existingFirm']) ? 'true' : 'false' ?>
-      // DATE ERROR
-      if (errorElement) {
-        errorElement.scrollIntoView({
-          behavior: "smooth",
-          block: "center",
-          inline: "center"
-        });
-        dateElement.forEach(function(element) {
-          element.addEventListener("click", function() {
-            dateElement.forEach(function(el) {
-              el.style.border = '';
-              el.style.outline = '';
-              errorElement.classList.add("d-none");
-            })
+      form.addEventListener('submit', function(e) {
+        // Determine which button was clicked
+        const clickedButton = document.activeElement;
+
+        // Disable both buttons AFTER the form starts submitting
+        setTimeout(() => {
+          submitButton.disabled = true;
+          draftButton.disabled = true;
+        }, 10);
+      });
+    });
+
+    let rejectedBranchData = <?php echo json_encode($rejectedBranchData ?: []); ?>;
+    let branchWarning = <?php echo json_encode($rejectedBranchValidation ?: ''); ?>;
+
+    let rejectedWarehouseData = <?php echo json_encode($rejectedWarehouseData ?: []); ?>;
+    let warehouseWarning = <?php echo json_encode($rejectedWarehouseValidation ?: ''); ?>;
+
+    // APPROVED BRANCH
+    let approvedBranchData = <?php echo json_encode($approvedBranchData); ?>;
+    let approvedBranchWarning = <?php echo json_encode($approvedBranchValidation); ?>;
+
+    // APPROVED WAREHOUSE
+    let approvedWarehouseData = <?php echo json_encode($approvedWarehouseData); ?>;
+    let approvedWarehouseWarning = <?php echo json_encode($approvedWarehouseValidation); ?>;
+
+    var submitBtn = document.getElementById('submit');
+    var draftBtn = document.getElementById('draft');
+    var optionsToDisable = <?php echo json_encode($warehouses); ?>;
+
+    function checkBranch(submitBtn, branch, rejectedBranchData, rejectedWarehouseData, approvedBranchData, approvedWarehouseData) {
+      const rejected = document.getElementById("rejected");
+      const approved = document.getElementById("approved");
+
+      const branchStatusIds = ['new_branch', 'transfer', 'warehouseCheckbox'];
+      const toCompareArea = document.getElementById('province');
+      const toCompareMunicipality = document.getElementById("municipality");
+      const toCompareBrgy = document.getElementById("brgy");
+      const toCompareStreet = document.getElementById("st");
+      const toCompareBuilding = document.getElementById("bldg");
+
+      function getSelectedBranchStatus() {
+        const selectedRadio = branchStatusIds
+          .map(id => document.getElementById(id))
+          .find(radio => radio && radio.checked);
+        return selectedRadio ? selectedRadio.value : "";
+      }
+
+      function checkAddress() {
+        const selectedProvince = toCompareArea.options[toCompareArea.selectedIndex].text;
+        const selectedMunicipality = toCompareMunicipality.options[toCompareMunicipality.selectedIndex].text;
+        const selectedBrgy = toCompareBrgy.options[toCompareBrgy.selectedIndex].text;
+        const selectedStreet = toCompareStreet.value.trim();
+        const selectedBuilding = toCompareBuilding.value.trim();
+
+        const selectedBranchStatus = getSelectedBranchStatus();
+        const addressLabels = document.querySelectorAll('.address-label');
+        const inputBorders = ['province', 'municipality', 'brgy', 'st', 'bldg'];
+        const approvedInputs = ['province', 'municipality', 'brgy'];
+        const approvedLabels = ['province_label', 'municipality_label', 'brgy_label'];
+
+        function callRejected() {
+          def()
+          rejected.classList.remove('d-none');
+
+          inputBorders.forEach(function(borders) {
+            const element = document.getElementById(borders);
+            if (element) {
+              element.style.border = '1px solid #dc3545';
+              element.style.outline = '1px solid #dc3545';
+            }
+          });
+          addressLabels.forEach(function(label) {
+            label.classList.add("text-danger");
           })
-        })
-      }
-      // BRANCH ERROR
-      if (branchErrorElement) {
-        branchErrorElement.scrollIntoView({
-          behavior: "smooth",
-          block: "center",
-          inline: "center"
-        });
-      }
-      if (otherErrors && isExistingFirm) {
-        otherErrors.forEach(function(otherExistingFirms) {
-          otherExistingFirms.scrollIntoView({
-            behavior: "smooth",
-            block: "center",
-            inline: "center"
+
+          submitBtn.disabled = true
+          draftBtn.disabled = true
+        }
+
+        function callApproved() {
+          def();
+          approved.classList.remove("d-none");
+          ['province', 'municipality', 'brgy'].forEach(function(inputBorder) {
+            const inputWarning = document.getElementById(inputBorder);
+            if (inputWarning) {
+              inputWarning.style.border = '1px solid #dc3545';
+              inputWarning.style.outline = '1px solid #dc3545';
+            }
           });
-          otherErrors.forEach(function(otherElement) {
-            otherElement.addEventListener('focus', function() {
-              this.style.border = '';
-              this.style.outline = '';
-            })
+          ['province_label', 'municipality_label', 'brgy_label'].forEach(function(label) {
+            const element = document.getElementById(label);
+            if (element) {
+              element.classList.add("text-danger")
+            }
           })
-        })
-      }
-      // ADDRESS ERROR
-      if (addressErrorElement) {
-        addressErrorElement.scrollIntoView({
-          behavior: "smooth",
-          block: "center",
-          inline: "center"
-        });
-        // Loop through each of them and add the event listener
-        addressElement.forEach(function(element) {
-          element.addEventListener("focus", function() {
-            // Hide the error message when any of the elements change
-            addressErrorElement.classList.add("d-none");
+          submitBtn.disabled = true
+          draftBtn.disabled = true
+        }
 
-            // Remove the 'text-danger' class from all addresses or other elements
-            addresses.forEach(function(address) {
-              address.classList.remove("text-danger");
-            });
-            this.style.border = "";
-            this.style.outline = "";
+        function def() {
+          rejected.classList.add('d-none');
+          approved.classList.add("d-none")
+
+          inputBorders.forEach(function(borders) {
+            const element = document.getElementById(borders);
+            if (element) {
+              element.style.border = '';
+              element.style.outline = '';
+            }
           });
-        });
-      }
-      // LOT ERROR
-      if (lotError.length > 0) {
-        lotError.forEach(element => {
-          element.scrollIntoView({
-            behavior: "smooth",
-            block: "center",
-            inline: "center"
-          });
-        })
-        lotElement.addEventListener("focus", function() {
-          lotError.forEach(function(lot_error) {
-            lot_error.classList.add("d-none");
-          });
-          this.style.border = '';
-          this.style.outline = '';
-        });
-      }
-      // FRONTAGE ERROR
-      if (frontageError.length > 0) {
-        frontageError.forEach(element => {
-          element.scrollIntoView({
-            behavior: "smooth",
-            block: "center",
-            inline: "center"
-          });
-        })
-        frontageElement.addEventListener("focus", function() {
-          frontageError.forEach(function(frontage_error) {
-            frontage_error.classList.add("d-none");
-          });
-          this.style.border = '';
-          this.style.outline = '';
-        });
-      }
-      // INVALID FILE SIZE
-      if (errorFileSize) {
-        imagesElement.scrollIntoView({
-          behavior: "smooth",
-          block: "center",
-          inline: "center"
-        })
-        errorFileSize.classList.add("d-none")
-      }
-      // FOR LANDMARK QUANTITY
-      if (landmarkErrorQuantity) {
-        imagesElement.scrollIntoView({
-          behavior: "smooth",
-          block: "center",
-          inline: "center"
-        })
-        landmark.addEventListener("focus", function() {
-          errorImage.forEach(function(err) {
-            err.classList.add("d-none");
+          addressLabels.forEach(function(label) {
+            label.classList.remove("text-danger")
           })
-          this.style.border = '';
-          this.style.outline = '';
-        })
+          submitBtn.disabled = false
+          draftBtn.disabled = false
+        }
+
+        let matchedRejectedBranch = null
+        let matchedRejectedWarehouse = null
+        let matchedApprovedBranch = null
+        let matchedApprovedWarehouse = null
+
+        function updateTransferInput(callback) {
+          setTimeout(() => {
+            const transferValue = document.getElementById("transferBranch");
+
+            if (transferValue) {
+              function getSelectedOption() {
+                let transferInput = transferValue.options[transferValue.selectedIndex]?.text || "";
+                // CHECK THE VALUE FROM THE API
+                console.log(`TRANSFER VALUE: ${transferInput}`)
+
+                // SAFETY NET FOR PHASE 2
+
+                // $.ajax({
+                //   type: "GET",
+                //   url: "admin/api/checkExistingApprovedBranch.php",
+                //   dataType: "json",
+                //   data: {
+                //     branch: transferInput
+                //   },
+                //   success: function(res) {
+                //     if (res.hasPending) {
+                //       console.log(`${transferInput} - Exists!`)
+                //       // DISABLE THE SUBMIT AND DRAFT BUTTONS
+                //     } else {
+                //       console.log(`${transferInput} - Doesn't exists!`)
+                //     }
+                //   }
+                // })
+
+                if (callback) callback(transferInput);
+              }
+              getSelectedOption();
+
+              transferValue.addEventListener("change", getSelectedOption);
+            }
+          }, 200);
+        }
+
+        // APPROVED
+        if (selectedBranchStatus === "Warehouse") {
+          matchedApprovedWarehouse = approvedWarehouseData.find(item => {
+            return item.province === selectedProvince &&
+              item.municipality === selectedMunicipality &&
+              item.brgy.trim() === selectedBrgy.trim()
+          })
+          matchedRejectedWarehouse = rejectedWarehouseData.find(item => {
+            return item.province === selectedProvince &&
+              item.municipality === selectedMunicipality &&
+              item.brgy === selectedBrgy &&
+              item.street.trim() === selectedStreet &&
+              item.building.trim() === selectedBuilding
+          })
+        } else {
+          def();
+        }
+
+        if (selectedBranchStatus === "Transfer") {
+          matchedApprovedWarehouse = approvedWarehouseData.find(item => {
+            return item.province === selectedProvince &&
+              item.municipality === selectedMunicipality &&
+              item.brgy.trim() === selectedBrgy.trim()
+          })
+          matchedRejectedWarehouse = rejectedWarehouseData.find(item => {
+            return item.province === selectedProvince &&
+              item.municipality === selectedMunicipality &&
+              item.brgy === selectedBrgy &&
+              item.street.trim() === selectedStreet &&
+              item.building.trim() === selectedBuilding
+          })
+        } else {
+          def();
+        }
+
+        if (selectedBranchStatus === "New Branch") {
+          matchedApprovedBranch = approvedBranchData.find(item => {
+            return item.province === selectedProvince &&
+              item.municipality === selectedMunicipality &&
+              item.brgy === selectedBrgy
+          })
+          matchedRejectedBranch = rejectedBranchData.find(item => {
+            return item.province === selectedProvince &&
+              item.municipality === selectedMunicipality &&
+              item.brgy === selectedBrgy &&
+              item.street.trim() === selectedStreet &&
+              item.building.trim() === selectedBuilding
+          })
+        } else if (selectedBranchStatus === "Transfer") {
+          matchedApprovedBranch = approvedBranchData.find(item => {
+            return item.province === selectedProvince &&
+              item.municipality === selectedMunicipality &&
+              item.brgy === selectedBrgy
+          })
+          matchedRejectedBranch = rejectedBranchData.find(item => {
+            return item.province === selectedProvince &&
+              item.municipality === selectedMunicipality &&
+              item.brgy === selectedBrgy &&
+              item.street.trim() === selectedStreet &&
+              item.building.trim() === selectedBuilding
+          })
+        } else {
+          def();
+        }
+        // END OF APPROVED
+
+        if (selectedBranchStatus === "New Branch") {
+          matchedRejectedBranch = rejectedBranchData.find(item => {
+            return item.province === selectedProvince &&
+              item.municipality === selectedMunicipality &&
+              item.brgy === selectedBrgy &&
+              item.street.trim() === selectedStreet &&
+              item.building.trim() === selectedBuilding
+          });
+        } else if (selectedBranchStatus === "Transfer") {
+          updateTransferInput((input) => {
+            if (!optionsToDisable.includes(input)) {
+              matchedRejectedBranch = rejectedBranchData.find(item => {
+                return item.province === selectedProvince &&
+                  item.municipality === selectedMunicipality &&
+                  item.brgy === selectedBrgy &&
+                  item.street.trim() === selectedStreet &&
+                  item.building.trim() === selectedBuilding
+              })
+
+              if (matchedRejectedBranch) {
+                callRejected();
+                return;
+              } else {
+                def();
+              }
+
+              matchedApprovedBranch = approvedBranchData.find(item => {
+                return item.province === selectedProvince &&
+                  item.municipality === selectedMunicipality &&
+                  item.brgy === selectedBrgy
+              })
+
+              if (matchedApprovedBranch) {
+                callApproved();
+                return
+              } else {
+                def();
+              }
+            } else if (optionsToDisable.includes(input)) {
+              matchedRejectedWarehouse = rejectedWarehouseData.find(item => {
+                return item.province === selectedProvince &&
+                  item.municipality === selectedMunicipality &&
+                  item.brgy === selectedBrgy &&
+                  item.street.trim() === selectedStreet &&
+                  item.building.trim() === selectedBuilding
+              })
+
+              if (matchedRejectedWarehouse) {
+                callRejected();
+                return
+              } else {
+                def();
+              }
+
+              matchedApprovedWarehouse = approvedWarehouseData.find(item => {
+                return item.province === selectedProvince &&
+                  item.municipality === selectedMunicipality &&
+                  item.brgy.trim() === selectedBrgy.trim()
+              })
+
+              if (matchedApprovedWarehouse) {
+                callApproved();
+                return
+              } else {
+                def();
+              }
+            } else {
+              def()
+            }
+          });
+          return;
+        }
+
+        if (matchedRejectedBranch || matchedRejectedWarehouse) {
+          callRejected();
+        } else if (matchedApprovedBranch || matchedApprovedWarehouse) {
+          callApproved();
+        } else {
+          def();
+        }
       }
 
-      ['bm_contact', 'cncm_contact', 'rm_contact'].forEach(function(contactId) {
-        const contact = document.getElementById(contactId)
-        contact.addEventListener("focusout", function() {
-          contact.style.border = "";
-          contact.style.outline = "";
+      function enableSubmitButton() {
+        checkAddress();
+      }
 
-          if (contact.value.length !== 11) {
-            contact.focus();
-            contact.style.border = "1px solid #dc3545";
-            contact.style.outline = "1px solid #dc3545";
-          }
-        })
-      })
-
-      const requiredFields = document.querySelectorAll("input[required]");
-      requiredFields.forEach(field => {
-        if (!field.value.trim()) {
-          field.style.border = "";
-          field.style.outline = "";
+      branchStatusIds.forEach(id => {
+        const radioButton = document.getElementById(id);
+        if (radioButton) {
+          radioButton.addEventListener('change', () => enableSubmitButton());
         }
       });
+
+      toCompareArea.addEventListener('change', enableSubmitButton);
+      toCompareMunicipality.addEventListener('change', enableSubmitButton);
+      toCompareBrgy.addEventListener('change', enableSubmitButton);
+      toCompareStreet.addEventListener('input', enableSubmitButton);
+      toCompareBuilding.addEventListener('input', enableSubmitButton);
+
+      checkAddress();
     }
 
-    window.addEventListener('pageshow', function() {
-      const rental = document.getElementById("rental");
-      const prprties = document.querySelectorAll('input[type="radio"][name="prprty"]')
-      if (rental.checked) {
-        for (let i = 0; i < prprties.length; i++) {
-          prprties[i].disabled = true
-        }
-      }
-    })
-
-    document.getElementById("submit").addEventListener("click", function(e) {
-      const requiredFields = document.querySelectorAll("input[required], select[required]");
-      let formIsValid = true;
-      let firstEmptyField = null;
-
-      requiredFields.forEach(field => {
-        if (!field.value.trim()) {
-          field.style.border = "1px solid #dc3545";
-          field.style.outline = "1px solid #dc3545";
-
-          if (!firstEmptyField) {
-            firstEmptyField = field;
-          }
-          formIsValid = false;
-
-        } else {
-          field.style.border = "";
-          field.style.outline = "";
-        }
-        field.addEventListener("focus", function() {
-          field.style.border = ""
-          field.style.outline = ""
-        })
-      })
-      if (!formIsValid) {
-        event.preventDefault();
-
-        if (firstEmptyField) {
-          firstEmptyField.scrollIntoView({
-            behavior: "smooth",
-            block: "center",
-            inline: "center"
-          })
-        }
-        document.getElementById("submit").disabled = true
-      }
-    })
-
-    // PERSIST THE ADDRESS DATA WHEN ERROR OCCURRED
-    // IF TRANSFERRED
-
-    // ORIGINAL: Function to load stored values and handle transfer branch logic
-    function loadStoredValues() {
-      const currentUrl = window.location.href;
-      const previousUrl = sessionStorage.getItem('previousUrl');
-
-      // Save the current URL as the previous URL
-      sessionStorage.setItem('previousUrl', currentUrl);
-    }
-
-    // Fetch municipalities based on selected province
-    function fetchMunicipalities(provinceCode) {
-      const municipalityDropdown = document.getElementById("municipality");
-      municipalityDropdown.innerHTML = '<option value="" selected>Select Municipality</option>'; // Ensure it starts empty
-
-      if (provinceCode) {
-        fetch('fetch_municipalities.php?provinceCode=' + provinceCode)
-          .then(response => response.json())
-          .then(data => {
-            data.forEach(mnc => {
-              municipalityDropdown.innerHTML += `<option value="${mnc.Code}">${mnc.Name}</option>`;
-            });
-          });
-      }
-    }
-
-    // Fetch barangays based on selected municipality
-    function fetchBarangays(municipalityCode) {
-      const brgyDropdown = document.getElementById("brgy");
-      brgyDropdown.innerHTML = '<option value="" selected>Select Municipality</option>'; // Ensure it starts empty
-
-      if (municipalityCode) {
-        fetch('fetch_barangays.php?municipalityCode=' + municipalityCode)
-          .then(response => response.json())
-          .then(data => {
-            data.forEach(brgy => {
-              brgyDropdown.innerHTML += `<option value="${brgy.Code}">${brgy.Name}</option>`;
-            });
-          });
-      }
-    }
-
-    // Event listener for Province Change
-    document.getElementById("province").addEventListener("change", function() {
-      const provinceCode = this.value;
-      const municipalityDropdown = document.getElementById("municipality");
-      const brgyDropdown = document.getElementById("brgy");
-
-      // Clear the other dropdowns
-      municipalityDropdown.innerHTML = '<option value="" selected>Select Municipality</option>';
-      brgyDropdown.innerHTML = '<option value="" selected>Select Municipality first</option>';
-
-      if (provinceCode) {
-        // Fetch municipalities for the selected province via AJAX
-        fetchMunicipalities(provinceCode);
-      }
+    document.querySelectorAll('input[type="file"]').forEach(function(fileInput) {
+      fileInput.addEventListener('change', function() {
+        checkFile(fileInput);
+      });
     });
-
-    // Event listener for Municipality Change
-    document.getElementById("municipality").addEventListener("change", function() {
-      const municipalityCode = this.value;
-      const brgyDropdown = document.getElementById("brgy");
-
-      // Clear the Barangay dropdown
-      brgyDropdown.innerHTML = '<option value="" selected>Select Barangay</option>';
-
-      if (municipalityCode) {
-        // Fetch barangays for the selected municipality via AJAX
-        fetchBarangays(municipalityCode);
-      }
-    });
-
-    // Event listener for Barangay Change
-    document.getElementById("brgy").addEventListener("change", function() {
-      const brgyCode = this.value;
-    });
-
-    // Load stored values when the page loads
-    window.addEventListener('load', loadStoredValues);
-
-    // END OF PERSISTING DATA FOR ADDRESS
-
-    // AUTO FORMAT CONTACT NUMBER
-    function autoFormatPhone(input) {
-      let value = input.value.replace(/\D/g, ''); // Remove all non-numeric characters
-
-      // If the input is empty (after backspacing), allow it to remain empty
-      if (value.length === 0) {
-        input.value = '';
-        return;
-      }
-
-      // Enforce '09' at the start only if it's not already there and there are digits entered
-      if (value.length > 0 && value.substring(0, 2) !== '09') {
-        // If the user deletes digits, don't apply '09' until they start typing again
-        if (value.length > 1) {
-          value = '09' + value.substring(2); // Enforce '09' as the starting digits
-        }
-      }
-
-      if (value.length !== 11) {
-        input.focus();
-        input.style.border = "1px solid #dc3545";
-        input.style.outline = "1px solid #dc3545";
-      } else {
-        input.style.border = '';
-        input.style.outline = '';
-      }
-      // Update the value
-      input.value = value;
-    }
-    // END OF AUTOFORMAT CONTACT
 
     // MONITORING OF FILE SIZE AND EXTENSION
     function checkFile(fileInput) {
+
       // Get the files from the input and its ID
       var files = fileInput.files;
       var inputId = fileInput.id;
       var submit = document.getElementById("submit");
-      var draftBtn = document.getElementById("draft")
 
       // Construct the error message IDs dynamically based on the file input's ID
       var errorMessageId = inputId + 'Error';
@@ -2363,28 +2410,319 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
           }
         }
       }
-
-      // Check all file inputs and see if any are invalid
-      var fileInputs = document.querySelectorAll('input[type="file"]');
-      var isAnyInvalid = false;
-
-      fileInputs.forEach(function(input) {
-        if (input.classList.contains('is-invalid')) {
-          isAnyInvalid = true;
-        }
-      });
-
-      // Disable the submit button if any input is invalid
-      submit.disabled = isAnyInvalid;
-      draftBtn.disabled = isAnyInvalid
     }
 
-    // Optional: Add event listener for change on file input fields
-    document.querySelectorAll('input[type="file"]').forEach(function(fileInput) {
-      fileInput.addEventListener('change', function() {
-        checkFile(fileInput);
+    window.onload = function() {
+      const submitBtn = document.getElementById("submit");
+      submitBtn.disabled = false;
+
+      // SCROLL TO THE TOP WHERE ERROR OCCUR
+      const errorElement = document.querySelector(".invalidDate");
+      const dateElement = document.querySelectorAll(".dates");
+      const branchElement = document.getElementById("branch")
+      const branchErrorElement = document.querySelector(".invalidBranch");
+      const addressElement = document.querySelectorAll(".address");
+      const addressErrorElement = document.querySelector(".errorAddress")
+      const addresses = document.querySelectorAll(".address-label")
+      const lotError = document.querySelectorAll(".lotError");
+      const frontageError = document.querySelectorAll(".frontageError");
+      const lotElement = document.getElementById("lot");
+      const frontageElement = document.getElementById("frontage");
+      const imagesElement = document.getElementById("imagesContainer")
+      const errorImage = document.querySelectorAll(".invalidImage")
+      const errorFileSize = document.querySelector(".invalidFileSize");
+      const landmark = document.getElementById("landmark");
+      const landmarkErrorQuantity = document.querySelector(".invalidFileQuantity");
+      // DATE ERROR
+      if (errorElement) {
+        errorElement.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+          inline: "center"
+        });
+        dateElement.forEach(function(element) {
+          element.addEventListener("click", function() {
+            dateElement.forEach(function(el) {
+              el.style.border = '';
+              el.style.outline = '';
+              errorElement.classList.add("d-none");
+            })
+          })
+        })
+      }
+      // BRANCH ERROR
+      if (branchErrorElement) {
+        branchErrorElement.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+          inline: "center"
+        });
+      }
+      // ADDRESS ERROR
+      if (addressErrorElement) {
+        addressErrorElement.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+          inline: "center"
+        });
+        // Loop through each of them and add the event listener
+        addressElement.forEach(function(element) {
+          element.addEventListener("focus", function() {
+            addressErrorElement.classList.add("d-none");
+
+            addresses.forEach(function(address) {
+              address.classList.remove("text-danger");
+            });
+            this.style.border = "";
+            this.style.outline = "";
+          });
+        });
+      }
+      // LOT ERROR
+      if (lotError.length > 0) {
+        lotError.forEach(element => {
+          element.scrollIntoView({
+            behavior: "smooth",
+            block: "center",
+            inline: "center"
+          });
+        })
+        lotElement.addEventListener("focus", function() {
+          lotError.forEach(function(lot_error) {
+            lot_error.classList.add("d-none");
+          });
+          this.style.border = '';
+          this.style.outline = '';
+        });
+      }
+      // FRONTAGE ERROR
+      if (frontageError.length > 0) {
+        frontageError.forEach(element => {
+          element.scrollIntoView({
+            behavior: "smooth",
+            block: "center",
+            inline: "center"
+          });
+        })
+        frontageElement.addEventListener("focus", function() {
+          frontageError.forEach(function(frontage_error) {
+            frontage_error.classList.add("d-none");
+          });
+          this.style.border = '';
+          this.style.outline = '';
+        });
+      }
+      // INVALID FILE SIZE
+      if (errorFileSize) {
+        imagesElement.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+          inline: "center"
+        })
+        errorFileSize.classList.add("d-none")
+      }
+      // FOR LANDMARK QUANTITY
+      if (landmarkErrorQuantity) {
+        imagesElement.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+          inline: "center"
+        })
+        landmark.addEventListener("focus", function() {
+          errorImage.forEach(function(err) {
+            err.classList.add("d-none");
+          })
+          this.style.border = '';
+          this.style.outline = '';
+        })
+      }
+
+      ['bm_contact', 'cncm_contact', 'rm_contact'].forEach(function(contactId) {
+        const contact = document.getElementById(contactId)
+        contact.addEventListener("focusout", function() {
+          contact.style.border = "";
+          contact.style.outline = "";
+
+          if (contact.value.length !== 11 && contact.value.length > 0) {
+            contact.focus();
+            contact.style.border = "1px solid #dc3545";
+            contact.style.outline = "1px solid #dc3545";
+          }
+        })
+      })
+
+      const requiredFields = document.querySelectorAll("input[required]");
+      requiredFields.forEach(field => {
+        if (!field.value.trim()) {
+          field.style.border = "";
+          field.style.outline = "";
+        }
       });
+    }
+
+    window.addEventListener('pageshow', function() {
+      const rental = document.getElementById("rental");
+      const prprties = document.querySelectorAll('input[type="radio"][name="prprty"]')
+      if (rental.checked) {
+        for (let i = 0; i < prprties.length; i++) {
+          prprties[i].disabled = true
+        }
+        // console.log(`RENTAL!`)
+      }
+    })
+
+    // ORIGINAL
+    document.getElementById("submit").addEventListener("click", function(e) {
+      const requiredFields = document.querySelectorAll("input[required], select[required], textarea[required]");
+      let formIsValid = true;
+      let firstEmptyField = null;
+
+      const submitButton = document.getElementById("submit")
+
+      requiredFields.forEach(field => {
+        if (!field.value.trim()) {
+          field.style.border = "1px solid #dc3545";
+          field.style.outline = "1px solid #dc3545";
+
+          if (!firstEmptyField) {
+            firstEmptyField = field;
+          }
+          formIsValid = false;
+
+        } else {
+          field.style.border = "";
+          field.style.outline = "";
+        }
+        field.addEventListener("focus", function() {
+          field.style.border = ""
+          field.style.outline = ""
+        })
+      })
+
+      if (!formIsValid) {
+        event.preventDefault();
+
+        if (firstEmptyField) {
+          firstEmptyField.scrollIntoView({
+            behavior: "smooth",
+            block: "center",
+            inline: "center"
+          })
+        }
+        submitButton.disabled = false
+      }
+    })
+
+    // PERSIST THE ADDRESS DATA WHEN ERROR OCCURRED
+    // IF TRANSFERRED
+    function loadStoredValues() {
+      const currentUrl = window.location.href;
+      const previousUrl = sessionStorage.getItem('previousUrl');
+
+      // Save the current URL as the previous URL
+      sessionStorage.setItem('previousUrl', currentUrl);
+    }
+
+    // Fetch municipalities based on selected province
+    function fetchMunicipalities(provinceCode) {
+      const municipalityDropdown = document.getElementById("municipality");
+      municipalityDropdown.innerHTML = '<option value="" selected>Select Municipality</option>'; // Ensure it starts empty
+
+      if (provinceCode) {
+        fetch('fetch_municipalities.php?provinceCode=' + provinceCode)
+          .then(response => response.json())
+          .then(data => {
+            data.forEach(mnc => {
+              municipalityDropdown.innerHTML += `<option value="${mnc.Code}">${mnc.Name}</option>`;
+            });
+          });
+      }
+    }
+
+    // Fetch barangays based on selected municipality
+    function fetchBarangays(municipalityCode) {
+      const brgyDropdown = document.getElementById("brgy");
+      brgyDropdown.innerHTML = '<option value="" selected>Select Barangay</option>'; // Ensure it starts empty
+
+      if (municipalityCode) {
+        fetch('fetch_barangays.php?municipalityCode=' + municipalityCode)
+          .then(response => response.json())
+          .then(data => {
+            data.forEach(brgy => {
+              brgyDropdown.innerHTML += `<option value="${brgy.Code}">${brgy.Name}</option>`;
+            });
+          });
+      }
+    }
+
+    // Event listener for Province Change
+    document.getElementById("province").addEventListener("change", function() {
+      const provinceCode = this.value;
+      const municipalityDropdown = document.getElementById("municipality");
+      const brgyDropdown = document.getElementById("brgy");
+
+      // Clear the other dropdowns
+      municipalityDropdown.innerHTML = '<option value="" selected>Select Municipality</option>';
+      brgyDropdown.innerHTML = '<option value="" selected>Select Municipality first</option>';
+
+      if (provinceCode) {
+        // Fetch municipalities for the selected province via AJAX
+        fetchMunicipalities(provinceCode);
+      }
     });
+
+    // Event listener for Municipality Change
+    document.getElementById("municipality").addEventListener("change", function() {
+      const municipalityCode = this.value;
+      const brgyDropdown = document.getElementById("brgy");
+
+      // Clear the Barangay dropdown
+      brgyDropdown.innerHTML = '<option value="" selected>Select Barangay</option>';
+
+      if (municipalityCode) {
+        fetchBarangays(municipalityCode);
+      }
+    });
+
+    // Event listener for Barangay Change
+    document.getElementById("brgy").addEventListener("change", function() {
+      const brgyCode = this.value;
+    });
+
+    // Load stored values when the page loads
+    window.addEventListener('load', loadStoredValues);
+
+    // END OF PERSISTING DATA FOR ADDRESS
+
+    // AUTO FORMAT CONTACT NUMBER
+    function autoFormatPhone(input) {
+      let value = input.value.replace(/\D/g, '');
+
+      // If the input is empty (after backspacing), allow it to remain empty
+      if (value.length === 0) {
+        input.value = '';
+        input.style.border = '';
+        input.style.outline = '';
+        return;
+      }
+
+      if (value.length > 0 && value.substring(0, 2) !== '09') {
+        if (value.length > 1) {
+          value = '09' + value.substring(2);
+        }
+      }
+
+      if (value.length !== 11) {
+        input.focus();
+        input.style.border = "1px solid #dc3545";
+        input.style.outline = "1px solid #dc3545";
+      } else {
+        input.style.border = '';
+        input.style.outline = '';
+      }
+      input.value = value;
+    }
+    // END OF AUTOFORMAT CONTACT
 
     // ORIGINAL
     const branchField = document.getElementById("branch");
@@ -2394,7 +2732,6 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
 
     // ALLOW ONLY NUMBERS FOR CONTACTS
     function allowOnlyNumbers(event) {
-      // Replace any non-digit characters or spaces with an empty string
       event.target.value = event.target.value.replace(/[^0-9]/g, '');
     }
     // Apply the functionality to each input field
@@ -2448,20 +2785,77 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
   <script src="lib/jquery/jquery-3.7.1.min.js"></script>
   <!-- ALERTS -->
   <script src="lib/sweetalert/dist/sweetalert2.all.min.js"></script>
-  <!-- AUTO LOGOUT -->
+  <!-- AUTO LOGOUT AT MIDNIGHT -->
   <script src="script/autoLogout.js"></script>
+  <script>
+    const BASE_URL = "<?php echo "/bphub"; ?>";
+  </script>
+  <!-- AUTOLOGOUT FOR INACTIVE USER -->
+  <script src="script/customLogout.js"></script>
   <!-- DRAFT -->
   <script src="script/draft.js"></script>
+  <!-- CHECK INTERNET CONNECTION -->
+  <script src="script/checkInternetConnection.js"></script>
+
   <script>
+    // LIVELIHOOD
+    document.getElementById("saveLivelihood").addEventListener("click", function() {
+      let selectedLivelihoods = [];
+
+      document.querySelectorAll('#livelihoodForm input[type="checkbox"]:checked').forEach(function(cb) {
+        selectedLivelihoods.push(cb.value);
+      })
+
+      const livelihood = document.getElementById("livelihood")
+      livelihood.value = selectedLivelihoods.join(", ");
+      livelihood.style.border = '';
+      livelihood.style.outline = '';
+
+      localStorage.setItem("livelihoodValue", livelihood.value);
+
+      var livelihoodModal = bootstrap.Modal.getInstance(document.getElementById("livelihoodModal"));
+
+      if (livelihoodModal) {
+        livelihoodModal.hide();
+      } else {
+        console.log("Error: Modal instance not found.");
+      }
+    })
+
+    let savedValue = localStorage.getItem("livelihoodValue");
+
+    window.addEventListener("load", function() {
+      if (savedValue) {
+        const livelihood = document.getElementById("livelihood");
+        livelihood.value = savedValue
+      }
+    })
+
+    const formField = document.getElementById('form');
+
+    // FUNCTION TO AUTO UPPERCASE INPUTS
+    function convertToUpperCase(event) {
+      if (event.target.tagName === "INPUT" && !event.target.classList.contains('no-uppercase')) {
+        event.target.value = event.target.value.toUpperCase();
+      }
+    }
+
+    formField.addEventListener('input', convertToUpperCase);
+
+    function convertToUpper(inputElement) {
+      if (inputElement && inputElement.value !== undefined) {
+        inputElement.value = inputElement.value.replace(/[^a-zA-Z0-9\s,\.]/g, '').toUpperCase();
+      } else {
+        console.error("Input element is undefined.");
+      }
+    }
+
     $(document).ready(function() {
       // DISABLE ENABLE INPUTS
       function toggleInputs(disable) {
-
         localStorage.setItem("formStateDisabled", disable);
-
         const cncm = document.getElementById("cncm_label");
         const cncm_label = document.getElementById("cncm_contact_label");
-
         const requiredMark = document.createElement("span");
         requiredMark.textContent = " *"
         requiredMark.classList.add("text-danger")
@@ -2487,22 +2881,23 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
         });
 
         if (disable) {
-          ['bm', 'bm_contact', 'population', 'livelihood'].forEach(function(id) {
+          ['bm', 'bm_contact', 'population', 'livelihood', 'household'].forEach(function(id) {
             document.getElementById(id).value = "";
             document.getElementById(id).disabled = disable;
             document.getElementById(id).required = !disable;
+            document.getElementById('toggleLivelihood').disabled = true
           });
         } else {
-          ['bm', 'bm_contact', 'population', 'livelihood'].forEach(function(id) {
+          ['bm', 'bm_contact', 'population', 'livelihood', 'household'].forEach(function(id) {
             document.getElementById(id).disabled = disable;
             document.getElementById(id).required = !disable;
+            document.getElementById('toggleLivelihood').disabled = false
           });
         }
 
-        ['population_label', 'livelihood_label', 'bm_label', 'bm_contact_label'].forEach(function(id) {
+        ['population_label', 'livelihood_label', 'bm_label', 'bm_contact_label', 'household_label'].forEach(function(id) {
           const label = document.getElementById(id);
-          const span = label.querySelector('span'); // Get the current span inside the label
-
+          const span = label.querySelector('span');
           if (disable) {
             if (span) {
               label.removeChild(span);
@@ -2522,7 +2917,9 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
         const cnc = document.getElementById("cncm");
         const cncm_contact = document.getElementById("cncm_contact");
         const population = document.getElementById("population")
+        const household = document.getElementById("household")
         const livelihood = document.getElementById("livelihood")
+
         bm.required = true;
         bm_contact.required = true
         cnc.required = true
@@ -2530,18 +2927,20 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
         if (disable) {
           bm.removeAttribute("required");
           bm_contact.removeAttribute("required")
-          console.log("Required has been removed for bm");
-
           cncm.textContent = "Warehouseman"
           cncm_label.textContent = "Contact Number"
+
+          document.querySelectorAll('#livelihoodForm input[type="checkbox"]:not([disabled])').forEach(function(cb) {
+            cb.checked = false;
+          });
+
         } else {
           bm.required = true;
           bm_contact.required = true
-          console.log("Required has been set for bm");
-
           bm.disable = false;
           bm_contact.disable = false
           population.disable = false
+          household.disable = false
           livelihood.disable = false
 
           cncm.textContent = "CNC Manager"
@@ -2554,18 +2953,13 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
         }
       }
 
-      // On page load, check if there are saved states in localStorage
       window.addEventListener('load', function() {
         const savedState = localStorage.getItem("formStateDisabled");
 
         if (savedState !== null) {
-          // Apply the stored state (true or false) to the form
           toggleInputs(savedState === "true");
         }
       });
-
-      var submitBtn = document.getElementById('submit');
-      const formField = document.getElementById('form');
 
       let storedBranchValue = '<?php echo isset($_SESSION['branch']) ? $_SESSION['branch'] : ''; ?>';
       let storedBranchStatus = '<?php echo isset($_SESSION['branch_status']) ? $_SESSION['branch_status'] : ""; ?>';
@@ -2575,7 +2969,6 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
       const transferRadio = document.getElementById("transfer");
       const warehouseRadio = document.getElementById("warehouseCheckbox");
 
-      // Function to create the select element with the form-select class
       function createSelectElement(options) {
         const isSessionExists = <?php echo isset($_SESSION['exists']) ? 'true' : 'false'; ?>;
         const select = document.createElement('select');
@@ -2595,15 +2988,13 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
           if (isSessionExists && storedBranchStatus === 'New Branch') {
             select.style.border = '1px solid #dc3545';
             select.style.outline = '1px solid #dc3545';
-            console.log("Error")
           }
 
           select.appendChild(optionElement);
         });
 
-        const optionsToDisable = ['PALAWAN TTK', 'BUTUAN TTK', 'BACOLOD TTK', 'DAVAO TTK', 'GENSAN WAREHOUSE', 'PAMPANGA WAREHOUSE', 'NEW SITE', 'KAUSWAGAN', 'FUNDIDOR'];
-
         select.addEventListener('change', function() {
+          checkBranch(submitBtn, branch, rejectedBranchData, rejectedWarehouseData, approvedBranchData, approvedWarehouseData);
           if (optionsToDisable.includes(select.value)) {
             toggleInputs(true);
           } else {
@@ -2611,14 +3002,12 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
           }
         })
 
-        // Add event listeners to change border color on focus/blur
         select.addEventListener('focus', function() {
           this.style.border = '';
           this.style.outline = '';
         });
 
         select.addEventListener('blur', function() {
-          // If the session exists and there was an error, apply regular (default) colors
           if (storedBranchStatus === 'Transfer') {
             this.style.border = '';
             this.style.outline = '';
@@ -2628,16 +3017,13 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
         return select;
       }
 
-      // Function to show the appropriate input fields based on radio selection
       function handleBranchStatusChange() {
-        // Clear the container first (to prevent multiple elements being appended)
         branchFieldContainer.innerHTML = '';
 
-        // Check if session exists and set error state
         const isSessionExists = <?php echo isset($_SESSION['exists']) ? 'true' : 'false'; ?>;
+        var existingBranchWarning = document.querySelector(".invalidBranch");
 
         if (newBranchRadio.checked || warehouseRadio.checked) {
-          // Render only one input field depending on selection (branch or warehouse)
           let label, input;
           if (newBranchRadio.checked) {
             label = document.createElement('label');
@@ -2651,19 +3037,25 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
             input.required = true;
             input.setAttribute('maxlength', '20');
             input.addEventListener('input', function(e) {
-              // Replace any non-letter (A-Z, a-z) and non-space character with an empty string
               this.value = this.value.replace(/[^A-Za-z\s]/g, '');
             });
             input.className = 'form-control mt-1';
             input.placeholder = 'Name of Branch';
 
-            // Check if session exists and apply error style (red border) if necessary
             if (isSessionExists && storedBranchStatus === 'New Branch') {
               input.style.border = '1px solid #dc3545';
               input.style.outline = '1px solid #dc3545';
+              input.addEventListener("click", function() {
+                if (existingBranchWarning) {
+                  existingBranchWarning.classList.add("d-none")
+                }
+              })
+            } else {
+              if (existingBranchWarning) {
+                existingBranchWarning.classList.add("d-none")
+              }
             }
 
-            // Reset to default (regular) border color on focus
             input.addEventListener('focus', function() {
               this.style.border = '';
               this.style.outline = '';
@@ -2679,7 +3071,6 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
               }
             });
 
-            // When user blurs (focus out), reset border and outline to regular color
             input.addEventListener('blur', function() {
               if (isSessionExists && storedBranchStatus === 'New Branch') {
                 this.style.border = '';
@@ -2700,6 +3091,17 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
             }
           }
 
+          if (isSessionExists) {
+            newBranchRadio.addEventListener("change", function() {
+              const branchInput = document.getElementById("branch");
+              if (branchInput) {
+                branchInput.value = ''
+                branchInput.style.border = ''
+                branchInput.style.outline = ''
+              }
+            })
+          }
+
           if (warehouseRadio.checked) {
             label = document.createElement('label');
             label.setAttribute('for', 'warehouse');
@@ -2712,22 +3114,28 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
             input.required = true;
             input.setAttribute('maxlength', '20');
             input.addEventListener('input', function(e) {
-              // Replace any non-letter (A-Z, a-z) and non-space character with an empty string
               this.value = this.value.replace(/[^A-Za-z\s]/g, '');
             });
             input.className = 'form-control mt-1';
             input.placeholder = 'Name of Warehouse';
 
-            // Check if session exists and apply error style (red border) if necessary
             if (isSessionExists && storedBranchStatus === 'Warehouse') {
               input.style.border = '1px solid #dc3545';
               input.style.outline = '1px solid #dc3545';
+              input.addEventListener("click", function() {
+                if (existingBranchWarning) {
+                  existingBranchWarning.classList.add("d-none")
+                }
+              })
+            } else {
+              if (existingBranchWarning) {
+                existingBranchWarning.classList.add("d-none")
+              }
             }
 
-            // Reset to default (regular) border color on focus
             input.addEventListener('focus', function() {
-              this.style.border = ''; // Use the default border color
-              this.style.outline = ''; // Use the default outline color
+              this.style.border = '';
+              this.style.outline = '';
               const warning = document.getElementById("required");
               if (warning) {
                 warning.setAttribute("hidden", true);
@@ -2754,6 +3162,7 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
             }
             branchFieldContainer.appendChild(input);
             toggleInputs(true);
+
           } else {
             if (storedBranchValue && storedBranchStatus === 'Warehouse') {
               storedBranchValue = '';
@@ -2774,22 +3183,23 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
         }
 
         if (transferRadio.checked) {
-          // Fetch branch options from the API
           let region = '<?php echo $region ?>';
+
+          console.log(`REGION : ${region}`)
 
           fetch(`api/transferBranch.php?region=${encodeURIComponent(region)}`)
             .then(res => res.json())
             .then(data => {
-              // If options are available, create and display select element
               if (data.options && data.options.length > 0) {
                 const select = createSelectElement(data.options);
 
-                const optionsToDisable = ['PALAWAN TTK', 'BUTUAN TTK', 'BACOLOD TTK', 'DAVAO TTK', 'GENSAN WAREHOUSE', 'PAMPANGA WAREHOUSE', 'NEW SITE', 'KAUSWAGAN', 'FUNDIDOR'];
                 if (optionsToDisable.includes(select.value)) {
                   toggleInputs(true);
                 } else {
                   toggleInputs(false);
                 }
+
+                checkBranch(submitBtn, select.value, rejectedBranchData, rejectedWarehouseData, approvedBranchData, approvedWarehouseData);
 
                 const label = document.createElement('label');
                 label.setAttribute('for', 'transferBranch');
@@ -2798,25 +3208,27 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
                 branchFieldContainer.appendChild(label);
                 branchFieldContainer.appendChild(select);
 
-                // Check if session exists and apply error style (red border) if necessary
                 if (isSessionExists && storedBranchStatus === 'Transfer') {
                   select.style.border = '1px solid #dc3545';
                   select.style.outline = '1px solid #dc3545';
+                  if (existingBranchWarning) {
+                    existingBranchWarning.classList.add("d-none")
+                  }
                 } else {
                   select.style.border = '';
                   select.style.outline = '';
+                  if (existingBranchWarning) {
+                    existingBranchWarning.classList.add("d-none")
+                  }
                 }
               } else {
-                // If no options, fallback to input fields
                 document.getElementById("branch").style.display = 'block';
                 document.getElementById("warehouse").style.display = 'block';
               }
             })
             .catch(error => {
-
-              // Show an "Under Maintenance" message
               const maintenanceMessage = document.createElement('div');
-              maintenanceMessage.className = 'alert alert-warning'; // Bootstrap class for styling
+              maintenanceMessage.className = 'alert alert-warning';
               maintenanceMessage.innerHTML = 'The branch selection is currently under maintenance. Please try again later.';
               branchFieldContainer.appendChild(maintenanceMessage);
 
@@ -2829,12 +3241,6 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
             storedBranchStatus = '';
           }
         }
-
-        const requiredFields = document.querySelectorAll("input[required], select[required], input");
-        requiredFields.forEach(function(field) {
-          field.style.border = ""
-          field.style.outline = ""
-        })
       }
 
       // Add event listeners to radio buttons
@@ -2842,76 +3248,51 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
       transferRadio.addEventListener("change", handleBranchStatusChange);
       warehouseRadio.addEventListener("change", handleBranchStatusChange);
 
-      // Initial call to set the correct input field on page load
       handleBranchStatusChange();
 
-      let rejectedData = <?php echo $rejectedArray ? json_encode($rejectedArray) : 0 ?>
-
-      if (rejectedData.length > 0) {
-
-        const toCompareArea = document.getElementById('province');
-        const toCompareMunicipality = document.getElementById("municipality");
-        const toCompareBrgy = document.getElementById("brgy");
-        const rejected = document.getElementById("rejected");
-
-        // toCompareMunicipality.addEventListener('change', function() {
-        toCompareBrgy.addEventListener('change', function() {
-
-          const selectedProvince = toCompareArea.options[toCompareArea.selectedIndex].text.trim();
-          const selectedMunicipality = toCompareMunicipality.options[toCompareMunicipality.selectedIndex].text.trim()
-          const selectedBrgy = toCompareBrgy.options[toCompareBrgy.selectedIndex].text.trim();
-
-          const matchedItem = rejectedData.find(item => item.province === selectedProvince && item.municipality === selectedMunicipality && item.brgy === selectedBrgy)
-
-          if (matchedItem) {
-            rejected.classList.remove('d-none');
-            submitBtn.disabled = true;
-          } else {
-            rejected.classList.add('d-none');
-          }
-        })
-
-        toCompareMunicipality.addEventListener("change", function() {
-          const selectedProvince = toCompareArea.options[toCompareArea.selectedIndex].text.trim();
-          const selectedMunicipality = toCompareMunicipality.options[toCompareMunicipality.selectedIndex].text.trim()
-          const selectedBrgy = toCompareBrgy.options[toCompareBrgy.selectedIndex].text.trim();
-
-          const matchedItem = rejectedData.find(item => item.province === selectedProvince && item.municipality === selectedMunicipality && item.brgy === selectedBrgy)
-
-          if (matchedItem) {
-            rejected.classList.remove('d-none');
-            submitBtn.disabled = true;
-          } else {
-            rejected.classList.add('d-none');
-          }
+      let branch = document.getElementById("branch");
+      if (!branch) {
+        branch = {
+          value: ""
+        };
+      }
+      if (branch && branch.addEventListener) {
+        branch.addEventListener("input", function() {
+          checkBranch(submitBtn, this.value.trim().toUpperCase(), rejectedBranchData, rejectedWarehouseData, approvedBranchData, approvedWarehouseData)
         })
       }
-      // FUNCTION TO AUTO UPPERCASE INPUTS
-      function convertToUpperCase(event) {
-        submitBtn.disabled = false;
-        if (event.target.tagName === "INPUT" && !event.target.classList.contains('no-uppercase')) {
-          event.target.value = event.target.value.toUpperCase();
-        }
+      let warehouse = document.getElementById("warehouse");
+      if (!warehouse) {
+        warehouse = {
+          value: ""
+        };
       }
-
-      formField.addEventListener('input', convertToUpperCase);
-
-      // END OF REPLACING A BRANCH
-
-      // CHECK IF THE ADDED  FIRM EXISTS
+      if (warehouse && warehouse.addEventListener) {
+        warehouse.addEventListener("input", function() {
+          checkBranch(submitBtn, this.value.trim().toUpperCase(), rejectedBranchData, rejectedWarehouseData, approvedBranchData, approvedWarehouseData)
+        })
+      }
+      checkBranch(submitBtn, branch.value.trim().toUpperCase(), rejectedBranchData, rejectedWarehouseData, approvedBranchData, approvedWarehouseData);
 
       document.getElementById('population').addEventListener('input', function(e) {
         let value = e.target.value.replace(/,/g, ''); // Remove existing commas
 
-        // Check if the input is a valid number before proceeding
         if (!isNaN(value) && value !== '') {
-          // Add commas using the `toLocaleString` method
           e.target.value = Number(value).toLocaleString();
         } else {
-          e.target.value = ''; // Reset if the input is invalid
+          e.target.value = '';
         }
       });
 
+      document.getElementById('household').addEventListener('input', function(e) {
+        let value = e.target.value.replace(/,/g, '');
+
+        if (!isNaN(value) && value !== '') {
+          e.target.value = Number(value).toLocaleString();
+        } else {
+          e.target.value = '';
+        }
+      });
 
       <?php
 
@@ -2930,9 +3311,8 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
       ?>
 
       function showErrorAlert() {
-
         const alertTitle = <?php echo json_encode($alertTitle) ?>;
-        const alertText = <?php echo json_encode($alertText) ?>
+        const alertText = <?php echo json_encode($alertText) ?>;
 
         Swal.fire({
           toast: true,
@@ -2955,10 +3335,9 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
           willClose: () => {}
         });
       }
-      <?php if (isset($_SESSION['month']) || isset($_SESSION['year']) || isset($_SESSION['exists']) || isset($_SESSION['address']) || isset($_SESSION['lot']) || isset($_SESSION['frontage']) || isset($_SESSION['invalid']) || isset($_SESSION['exceed']) || isset($_SESSION['quantity']) || isset($_SESSION['shortMonth']) || isset($_SESSION['existingFirm'])) : ?>
+      <?php if (isset($_SESSION['month']) || isset($_SESSION['year']) || isset($_SESSION['exists']) || isset($_SESSION['lot']) || isset($_SESSION['frontage']) || isset($_SESSION['invalid']) || isset($_SESSION['exceed']) || isset($_SESSION['quantity']) || isset($_SESSION['shortMonth']) || isset($_SESSION['existingFirm'])) : ?>
         showErrorAlert();
       <?php endif; ?>
-
     });
   </script>
   <script>
@@ -2966,6 +3345,7 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
     const rental = document.getElementById("rental");
     const companies = document.querySelectorAll('input[type="radio"][name="company"]')
     const prprties = document.querySelectorAll('input[type="radio"][name="prprty"]')
+    const livelihoods = document.querySelectorAll('input[type="checkbox"][name=""]');
 
     if (owned.checked == true) {
       for (i = 0; i < companies.length; i++) {
@@ -2983,6 +3363,7 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
       for (j = 0; j < prprties.length; j++) {
         prprties[j].checked = false;
         prprties[j].disabled = true;
+        // console.log(`RENTAL`)
       }
       for (k = 0; k < companies.length; k++) {
         companies[k].disabled = false;
@@ -3002,9 +3383,7 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
 
     // CLEAR THE LOCAL STORAGE WHENEVER THE USER REFRESHES THE PAGE
     window.addEventListener('keydown', function(event) {
-      // Check if F5 key (keyCode 116) or Ctrl+R (keyCode 82 with Ctrl pressed) is pressed
       if ((event.ctrlKey && event.keyCode === 82)) {
-        // Clear the localStorage
         localStorage.clear();
         <?php
 
@@ -3026,11 +3405,35 @@ $brgy_code = isset($_SESSION['brgy_code']) ? $_SESSION['brgy_code'] : '';
     //   }
     // };
   </script>
-
   <?php
 
-  // UNSET ALL THE ERROR SESSION
+  try {
+    $fetchBranch = $conn->prepare("SELECT ISNULL(U_Name,'')[BranchName], ISNULL(U_Region,'')[Region]
+        FROM VIAC_PROD_NEW.dbo.OWHS WHERE LEFT(WhsCode,4) NOT IN ('8888','9999') 
+        AND U_Region = :U_Region GROUP BY ISNULL(U_Name,''), ISNULL(U_Region,'')");
+    $fetchBranch->bindParam(":U_Region", $region);
+    $fetchBranch->execute();
+  } catch (PDOException $e) {
+  ?>
+    <script>
+      Swal.fire({
+        icon: "error",
+        title: "System under maintenance",
+        text: "Please come back later.",
+        confirmButtonText: "OKAY",
+        confirmButtonColor: "#d33",
+        allowOutsideClick: () => false,
+      }).then((result) => {
+        if (result.isConfirmed) {
+          window.location.href = "home.php";
+        }
+      })
+    </script>
+  <?php
+    exit();
+  }
 
+  // UNSET ALL THE ERROR SESSION
   $session_vars = [
     'month',
     'year',

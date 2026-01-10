@@ -17,14 +17,14 @@ $("#updateAccount").submit(function (e) {
             timerProgressBar: true,
             showConfirmButton: false,
             willClose: () => {
-                location.reload();
+              location.reload();
             },
             customClass: {
-                popup: 'small-alert',
-                title: 'small-title',
-                content: 'small-content'
-              }
-          })
+              popup: "small-alert",
+              title: "small-title",
+              content: "small-content",
+            },
+          });
           break;
         case "invalid":
           Swal.fire({
@@ -33,7 +33,7 @@ $("#updateAccount").submit(function (e) {
             text: "Please try again",
             confirmButtonText: "Try again",
             confirmButtonColor: "#d33",
-          })
+          });
           break;
         case "unmatched":
           Swal.fire({
@@ -42,7 +42,7 @@ $("#updateAccount").submit(function (e) {
             text: "Please confirm your password",
             confirmButtonText: "Try again",
             confirmButtonColor: "#d33",
-          })
+          });
           break;
         case "invalidcsrf":
           location.href = "./config.php?logout=true";
@@ -53,7 +53,7 @@ $("#updateAccount").submit(function (e) {
             title: res,
             confirmButtonText: "Try again",
             confirmButtonColor: "#d33",
-          })
+          });
       }
     },
   });

@@ -1,30 +1,24 @@
-// For the proposal chart (Line Graph)
 fetch("charts/proposal.php")
   .then((response) => response.json())
   .then((data) => {
-    console.log("Fetched data:", data); // Log the entire fetched data
+    console.log("Fetched data:", data);
 
-    // Check if the data is empty or not an array
     if (!Array.isArray(data) || data.length === 0) {
       console.warn(
         "No data received for proposal. Displaying placeholder chart."
       );
 
-      // Check if this block is being entered
       console.log(
         "Data is empty or not an array. Proceeding to render placeholder chart..."
       );
 
-      // Ensure this function is being called
       renderEmptyLineChart("proposal");
-      return; // Exit the function early after rendering the empty chart
+      return;
     }
 
-    // Extracting month and total values
     const month = data.map((item) => item.month);
     const total = data.map((item) => item.total);
 
-    // Debug: Check if the mappings are correct
     console.log("Mapped months:", month);
     console.log("Mapped totals:", total);
 
@@ -70,10 +64,9 @@ fetch("charts/proposal.php")
   })
   .catch((error) => {
     console.error("Error fetching data:", error);
-    renderEmptyLineChart("proposal"); // Call line chart placeholder on error
+    renderEmptyLineChart("proposal");
   });
 
-// For the proposal status chart (Bar Graph)
 fetch("charts/proposal_status.php")
   .then((response) => response.json())
   .then((data) => {
@@ -81,7 +74,7 @@ fetch("charts/proposal_status.php")
       console.warn(
         "No data received for proposal status. Displaying placeholder chart."
       );
-      renderEmptyBarChart("proposal_status"); // Call bar chart placeholder
+      renderEmptyBarChart("proposal_status");
       return;
     }
 

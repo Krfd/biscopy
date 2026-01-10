@@ -57,7 +57,17 @@ $(document).ready(function () {
               confirmButtonText: "Try again",
               confirmButtonColor: "#d33",
               allowOutsideClick: false,
-            })
+            });
+            break;
+          case "removed":
+            Swal.fire({
+              icon: "error",
+              title: "Account has been removed.",
+              text: "For more assistance, please contact the system's administrator.",
+              confirmButtonText: "OKAY",
+              confirmButtonColor: "#d33",
+              allowOutsideClick: false,
+            });
             break;
           case "banned":
             Swal.fire({
@@ -67,7 +77,7 @@ $(document).ready(function () {
               confirmButtonText: "OKAY",
               confirmButtonColor: "#d33",
               allowOutsideClick: false,
-            })
+            });
             break;
           case "unknown":
             Swal.fire({
@@ -77,7 +87,7 @@ $(document).ready(function () {
               confirmButtonText: "OKAY",
               confirmButtonColor: "#d33",
               allowOutsideClick: false,
-            })
+            });
             break;
           case "invalidcsrf":
             location.href = "./config.php?logout=true";
@@ -89,7 +99,7 @@ $(document).ready(function () {
               confirmButtonText: "OKAY",
               confirmButtonColor: "#d33",
               allowOutsideClick: false,
-            })
+            });
         }
       },
     });

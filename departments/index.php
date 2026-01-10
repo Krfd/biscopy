@@ -6,8 +6,6 @@ $token = hash_hmac('sha256', 'For login supervisor', $key);
 $forgotKey = bin2hex(random_bytes(128));
 $forgotToken = hash_hmac('sha256', 'For forgot password', $forgotKey);
 
-// connection configuration
-
 $servername = "192.168.101.68";
 $db = "IAP_BPHUB";
 $password = "SB1Admin";
@@ -19,10 +17,8 @@ function errorHandler($errno, $errstr, $errfile, $errline)
     file_put_contents('error_log.txt', $logMessage, FILE_APPEND);
 }
 
-// Set the error handler
 set_error_handler("errorHandler");
 
-// check connection
 try {
     $conn = new PDO("sqlsrv:server=$servername;database=$db;TrustServerCertificate=true", "sa", $password);
     $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -69,41 +65,7 @@ try {
 </head>
 
 <body>
-    <div class="modal fade p-4" id="forgot">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content rounded-3 shadow">
-                <div class="modal-body p-4">
-                    <h5 class="text-center fw-bold">Forgot Password</h5>
-                    <form id="forgotPassword" class="mt-3 mb-0" method="post">
-                        <input type="hidden" name="forgotKey" value="<?php echo $forgotKey ?>">
-                        <input type="hidden" name="forgotToken" value="<?php echo $forgotToken ?>">
-                        <div class="form-floating">
-                            <input type="text" class="form-control" name="forgotrm" id="forgotrm" pattern="[A-Za-z\s]+" title="Only letters and white spaces are allowed" placeholder="Enter username" required autocomplete="off" oninput="convertToUppercase(this)" maxlength="20">
-                            <label for="forgotrm" class="form-label">Enter username</label>
-                        </div>
-                        <div class="form-floating mt-3">
-                            <input type="text" name="q1" id="q1" class="form-control" pattern="[A-Za-z\s]+" title="Only letters and white spaces are allowed" placeholder="What is your Mother's maiden name?" required autocomplete="off" oninput="convertToUppercase(this)" maxlength="20">
-                            <label for="q1" class="form-label">What is your Mother's maiden name?</label>
-                        </div>
-                        <div class="form-floating mt-3">
-                            <input type="text" class="form-control" name="q2" id="q2" pattern="[A-Za-z\s]+" title="Only letters and white spaces are allowed" placeholder="What was the name of your first pet?" required autocomplete="off" oninput="convertToUppercase(this)" maxlength="20">
-                            <label for="q2" class="form-label">What was the name of your first pet?</label>
-                        </div>
-                        <div class="form-floating mt-3">
-                            <input type="text" class="form-control" name="q3" id="q3" pattern="[A-Za-z\s]+" title="Only letters and white spaces are allowed" placeholder="What is your favorite food?" required autocomplete="off" oninput="convertToUppercase(this)" maxlength="20">
-                            <label for="q3" class="form-label">What is your favorite food?</label>
-                        </div>
-                        <div class="flex nowrap p-0">
-                            <button type="submit" class="btn d-block mx-auto btn-link fs-6 text-decoration-none m-0 mt-3 rounded-0" id="forgotBtn">
-                                <strong>Submit</strong>
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="container shadow rounded-1 pt-5 mt-5 mt-md-0 pb-3">
+    <div class="container shadow rounded-1 pt-5 mt-5-lg-5 pb-3">
         <div class="d-flex justify-content-center align-items-center gap-3">
             <div>
                 <img src="../icons/logo.jpg" style="width: 50px; height: auto" class="rounded-2" alt="">
@@ -143,10 +105,11 @@ try {
                 </div>
                 <button type="submit" name="login" id="loginButton" class="btn-primary btn text-white mx-auto d-block w-100 mt-3 py-1">Login</button>
                 <div class="text-center mt-3">
-                    <a href="#" data-bs-toggle="modal" data-bs-target="#forgot" class="text-decoration-none">Forgot Password?</a>
+                    <a href="#" id="forgot" class="text-decoration-none">Forgot Password?</a>
                 </div>
             </div>
         </form>
+    </div>
 </body>
 <!-- JQUERY -->
 <script src="../lib/jquery/jquery-3.7.1.min.js"></script>
@@ -154,13 +117,12 @@ try {
 <script src="../lib/sweetalert/dist/sweetalert2.all.min.js"></script>
 <!-- BOOTSTRAP -->
 <script src="../lib/js/bootstrap.bundle.min.js"></script>
+<!-- LOGIN -->
 <script src="js/login.js"></script>
-<script src="js/forgotPassword.js"></script>
-
-<!-- TO UPPER CASE -->
+<!-- PROMPT FOR PASSWORD RECOVERY -->
+<script src="./../script/promptPassword.js"></script>
 <script>
     function convertToUppercase(inputField) {
-        // Make sure inputField is the input element and convert its value to uppercase
         if (inputField && inputField.value) {
             inputField.value = inputField.value.toUpperCase();
         }
@@ -216,6 +178,27 @@ try {
             }
         });
     });
+
+    // ADJUST TARGET DATE ON LOAD
+    // document.addEventListener('DOMContentLoaded', function() {
+    //     fetch('../api/extendTargetDate.php', {
+    //             method: "GET",
+    //             headers: {
+    //                 "Content-Type": "application/json"
+    //             }
+    //         })
+    //         .then(response => response.json())
+    //         .then(result => {
+    //             if (result.success && result.results) {
+    //                 console.log("Target dates updated: \n", result.results);
+    //             } else {
+    //                 console.error("Error in the response:", result.message || "Unknown error");
+    //             }
+    //         })
+    //         .catch(err => {
+    //             console.error("Error updating target dates:", err);
+    //         });
+    // });
 </script>
 
 </html>

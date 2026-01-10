@@ -1,6 +1,6 @@
 <?php
 
-include("config.php");
+include("../../config/conn.php");
 
 // Update form here
 $admin_id = htmlspecialchars($_POST['admin_id']);

@@ -1,22 +1,8 @@
 <?php
 
-session_start();
+include("../config/conn.php");
 
-// connection configuration
-$servername = "192.168.101.68";
-$db = "IAP_BPHUB";
-$username = "sa";
-$password = "SB1Admin";
-
-// check connection
-try {
-    $conn = new PDO("sqlsrv:server=$servername;database=$db;TrustServerCertificate=true", $username, $password);
-    $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-} catch (PDOException $e) {
-    die("Connection failed: " . $e->getMessage());
-}
-
-if (!isset($_POST['newPassword']) || !isset($_POST['confirmPassword']) || !isset($_POST['adminId']) || !isset($_POST['reset']) || !isset($_POST['changePassKey'])) {
+if (!isset($_POST['newPassword']) || !isset($_POST['confirmPassword']) || !isset($_POST['adminId']) || !isset($_POST['changePassKey'])) {
     header("Location: ../user.php");
     exit();
 }
@@ -25,7 +11,6 @@ if (!isset($_POST['newPassword']) || !isset($_POST['confirmPassword']) || !isset
 $new = htmlspecialchars($_POST['newPassword']);
 $confirmPassword = htmlspecialchars($_POST['confirmPassword']);
 $user_id = htmlspecialchars($_POST['adminId']);
-$reset = htmlspecialchars($_POST['reset']);
 $changePassKey = htmlspecialchars($_POST['changePassKey']);
 
 $changePassToken = hash_hmac('sha256', "Change password for first login of admin", $changePassKey);
@@ -50,10 +35,13 @@ try {
             $update->execute();
 
             echo "changed";
+            exit;
         } else {
             echo "invalidcsrf";
+            exit;
         }
     }
 } catch (PDOException $e) {
+    errorHandler(E_WARNING, $e->getMessage(), $e->getFile(), $e->getLine());
     echo "Error " . $e->getMessage();
 }

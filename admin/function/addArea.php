@@ -1,10 +1,6 @@
 <?php
 
-include("config.php");
-
-if (!$conn) {
-    echo "Connection failed!";
-}
+include("../../config/conn.php");
 
 // ADD LOT AND FLOOR AREA
 $lot = $_POST['lot'];

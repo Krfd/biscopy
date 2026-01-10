@@ -1,61 +1,63 @@
 <?php
 
-// Custom error handler to log errors
+session_start();
+
 function errorHandler($errno, $errstr, $errfile, $errline)
 {
+    date_default_timezone_set('Asia/Manila');
     $logMessage = "[" . date("Y-m-d H:i:s") . "] Error: [$errno] $errstr in $errfile on line $errline" . PHP_EOL;
     file_put_contents('error_log.txt', $logMessage, FILE_APPEND);
 }
 
-// Set the custom error handler
+// Set the error handler
 set_error_handler("errorHandler");
 
-// Simulate fetching the region value (normally you'd get this from $_GET['region'])
-$region = isset($_GET['region']) ? $_GET['region'] : null;
-
-// Database connection configuration
 $servername = "192.168.101.68";
+$db = "IAP_BPHUB";
+$username = "sa";
 $password = "SB1Admin";
 $options = array(
     PDO::SQLSRV_ATTR_ENCODING => PDO::SQLSRV_ENCODING_UTF8,
     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION
 );
 
+// check connection
 try {
-    // Establish connection to the SQL Server database
-    $conn = new PDO("sqlsrv:server=$servername;database=IAP_BPHUB;TrustServerCertificate=true", "sa", $password, $options);
+    $conn = new PDO("sqlsrv:server=$servername;database=$db;TrustServerCertificate=true", $username, $password, $options);
     $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 } catch (PDOException $e) {
-    // Log error and stop script if connection fails
     errorHandler(E_WARNING, $e->getMessage(), $e->getFile(), $e->getLine());
     die("Connection failed: " . $e->getMessage());
 }
 
-// SQL query depending on whether a region is provided
+$region = isset($_GET['region']) ? $_GET['region'] : null;
+
 if ($region) {
-    $fetch = $conn->prepare(
-        "SELECT DISTINCT branch FROM branches WHERE area = :area OR area = NULL"
-    );
-    $fetch->bindParam(":area", $region);
+    // $fetch = $conn->prepare(
+    //     "SELECT DISTINCT branch FROM branches WHERE area = :area OR area = NULL"
+    // );
+    // $fetch->bindParam(":area", $region);
+    // $fetch->execute();
+
+    $fetch = $conn->prepare("SELECT DISTINCT branch FROM [WH_SEQUENCE].dbo.WH_INFO WHERE region = :region");
+    $fetch->bindParam(":region", $region);
     $fetch->execute();
 
-    // Fetch branches for the given region
     $fetchBranches = $fetch->fetchAll(PDO::FETCH_ASSOC);
 
-    // If no branches found for the specific region, fetch all branches
     if (count($fetchBranches) <= 0) {
-        $fetch = $conn->prepare("SELECT DISTINCT branch FROM branches");
+        // $fetch = $conn->prepare("SELECT DISTINCT branch FROM branches");
+        $fetch = $conn->prepare("SELECT [branch], HUB, WHTYPEFROM [WH_SEQUENCE].dbo.WH_INFO WHERE LEN(HUB) >= 4 AND ((WHTYPE <> 'M' OR WHTYPE IS NULL) OR (WHTYPE = 'M' AND LEN(HUB) = 4 AND HUB != 'NWC1')) AND branch != 'OTON'");
         $fetch->execute();
         $fetchBranches = $fetch->fetchAll(PDO::FETCH_ASSOC);
     }
 } else {
-    // If no region is specified, fetch all branches
-    $fetch = $conn->prepare("SELECT DISTINCT branch FROM branches");
+    // $fetch = $conn->prepare("SELECT DISTINCT branch FROM branches");
+    $fetch = $conn->prepare("SELECT [branch], HUB, WHTYPE FROM [WH_SEQUENCE].dbo.WH_INFO WHERE LEN(HUB) >= 4 AND ((WHTYPE <> 'M' OR WHTYPE IS NULL) OR (WHTYPE = 'M' AND LEN(HUB) = 4 AND HUB != 'NWC1')) AND branch != 'OTON'");
     $fetch->execute();
     $fetchBranches = $fetch->fetchAll(PDO::FETCH_ASSOC);
 }
 
-// Output branch names based on the query result
 header('Content-Type: application/json');
 
 $response = [];

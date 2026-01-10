@@ -4,28 +4,30 @@ session_start();
 
 function errorHandler($errno, $errstr, $errfile, $errline)
 {
+    date_default_timezone_set('Asia/Manila');
     $logMessage = "[" . date("Y-m-d H:i:s") . "] Error: [$errno] $errstr in $errfile on line $errline" . PHP_EOL;
     file_put_contents('error_log.txt', $logMessage, FILE_APPEND);
 }
 
-// Set the error handler
 set_error_handler("errorHandler");
-
-// connection configuration
 
 $servername = "192.168.101.68";
 $db = "IAP_BPHUB";
 $username = "sa";
 $password = "SB1Admin";
+$options = array(
+    PDO::SQLSRV_ATTR_ENCODING => PDO::SQLSRV_ENCODING_UTF8,
+    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION
+);
 
-// check connection
 try {
-    $conn = new PDO("sqlsrv:server=$servername;database=$db;TrustServerCertificate=true", $username, $password);
+    $conn = new PDO("sqlsrv:server=$servername;database=$db;TrustServerCertificate=true", $username, $password, $options);
     $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 } catch (PDOException $e) {
     errorHandler(E_WARNING, $e->getMessage(), $e->getFile(), $e->getLine());
     die("Connection failed: " . $e->getMessage());
 }
+
 
 if (!isset($_POST['username']) || !isset($_POST['region']) && !isset($_SERVER['HTTP_REFERER'])) {
     header("location: config.php?logout=true");
@@ -34,11 +36,16 @@ if (!isset($_POST['username']) || !isset($_POST['region']) && !isset($_SERVER['H
 
 $root = "../users/";
 // CREATE ADMIN
-$rm = htmlspecialchars($_POST['username']);
-$region = htmlspecialchars($_POST['region']);
+$rm = $_POST['username'];
+$region = $_POST['region'];
 $rm = strtoupper(trim($rm));
+if (isset($_POST['regions'])) {
+    $regions = implode(', ', $_POST['regions']);
+} else {
+    $regions = NULL;
+}
 $hashedPassword = password_hash("Password", PASSWORD_DEFAULT);
-$key = htmlspecialchars($_POST['newAdminKey']);
+$key = $_POST['newAdminKey'];
 $token = hash_hmac('sha256', 'For new admin', $key);
 
 try {
@@ -58,10 +65,12 @@ try {
                         echo "exists";
                         exit();
                     } else {
-                        $adduser = $conn->prepare("INSERT INTO [user] (admin, rm, region, pass, disabled, firstLogin, reset, resigned, modified) VALUES (1, :rm, :region, :pass, 0, 1, 1, 0, SYSDATETIME())");
+                        $adduser = $conn->prepare("INSERT INTO [user] (admin, rm, region, pass, areas, disabled, firstLogin, resigned, modified) 
+                        VALUES (1, :rm, :region, :pass, :areas, 0, 1, 0, SYSDATETIME())");
                         $adduser->bindParam(":rm", $rm);
                         $adduser->bindParam(":region", $region);
                         $adduser->bindParam(":pass", $hashedPassword);
+                        $adduser->bindParam(":areas", $regions);
                         $adduser->execute();
 
                         $entry = $conn->prepare("SELECT user_id, rm FROM [user] WHERE admin = 1 AND rm = :rm");
@@ -95,10 +104,12 @@ try {
                 }
             }
         } else {
-            $adduser = $conn->prepare("INSERT INTO [user] (admin, rm, region, pass, disabled, firstLogin, reset, resigned, modified) VALUES (1, :rm, :region, :pass, 0, 1, 1, 0, SYSDATETIME())");
+            $adduser = $conn->prepare("INSERT INTO [user] (admin, rm, region, pass, areas, disabled, firstLogin, resigned, modified) 
+            VALUES (1, :rm, :region, :pass, :areas, 0, 1, 0, SYSDATETIME())");
             $adduser->bindParam(":rm", $rm);
             $adduser->bindParam(":region", $region);
             $adduser->bindParam(":pass", $hashedPassword);
+            $adduser->bindParam(":areas", $regions);
             $adduser->execute();
 
             $entry = $conn->prepare("SELECT user_id, rm FROM [user] WHERE admin = 1 AND rm = :rm");

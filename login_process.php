@@ -12,14 +12,17 @@ function errorHandler($errno, $errstr, $errfile, $errline)
 // Set the error handler
 set_error_handler("errorHandler");
 
-// connection configuration
-
 $servername = "192.168.101.68";
-$db = "BPHUB_TEST";
+$db = "IAP_BPHUB";
 $username = "sa";
 $password = "SB1Admin";
 
-// check connection
+include("functions/activityLog.php");
+
+$ip = $_SERVER['REMOTE_ADDR'] ?? 'UNKNOWN';
+$hostname = gethostbyaddr($ip) ?: 'UNKNOWN';
+$deviceInfo = $hostname;
+
 try {
     $conn = new PDO("sqlsrv:server=$servername;database=$db;TrustServerCertificate=true", $username, $password);
     $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -32,15 +35,13 @@ if (!isset($_POST['rm']) || !isset($_POST['password']) || !isset($_POST['key']) 
     header("Location: index.php");
     exit();
 }
-// Login user
-$rm = htmlspecialchars($_POST['rm']);
-$pass = htmlspecialchars($_POST['password']);
+$rm = trim(htmlspecialchars($_POST['rm']));
+$pass = trim(htmlspecialchars($_POST['password']));
 $key = htmlspecialchars($_POST['key']);
 $token = hash_hmac('sha256', 'For login', $key);
 
 try {
-
-    $query = $conn->prepare("SELECT user_id, admin, rm, pass, disabled FROM [user] WHERE rm = :rm");
+    $query = $conn->prepare("SELECT user_id, admin, rm, pass, disabled, resigned FROM [user] WHERE rm = :rm");
     $query->bindParam(":rm", $rm);
     $query->execute();
 
@@ -50,12 +51,17 @@ try {
         foreach ($rows as $row) {
             if (hash_equals($token, $_POST['token'])) {
                 if (password_verify($pass, $row->pass)) {
-                    if ($row->disabled == 1) {
+                    if ($row->disabled == 1 && $row->resigned == 1) {
+                        echo "removed";
+                        exit();
+                    } elseif ($row->disabled == 1) {
                         echo "banned";
                         exit();
                     } else {
                         if ($row->admin == 1 && $row->rm == $rm) {
                             $_SESSION['id'] = $row->user_id;
+
+                            actLog($deviceInfo, $row->rm, "LOGGED IN - " . $row->rm);
                             echo "admin";
                             exit();
                         } elseif ($row->admin && $row->rm != $rm) {
@@ -64,6 +70,8 @@ try {
                         } else {
                             if ($row->admin == 0 && $row->rm == $rm) {
                                 $_SESSION['id'] = $row->user_id;
+
+                                actLog($deviceInfo, $row->rm, "LOGGED IN - " . $row->rm);
                                 echo "user";
                                 exit();
                             } else {

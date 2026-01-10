@@ -1,10 +1,6 @@
 <?php
 
-include("config.php");
-
-if (!$conn) {
-    echo "Connection failed!";
-}
+include("../../config/conn.php");
 
 $region_id = $_POST['region_id'];
 $old_region = trim($_POST['old_region']);

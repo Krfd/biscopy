@@ -22,31 +22,21 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>User's Account</title>
-  <!-- Icon -->
   <link rel="icon" href="icons/logo.jpg" />
-
-  <!-- SIDEBAR CSS -->
   <link rel="stylesheet" href="css/sidebar_style.css" />
-
-  <!-- CSS -->
   <link rel="stylesheet" href="css/style.css" />
-
-  <!-- INPUT SHADOW CSS -->
   <link rel="stylesheet" href="css/shadow.css" />
-
-  <!-- Bootstrap CSS -->
   <link rel="stylesheet" href="../lib/css/bootstrap.min.css" />
-
-  <!-- Datatables CSS -->
   <link rel="stylesheet" href="../lib/datatables/dataTables.css" />
-
-  <!-- Alerts -->
   <link rel="stylesheet" href="../lib/sweetalert/dist/sweetalert2.min.css" />
-
-  <!-- BOOTSTRAP ICONS -->
   <link href="../lib/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
 
   <style>
+    .table-container {
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+
     .form-control,
     .form-select {
       border: 0px solid transparent;
@@ -59,6 +49,32 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
       border: 0px solid #333333;
       outline: 0.3px solid #333333;
       box-shadow: 5px 5px #333333;
+    }
+
+    .overall-progress {
+      overflow-y: auto;
+    }
+
+    .overall-progress::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .overall-progress::-webkit-scrollbar-track {
+      background: #CECECE;
+      border-radius: 50px;
+    }
+
+    .overall-progress::-webkit-scrollbar-thumb {
+      background: #33A1F1;
+      border-radius: 50px;
+    }
+
+    table thead {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      /* Make sure the header stays above other content */
+      background-color: #f8f9fa
     }
   </style>
 </head>
@@ -170,7 +186,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
   }
   ?>
 
-  <nav class="sidebar close h-auto">
+  <nav class="sidebar close">
     <header>
       <div class="image-text toggle" style="cursor: pointer">
         <span class="image">
@@ -216,9 +232,21 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
               <span class="text ms-2 text-primary">Account</span>
             </a>
           </li>
+          <!-- <li class="nav-link rounded-3">
+            <a href="departments.php" type="button">
+              <i class="ms-3 bi bi-people-fill fs-3 text-primary-emphasis"></i>
+              <span class="text text-primary ms-2">Departments</span>
+            </a>
+          </li>
+          <li class="nav-link rounded-3">
+            <a href="overall_tasks.php" type="button">
+              <i class="ms-3 bi bi-person-lines-fill fs-3 text-primary-emphasis"></i>
+              <span class="text text-primary ms-2">Overall Tasks</span>
+            </a>
+          </li> -->
+          <hr>
         </ul>
       </div>
-      <hr>
       <div class="bottom-content gap-5 d-flex flex-column gap-5 gap-md-3">
         <li class="nav-link rounded-3">
           <a href="#" data-bs-toggle="modal" data-bs-target="#logout">
@@ -334,14 +362,13 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
   </div>
   <section class="home slate">
     <main class="container-fluid p-0 p-md-3 p-lg-4 pt-3 slate">
-      <!-- Floating Button -->
       <div class="floating-container">
         <button class="floating-button bg-primary" type="button" data-bs-toggle="modal" data-bs-target="#create_user">
           <i class="bi bi-plus-lg text-light"></i>
         </button>
       </div>
       <div class="d-block menu-box ms-3">
-        <div class="rounded-5 bg-light p-2 d-md-none menu-toggler" style="max-width: 50px">
+        <div class="rounded-5 bg-light p-2 d-md-none menu-toggler" style="max-width: 50px; cursor: pointer">
           <div class="text-center">
             <i class="bi bi-list fs-5"></i>
           </div>
@@ -357,7 +384,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
           </button>
         </div>
       </div>
-      <div class="table-responsive-sm mx-3 mx-md-0">
+      <div class="table-responsive-sm mx-3 mx-md-0 table-container overall-progress">
         <table class="w-100 table-auto display shadow-sm table-responsive bg-light" id="myTable">
           <thead class="text-start text-primary-emphasis">
             <tr class="text-start">
@@ -377,6 +404,11 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
             $users->execute();
 
             $fetchUsers = $users->fetchAll(PDO::FETCH_OBJ);
+
+            $regionLists = $conn->prepare("SELECT region FROM regionlist");
+            $regionLists->execute();
+
+            $fetchRegions = $regionLists->fetchAll(PDO::FETCH_COLUMN);
 
             if ($fetchUsers) {
               foreach ($fetchUsers as $user) {
@@ -434,10 +466,14 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
                   $resign = '<li><a class="dropdown-item rounded-1 text-primary-emphasis resign" data-id="' . $id . '" href="#">Remove</a></li>';
                 }
 
+                if (!empty($region) && !in_array($region, $fetchRegions)) {
+                  $resign = '';
+                  $update = '';
+                }
+
                 $rowClass = $resigned == 1 ? 'class="bg-secondary-subtle"' : '';
 
-                echo '
-                    <tr ' . $rowClass . '>
+                echo '<tr ' . $rowClass . '>
                       <td>' . $id . '</td>
                       <td>' . $rm . '</td>
                       <td><a href="' . $root . '" target="_blank" class="text-decoration-none"><img src="' . $root . '" style="width: 40px; height: 40px; border-radius: 100%" class="border border-2 border-primary object-fit-cover"></a></td>
@@ -447,11 +483,13 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
                       <td>' . $status . '</td>
                     <td>
                       <div class="dropdown col-1 rounded-3">
-                        <i class="bi bi-three-dots fs-5" data-bs-toggle="dropdown" ></i>';
-                if ($resigned != 1) {
-                  echo '<ul class="dropdown-menu px-1 shadow">
+                        <i class="bi bi-three-dots fs-5" data-bs-toggle="dropdown" style="cursor:pointer"></i>';
+                if (empty($areaResponsibility)) {
+                  if ($resigned != 1) {
+                    echo '<ul class="dropdown-menu px-1 shadow">
                         ' . $option . $update . $reset . $resign . '
                         </ul>';
+                  }
                 }
                 echo '</div>
                     </td>
@@ -477,6 +515,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
   <script src="js/time.js"></script>
   <!-- UPDATE ADMIN PASSWORD -->
   <script src="js/adminUpdatePassword.js"></script>
+  <!-- CREATE USER -->
   <script src="js/createUser.js"></script>
   <!-- AUTO LOGOUT -->
   <script src="js/autoLogout.js"></script>
@@ -486,6 +525,11 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
   <script src="js/resetUserPassword.js"></script>
   <!-- CHECK INTERNET CONNECTION -->
   <script src="js/checkAdminInternetConnection.js"></script>
+  <script>
+    const BASE_URL = "<?php echo "/bphub"; ?>";
+  </script>
+  <!-- AUTOLOGOUT FOR INACTIVE USER -->
+  <script src="../script/customLogout.js"></script>
   <script>
     $(document).ready(function() {
       $("#myTable").DataTable({
@@ -609,7 +653,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
 
         Swal.fire({
           title: "Remove this user?",
-          text: "This action will remove the user from the system.",
+          text: "This action will remove the user to the system.",
           icon: "warning",
           showCancelButton: true,
           confirmButtonText: "Confirm",
@@ -631,7 +675,7 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
                   Swal.fire({
                     icon: "success",
                     iconColor: "#45eb45",
-                    title: "Success!",
+                    title: "Success",
                     text: "User has been removed",
                     confirmButtonColor: "#45eb45",
                     confirmButtonText: "Continue",

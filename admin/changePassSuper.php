@@ -1,20 +1,7 @@
 <?php
 
-session_start();
+include("../../config/conn.php");
 
-$servername = "192.168.101.68";
-$db = "IAP_BPHUB";
-$username = "sa";
-$password = "SB1Admin";
-
-// check connection
-try {
-    $conn = new PDO("sqlsrv:server=$servername;database=$db;TrustServerCertificate=true", $username, $password);
-    $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-} catch (PDOException $e) {
-    errorHandler(E_WARNING, $e->getMessage(), $e->getFile(), $e->getLine());
-    die("Connection failed: " . $e->getMessage());
-}
 if (!isset($_POST['new']) || !isset($_POST['confirmPassword']) || !isset($_POST['changePass_id']) || !isset($_POST['reset']) || !isset($_POST['changePassKey'])) {
     header("Location: super_config.php?logout=true");
     exit();

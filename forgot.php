@@ -3,7 +3,7 @@
 session_start();
 
 $servername = "192.168.101.68";
-$db = "BPHUB_TEST";
+$db = "IAP_BPHUB";
 $username = "sa";
 $password = "SB1Admin";
 $options = array(
@@ -35,10 +35,10 @@ if (!isset($_POST['forgotrm']) || !isset($_POST['q1']) || !isset($_POST['q2']) |
     exit();
 }
 
-$forgotrm = htmlspecialchars($_POST['forgotrm']);
-$q1 = htmlspecialchars($_POST['q1']);
-$q2 = htmlspecialchars($_POST['q2']);
-$q3 = htmlspecialchars($_POST['q3']);
+$forgotrm = trim($_POST['forgotrm']);
+$q1 = trim($_POST['q1']);
+$q2 = trim($_POST['q2']);
+$q3 = trim($_POST['q3']);
 
 $forgotKey = htmlspecialchars($_POST['forgotKey']);
 $forgotToken = hash_hmac('sha256', 'For forgot password', $forgotKey);
@@ -64,9 +64,9 @@ try {
                         exit();
                     }
 
-                    $fetchUser = $conn->prepare("SELECT user_id, name, q1, q2, q3 FROM questions WHERE user_id = :user_id AND name = :name AND q1 = :q1 AND q2 = :q2 AND q3 = :q3");
+                    $fetchUser = $conn->prepare("SELECT user_id, q1, q2, q3 FROM [user] WHERE user_id = :user_id AND rm = :rm AND q1 = :q1 AND q2 = :q2 AND q3 = :q3");
                     $fetchUser->bindParam(":user_id", $user_id);
-                    $fetchUser->bindParam(":name", $forgotrm);
+                    $fetchUser->bindParam(":rm", $forgotrm);
                     $fetchUser->bindParam(":q1", $q1);
                     $fetchUser->bindParam(":q2", $q2);
                     $fetchUser->bindParam(":q3", $q3);
@@ -93,6 +93,7 @@ try {
                     }
                 }
             } catch (PDOException $e) {
+                errorHandler(E_WARNING, $e->getMessage(), $e->getFile(), $e->getLine());
                 echo "unrecognized";
                 exit();
             }

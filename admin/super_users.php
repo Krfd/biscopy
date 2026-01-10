@@ -1,8 +1,6 @@
 <?php
 
 include("super_config.php");
-$key = bin2hex(random_bytes(128));
-$token = hash_hmac('sha256', 'For new user', $key);
 
 $updateUserKey = bin2hex(random_bytes(128));
 $updateUserToken = hash_hmac('sha256', 'For region', $updateUserKey);
@@ -16,6 +14,11 @@ $adminToken = hash_hmac('sha256', 'Set admin to user', $adminKey);
 $viewerKey = bin2hex(random_bytes(128));
 $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
 
+// REGION LIST
+$regions = $conn->prepare("SELECT region FROM regionlist WHERE region != 'LUZON' ORDER BY region");
+$regions->execute();
+
+$regionArea = $regions->fetchAll(PDO::FETCH_OBJ);
 
 ?>
 <!DOCTYPE html>
@@ -25,31 +28,21 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>User's Account</title>
-    <!-- Icon -->
     <link rel="icon" href="icons/logo.jpg" />
-
-    <!-- SIDEBAR CSS -->
     <link rel="stylesheet" href="css/sidebar_style.css" />
-
-    <!-- CSS -->
     <link rel="stylesheet" href="css/style.css" />
-
-    <!-- INPUT SHADOW CSS -->
     <link rel="stylesheet" href="css/shadow.css" />
-
-    <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="../lib/css/bootstrap.min.css" />
-
-    <!-- Datatables CSS -->
     <link rel="stylesheet" href="../lib/datatables/dataTables.css" />
-
-    <!-- Alerts -->
     <link rel="stylesheet" href="../lib/sweetalert/dist/sweetalert2.min.css" />
-
-    <!-- BOOTSTRAP ICONS -->
     <link href="../lib/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
 
     <style>
+        .table-container {
+            max-height: 75vh;
+            overflow-y: auto;
+        }
+
         .form-control,
         .form-select {
             border: 0px solid transparent;
@@ -62,6 +55,31 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
             border: 0px solid #333333;
             outline: 0.3px solid #333333;
             box-shadow: 5px 5px #333333;
+        }
+
+        .overall-progress {
+            overflow-y: auto;
+        }
+
+        .overall-progress::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .overall-progress::-webkit-scrollbar-track {
+            background: #CECECE;
+            border-radius: 50px;
+        }
+
+        .overall-progress::-webkit-scrollbar-thumb {
+            background: #33A1F1;
+            border-radius: 50px;
+        }
+
+        table thead {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            background-color: #f8f9fa
         }
     </style>
 </head>
@@ -102,9 +120,42 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
             </div>
         </div>
     </div>
+    <!-- NEW SUPER ADMIN -->
+    <div class="modal fade p-4 py-md-5"
+        tabindex="-1"
+        role="dialog"
+        id="addSuperAdmin">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content rounded-3 shadow">
+                <form action="" method="post" id="addSuperAdminForm">
+                    <div class="modal-body p-4 text-center">
+                        <h5 class="mb-0 fw-semibold">Create Admin</h5>
+                    </div>
+                    <div class="px-5 mx-auto mb-3">
+                        <input type="text" name="admin" id="admin" placeholder="Enter name" class="form-control" maxlength="20" required>
+                    </div>
+                    <div class="modal-footer flex-nowrap p-0">
+                        <button
+                            type="submit"
+                            name="addAdminBtn"
+                            id="addAdminBtn"
+                            class="btn btn-lg btn-link fs-6 text-decoration-none col-6 py-3 m-0 rounded-0 border-end">
+                            <strong>Add</strong>
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-lg btn-link fs-6 text-decoration-none col-6 py-3 m-0 rounded-0"
+                            data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
     <!-- CREATE ADMIN MODAL -->
     <div class="modal fade" id="create_admin">
-        <div class="modal-dialog">
+        <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
                     <h3 class="modal-title fw-bold text-primary-emphasis">Create Admin</h5>
@@ -120,7 +171,26 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                             <label for="username" class="form-label">Username</label>
                         </div>
                         <div class="my-3">
-                            <input type="text" class="form-control" name="region" value="HEAD OFFICE" required readonly>
+                            <!-- <input type="text" class="form-control" name="region" value="HEAD OFFICE" required readonly> -->
+                            <input type="text" class="form-control" name="region" placeholder="HEAD OFFICE" required>
+                        </div>
+                        <div class="row mb-3">
+                            <?php
+
+                            if ($regionArea) {
+                                foreach ($regionArea as $area) {
+                                    $areas =  $area->region;
+                                    echo '<div class="col-md-6">
+                                    <div class="mb-1">
+                                        <div class="form-check d-flex align-items-baseline mb-1">
+                                            <input type="checkbox" name="regions[]" id="' . $areas . '" class="form-check-input mt-1 me-2" value="' . $areas . '">
+                                            <label for="' . $areas . '" class="form-check-label lh-sm">' . $areas . '</label>
+                                        </div>
+                                    </div>
+                                </div>';
+                                }
+                            }
+                            ?>
                         </div>
                         <button type="submit" name="addadmin" id="newUserBtn" class="btn btn-primary mt-2 w-100 d-block mx-auto" disabled>Create Admin</button>
                     </form>
@@ -128,9 +198,10 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
             </div>
         </div>
     </div>
+
     <?php
 
-    $updateAdmin = $conn->prepare("SELECT user_id, admin, rm, region FROM [user] ORDER BY user_id");
+    $updateAdmin = $conn->prepare("SELECT user_id, admin, rm, region, areas FROM [user] ORDER BY user_id");
     $updateAdmin->execute();
 
     $fetchAdmins = $updateAdmin->fetchAll(PDO::FETCH_OBJ);
@@ -141,6 +212,10 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
             $admin_access = $admins->admin;
             $person_name = $admins->rm;
             $admin_region = $admins->region;
+            $areaList = $admins->areas;
+
+            $areaList = $admins->areas ?? '';
+            $selectedAreas = array_map('trim', explode(',', $areaList));
 
             echo '<div class="modal fade p-4" id="modal_' . $person_id . '">
                 <div class="modal-dialog" role="document">
@@ -180,23 +255,59 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
             }
             // END OF OTHER REGION
             echo '</select>
-            <label class="form-label">Select a region</label>
-            </div><div class="flex nowrap p-0">
-                            <button type="submit" class="btn d-block mx-auto btn-link fs-6 text-decoration-none m-0 mt-3 rounded-0" id="submit_' . $person_id . '">
-                                <strong>Submit</strong>
-                            </button>
+                                <label class="form-label">Select a region</label>
+                                </div><div class="flex nowrap p-0">
+                                    <button type="submit" class="btn d-block mx-auto btn-link fs-6 text-decoration-none m-0 mt-3 rounded-0" id="submit_' . $person_id . '">
+                                        <strong>Submit</strong>
+                                    </button>
+                                    </div>
+                                </form>
                             </div>
-                        </form>
+                        </div>
                     </div>
+                </div>';
+
+            // AREAS
+            echo '<div class="modal fade" id="areas_' . $person_id . '">
+            <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold text-primary-emphasis">Update Area for ' . $person_name . '</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="updateAreas_' . $person_id . '" method="post" class="d-block mx-auto">
+                        <input type="hidden" name="user_id" value="' . $person_id . '">
+                        <div class="row mb-3">';
+            if ($regionArea) {
+                foreach ($regionArea as $area) {
+                    $areas = $area->region;
+                    $checked = in_array($areas, $selectedAreas) ? 'checked' : '';
+
+                    echo '<div class="col-md-6">
+                                    <div class="mb-1">
+                                        <div class="form-check d-flex align-items-baseline mb-1">
+                                            <input type="checkbox" name="areas[]" id="' . $person_id . '_' . $areas . '" class="form-check-input mt-1 me-2" value="' . $areas . '" ' . $checked . '>
+                                            <label for="' . $person_id . '_' . $areas . '" class="form-check-label lh-sm">' . $areas . '</label>
+                                        </div>
+                                    </div>
+                                </div>';
+                }
+            }
+
+            echo '</div>
+                        <button type="submit" name="updateAreas" class="btn btn-primary mt-2 w-100 d-block mx-auto">Save</button>
+                    </form>
                 </div>
             </div>
-        </div>';
+        </div>
+    </div>';
         }
     }
 
     include("super_profile.php");
     ?>
-    <nav class="sidebar close h-auto">
+    <nav class="sidebar close">
         <header>
             <div class="image-text toggle" style="cursor: pointer">
                 <span class="image">
@@ -218,6 +329,12 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                             <span class="text text-primary ms-2">Proposals</span>
                         </a>
                     </li>
+                    <!-- <li class="nav-link rounded-3">
+                        <a href="super_drafts.php">
+                            <i class="ms-3 bi bi-pencil-square fs-3 text-primary-emphasis"></i>
+                            <span class="text text-primary ms-2">Drafts</span>
+                        </a>
+                    </li> -->
                     <li class="nav-link rounded-3">
                         <a href="super_analytics.php">
                             <i class="ms-3 bi bi-bar-chart-line-fill fs-3 text-primary-emphasis"></i>
@@ -243,9 +360,21 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                         </a>
                     </li>
                     <li class="nav-link rounded-3">
+                        <a type="button" data-bs-toggle="modal" data-bs-target="#addSuperAdmin">
+                            <i class="ms-3 bi bi-person-fill-lock fs-3 text-primary-emphasis"></i>
+                            <span class="text text-primary ms-2">New Super Admin</span>
+                        </a>
+                    </li>
+                    <li class="nav-link rounded-3">
                         <a href="super_department.php">
-                            <i class="ms-3 bi bi-share-fill fs-4 text-primary-emphasis"></i>
+                            <i class="ms-3 bi bi-people-fill fs-4 text-primary-emphasis"></i>
                             <span class="text text-primary ms-2">Departments</span>
+                        </a>
+                    </li>
+                    <li class="nav-link rounded-3">
+                        <a href="super_departments.php" type="button">
+                            <i class="ms-3 bi bi-person-lines-fill fs-3 text-primary-emphasis"></i>
+                            <span class="text text-primary ms-2">Overall Tasks</span>
                         </a>
                     </li>
                     <li class="nav-link rounded-3">
@@ -254,9 +383,15 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                             <span class="text text-primary ms-2">Account</span>
                         </a>
                     </li>
+                    <li class="nav-link rounded-3">
+                        <a href="proposal_logs.php">
+                            <i class="ms-3 bi bi-clock-fill fs-4 text-primary-emphasis"></i>
+                            <span class="text text-primary ms-2">Proposal Logs</span>
+                        </a>
+                    </li>
+                    <hr>
                 </ul>
             </div>
-            <hr>
             <div class="bottom-content gap-5 d-flex flex-column gap-5 gap-md-3">
                 <li class="nav-link rounded-3">
                     <a href="#" data-bs-toggle="modal" data-bs-target="#logout">
@@ -311,7 +446,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                 </button>
             </div>
             <div class="d-block menu-box ms-3">
-                <div class="rounded-5 bg-light p-2 d-md-none menu-toggler" style="max-width: 50px">
+                <div class="rounded-5 bg-light p-2 d-md-none menu-toggler" style="max-width: 50px; cursor: pointer">
                     <div class="text-center">
                         <i class="bi bi-list fs-5"></i>
                     </div>
@@ -327,7 +462,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                     </button>
                 </div>
             </div>
-            <div class="table-responsive-sm mx-3 mx-md-0">
+            <div class="table-responsive-sm mx-3 mx-md-0 table-container overall-progress">
                 <table class="w-100 table-auto display shadow-sm table-responsive bg-light" id="myTable">
                     <thead class="text-start text-primary-emphasis">
                         <tr class="text-start">
@@ -348,6 +483,11 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
 
                         $fetch = $users->fetchAll(PDO::FETCH_OBJ);
 
+                        $regionLists = $conn->prepare("SELECT region FROM regionlist");
+                        $regionLists->execute();
+
+                        $fetchRegions = $regionLists->fetchAll(PDO::FETCH_COLUMN);
+
                         if ($fetch) {
                             foreach ($fetch as $user) {
                                 $id = $user->user_id;
@@ -358,6 +498,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                                 $created = date('h:i A - M. j, Y', strtotime($user->modified));
                                 $resigned = $user->resigned;
                                 $resign = '';
+                                $areaOption = '';
 
                                 if ($admin == 0 && empty($region)) {
                                     $userAccess = '<span class="badge bg-primary">Viewer</span>';
@@ -384,15 +525,15 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
 
                                     $fetchDept = $checkDept->fetchAll(PDO::FETCH_COLUMN);
 
-                                    if ($region == "" && $pp == "") {
+                                    if ($region == "" && !in_array($region, $fetchDept)) {
                                         $root = "../views/users/" . $id . ' - ' . $rm . '/profile/' . $pp;
+                                    } else if (!empty($region) && (!empty($pp) || $pp != "")) {
+                                        $root = "../users/" . $id . ' - ' . $rm . '/profile/' . $pp;
                                     } else {
                                         $root = "../icons/dummy-profile.jpg";
                                     }
                                     if (in_array($region, $fetchDept)) {
                                         $root = "../departments/users/" . $id . ' - ' . $rm . '/profile/' . $pp;
-                                    } else {
-                                        $root = "../users/" . $id . ' - ' . $rm . '/profile/' . $pp;
                                     }
                                 }
 
@@ -402,9 +543,19 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                                     $resign = '<li><a class="dropdown-item rounded-1 text-primary-emphasis resign" data-id="' . $id . '" href="#">Remove</a></li>';
                                 }
 
+                                if (!empty($region) && !in_array($region, $fetchRegions)) {
+                                    $update = '';
+                                    $resign = '';
+                                }
+
                                 if (empty($region)) {
                                     $region = "HEAD OFFICE";
                                     $update = "";
+                                    $resign = '';
+                                }
+
+                                if ($admin == 1) {
+                                    $areaOption = '<li><a class="dropdown-item rounded-1 text-primary-emphasis" data-bs-toggle="modal" data-bs-target="#areas_' . $id . '" href="#">Update Areas</a></li>';
                                 }
 
                                 $rowClass = $resigned == 1 ? 'class="bg-secondary-subtle"' : '';
@@ -422,7 +573,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                                             <i class="bi bi-three-dots fs-5" data-bs-toggle="dropdown" style="cursor:pointer"></i>';
                                 if ($resigned != 1) {
                                     echo '<ul class="dropdown-menu px-1 shadow" style="cursor: pointer">
-                                            ' . $option . $update . $reset . $resign . '
+                                            ' . $option . $update . $reset . $resign . $areaOption . '
                                             </ul>';
                                 }
                                 echo '</div>
@@ -445,20 +596,33 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
     <script src="../lib/sweetalert/dist/sweetalert2.all.min.js"></script>
     <!-- DATATABLES -->
     <script src="../lib/datatables/dataTables.js"></script>
+    <!-- SIDEBAR -->
     <script src="js/sidebar.js"></script>
+    <!-- TIME -->
     <script src="js/time.js"></script>
+    <!-- UPDATE ACCOUNT -->
     <script src="js/superUpdate.js"></script>
+    <!-- ADD ADMIN -->
     <script src="js/addAdmin.js"></script>
     <!-- AUTO LOGOUT -->
     <script src="js/autoLogoutSuper.js"></script>
     <!-- SET ADMIN TO USER -->
     <script src="js/updateAccess.js"></script>
+    <!-- UPDATE AREAS -->
+    <script src="js/updateAreas.js"></script>
     <!-- ADD VIEWER FORM -->
     <script src="js/addViewerForm.js"></script>
+    <!-- ADD SUPER ADMIN FORM -->
+    <script src="js/addAdminForm.js"></script>
     <!-- RESET USER PASSWORD -->
     <script src="js/resetUserPassword.js"></script>
     <!-- CHECK INTERNET CONNECTION -->
     <script src="js/checkInternetConnection.js"></script>
+    <script>
+        const BASE_URL = "<?php echo "/bphub"; ?>";
+    </script>
+    <!-- AUTOLOGOUT FOR INACTIVE USER -->
+    <script src="./js/customLogoutAdmin.js"></script>
     <script>
         document.addEventListener("DOMContentLoaded", function() {
             // Iterate through each modal (for each user)
@@ -473,9 +637,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
         });
 
         function toggleRole(selectElement, personId) {
-            // console.log("ToggleRole function called for personId: " + personId);
             const role = selectElement.value;
-            // console.log("Role selected: " + role)
 
             // Get references to the elements
             const regionContainer = document.getElementById('regionContainer_' + personId);
@@ -490,7 +652,8 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                     regionContainer.style.display = 'none'; // Hide region dropdown
                     adminField.style.display = 'block'; // Show the "HEAD OFFICE" input field
 
-                    // submitButton.disabled = true
+                    submitButton.disabled = false
+
                 } else {
                     // Hide the admin input and show the region select dropdown
                     regionContainer.style.display = 'block'; // Show region dropdown
@@ -515,9 +678,12 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                     if (regionSelect) {
                         regionSelect.innerHTML = '';
 
-                        if (data && Array.isArray(data) && data.length > 0) {
-                            // populateRegionSelect(data, personId);
 
+                        if (data.length === 0) {
+                            submitButton.disabled = true
+                        }
+
+                        if (data && Array.isArray(data) && data.length > 0) {
                             const defaultOption = document.createElement('option');
                             defaultOption.value = '';
                             defaultOption.textContent = 'Select region';
@@ -525,7 +691,6 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                             regionSelect.appendChild(defaultOption);
 
                             data.forEach(region => {
-
                                 const option = document.createElement('option');
                                 option.textContent = region;
                                 option.value = region;
@@ -538,9 +703,6 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                             option.value = '';
                             option.selected = true
                             regionSelect.appendChild(option);
-
-                            // Disable the submit button when no regions are available
-                            submitButton.disabled = true;
                         }
                     }
                 })
@@ -592,7 +754,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                     confirmButtonText: "Confirm",
                     confirmButtonColor: "#45eb45",
                     cancelButtonText: "Cancel",
-                    cancelButtonColor: "#dc3545",
+                    cancelButtonColor: "#d33",
                     allowOutsideClick: false,
                 }).then((result) => {
                     if (result.isConfirmed) {
@@ -607,9 +769,8 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                                     Swal.fire({
                                         icon: "success",
                                         iconColor: "#28a745",
-                                        title: "Success!",
+                                        title: "Success",
                                         text: "User has been disabled",
-                                        confirmButtonColor: "#67CC65",
                                         confirmButtonText: "Continue",
                                         allowOutsideClick: false,
                                     }).then(() => {
@@ -619,7 +780,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                                     Swal.fire({
                                         icon: "error",
                                         title: res,
-                                        confirmButtonColor: "#EB5546",
+                                        confirmButtonColor: "#d33",
                                         confirmButtonText: "Try Again",
                                         allowOutsideClick: false,
                                     }).then(() => {
@@ -645,7 +806,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                     confirmButtonText: "Confirm",
                     confirmButtonColor: "#45eb45",
                     cancelButtonText: "Cancel",
-                    cancelButtonColor: "#dc3545",
+                    cancelButtonColor: "#d33",
                     allowOutsideClick: false,
                 }).then((result) => {
                     if (result.isConfirmed) {
@@ -660,10 +821,9 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                                 if (res == "ok") {
                                     Swal.fire({
                                         icon: "success",
-                                        title: "Success!",
+                                        title: "Success",
                                         iconColor: "#28a745",
                                         text: "User has been enabled",
-                                        confirmButtonColor: "#67CC65",
                                         confirmButtonText: "Continue",
                                         allowOutsideClick: false,
                                     }).then(() => {
@@ -673,7 +833,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                                     Swal.fire({
                                         icon: "error",
                                         title: res,
-                                        confirmButtonColor: "#EB5546",
+                                        confirmButtonColor: "#d33",
                                         confirmButtonText: "Try Again",
                                         allowOutsideClick: false,
                                     }).then(() => {
@@ -693,13 +853,13 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
 
                 Swal.fire({
                     title: "Remove this user?",
-                    text: "This action will remove the user from the system.",
+                    text: "This action will remove the user to the system.",
                     icon: "warning",
                     showCancelButton: true,
                     confirmButtonText: "Confirm",
                     confirmButtonColor: "#45eb45",
                     cancelButtonText: "Cancel",
-                    cancelButtonColor: "#dc3545",
+                    cancelButtonColor: "#d33",
                     allowOutsideClick: false,
                 }).then((result) => {
                     if (result.isConfirmed) {
@@ -714,10 +874,10 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                                 if (res == "done") {
                                     Swal.fire({
                                         icon: "success",
-                                        iconColor: "#45eb45",
-                                        title: "Success!",
+                                        iconColor: "#28a745",
+                                        title: "Success",
                                         text: "User has been removed",
-                                        confirmButtonColor: "# 67 CC65 ",
+                                        // confirmButtonColor: "#45eb45",
                                         confirmButtonText: "Continue",
                                         allowOutsideClick: false,
                                     }).then(() => {
@@ -727,7 +887,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                                     Swal.fire({
                                         icon: "error",
                                         title: res,
-                                        confirmButtonColor: "#EB5546",
+                                        confirmButtonColor: "#d33",
                                         confirmButtonText: "Try Again",
                                         allowOutsideClick: false,
                                     }).then(() => {

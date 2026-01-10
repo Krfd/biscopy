@@ -19,12 +19,15 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title><?php echo $userName ?></title>
-
-  <!-- BOOTSTRAP ICONS -->
   <link href="lib/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
 
   <?php include("layout/header.php") ?>
   <style>
+    .table-container {
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+
     .form-control,
     .form-select {
       border: 0px solid transparent;
@@ -38,60 +41,35 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
       outline: 0.3px solid #333333;
       box-shadow: 5px 5px #333333;
     }
+
+    .overall-progress {
+      overflow-y: auto;
+    }
+
+    .overall-progress::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .overall-progress::-webkit-scrollbar-track {
+      background: #CECECE;
+      border-radius: 50px;
+    }
+
+    .overall-progress::-webkit-scrollbar-thumb {
+      background: #33A1F1;
+      border-radius: 50px;
+    }
+
+    table thead {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background-color: #f8f9fa
+    }
   </style>
 </head>
 
-<body>
-
-  <?php
-  if ($reset == 1) {  ?>
-    <div
-      class="modal p-4 py-md-5 fade"
-      data-bs-backdrop="static" data-bs-keyboard="false" id="reset"
-      tabindex="-1"
-      role="dialog">
-      <div class="modal-dialog" role="document">
-        <div class="modal-content rounded-3 shadow">
-          <div class="modal-body p-4">
-            <h5 class="mb-0 text-center fw-bold">Recovery Questions</h5>
-            <p class="mb-0 text-center mt-3">
-              To ensure your account's password, please answer the following question. This helps us verify your identity and protect your personal information.
-            </p>
-            <form id="recoveryPass" method="post" class="mt-3">
-              <input type="hidden" name="recoveryPassKey" value="<?php echo $recoveryPassKey ?>" required>
-              <input type="hidden" name="recoveryPassToken" value="<?php echo $recoveryPassToken ?>" required>
-              <input type="hidden" name="recoveryPass_id" value="<?php echo $user_id ?>" required>
-              <input type="hidden" name="name" value="<?php echo $userName ?>" required>
-              <div class="form-floating">
-                <input type="text" name="maiden" id="maiden" class="form-control" placeholder="What is your Mother's maiden name?"
-                  pattern="[A-Za-z\s]+" title="Only letters and white spaces are allowed" required autocomplete="off" oninput="convertToUppercase(this)" maxlength="20">
-                <label for="maiden" class="form-label">What is your Mother's maiden name?</label>
-              </div>
-              <div class="form-floating mt-3">
-                <input type="text" name="pet" id="pet" class="form-control" placeholder="What was the name of your first pet?"
-                  pattern="[A-Za-z\s]+" title="Only letters and white spaces are allowed" required autocomplete="off" oninput="convertToUppercase(this)" maxlength="20">
-                <label for="pet" class="form-label">What was the name of your first pet?</label>
-              </div>
-              <div class="form-floating mt-3">
-                <input type="text" name="food" id="food" class="form-control" placeholder="What is your favorite food?"
-                  pattern="[A-Za-z\s]+" title="Only letters and white spaces are allowed" required autocomplete="off" oninput="convertToUppercase(this)" maxlength="20">
-                <label for="food" class="form-label">What is your favorite food?</label>
-              </div>
-              <div class="flex-nowrap p-0">
-                <button
-                  type="submit"
-                  class="btn d-block mx-auto btn-link fs-6 text-decoration-none m-0 mt-3 rounded-0" id="recoveryBtn">
-                  <strong>Submit</strong>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
-  <?php
-  }
-  ?>
+<body class="overall-progress">
   <?php
   if ($firstLogin == 1) {
   ?>
@@ -111,7 +89,6 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
               <input type="hidden" name="changePassKey" value="<?php echo $changePassKey ?>" required>
               <input type="hidden" name="changePassToken" value="<?php echo $changePassToken ?>" required>
               <input type="hidden" name="changePass_id" value="<?php echo $user_id ?>" required>
-              <input type="hidden" name="reset" value="<?php echo $reset ?>" required>
               <div class="input-group">
                 <div class="form-floating">
                   <input type="password" name="new" id="new" class="form-control" placeholder="New Password" pattern="(?=.*[A-Z])[A-Za-z]{7,}" title="Password must be at least 7 characters long, contain at least one capital letter, and no special characters." required autocomplete="off">
@@ -172,12 +149,18 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
               <span class="text text-primary ms-2">Proposals</span>
             </a>
           </li>
-          <li class="nav-link rounded-3">
-            <a href="drafts.php">
-              <i class="ms-3 bi bi-pencil-square fs-3 text-primary-emphasis"></i>
-              <span class="text text-primary ms-2">Drafts</span>
-            </a>
-          </li>
+          <?php
+          if ($region !== "LUZON"):
+          ?>
+            <li class="nav-link rounded-3">
+              <a href="drafts.php">
+                <i class="ms-3 bi bi-pencil-square fs-3 text-primary-emphasis"></i>
+                <span class="text text-primary ms-2">Drafts</span>
+              </a>
+            </li>
+          <?php
+          endif;
+          ?>
           <li class="nav-link rounded-3">
             <a href="cancelled.php">
               <i class="ms-3 bi bi-archive-fill fs-3 text-primary-emphasis"></i>
@@ -190,12 +173,12 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
               <span class="text text-primary ms-2">Profile</span>
             </a>
           </li>
-          <li class="nav-link rounded-3">
+          <!-- <li class="nav-link rounded-3">
             <a href="tasks.php" type="button">
               <i class="ms-3 bi bi-person-lines-fill fs-3 text-primary-emphasis"></i>
               <span class="text text-primary ms-2">Tasks</span>
             </a>
-          </li>
+          </li> -->
           <hr>
           <li class="nav-link rounded-3">
             <a href="#" type="button" data-bs-toggle="modal" data-bs-target="#logout">
@@ -273,7 +256,9 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
       $approved_created = $approved->created;
       $modal_id = 'proposal_' . $approved_id;
 
-      $warehouseLists = $conn->prepare("SELECT warehouse FROM warehouses");
+      $warehouseLists = $conn->prepare("SELECT [branch]
+            FROM [WH_SEQUENCE].[dbo].WH_INFO
+            WHERE WHTYPE = 'M' AND (LEN(HUB) > 4 OR HUB = 'NWC1')");
       $warehouseLists->execute();
       $warehouses = $warehouseLists->fetchAll(PDO::FETCH_COLUMN);
 
@@ -332,12 +317,11 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
                       </div>';
       if ($approved_branch_status == "Warehouse" || ($approved_branch_status == "Transfer" && in_array($approved_branch, $warehouses))) {
         echo '<div>
-                                  <small>Warehouseman:</small>
-                                  <small class="fw-bold">' . ($approved_whsman ? $approved_whsman : "N/A") . '</small>
-                                </div>';
+                                        <small>Warehouseman:</small>
+                                        <small class="fw-bold">' . ($approved_whsman ? $approved_whsman : "N/A") . '</small>
+                                      </div>';
       } else {
-        echo '
-                            <div>
+        echo '<div>
                               <small>Branch Manager:</small>
                               <small class="fw-bold">' . $approved_branch_manager . '</small>
                             </div>
@@ -346,8 +330,7 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
                               <small class="fw-bold">' . $approved_cnc_manager . '</small>
                             </div>';
       }
-      echo '
-                      <div>
+      echo '<div>
                         <small>Province:</small>
                         <small class="fw-bold">' . $approved_province . '</small>
                       </div>
@@ -445,19 +428,37 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
       </div>';
     }
   }
+
+  $showAlert = false;
+  $alertType = "";
+
+  if (isset($_SESSION['submitted'])) {
+    if ($_SESSION['submitted'] === "submitted" || $_SESSION['submitted'] === "updated") {
+      $showAlert = true;
+      $alertType = $_SESSION['submitted'];
+    }
+    unset($_SESSION['submitted']);
+  }
   ?>
 
-  <section class="home" style="height: auto;">
-    <div class="floating-container h-auto" data-bs-toggle="tooltip" title="Create Proposal">
-      <a class="text-decoration-none" onclick="openForm()">
-        <button class="floating-button text-center bg-primary" id="init">
-          <i class="bi bi-plus-lg text-white"></i>
-        </button>
-      </a>
-    </div>
-    <main class="container-fluid p-0 p-md-3 p-lg-5 pt-3">
-      <div class="d-block d-md-none menu-box ms-3">
-        <div class="rounded-5 bg-light p-2 d-md-none menu-toggler" style="max-width: 50px">
+  <section class="home slate h-auto">
+    <?php
+    if ($region !== "LUZON") :
+    ?>
+      <div class="floating-container h-auto" data-bs-toggle="tooltip" title="Create Proposal">
+        <a class="text-decoration-none" onclick="openForm()">
+          <button class="floating-button text-center bg-primary" id="init">
+            <i class="bi bi-plus-lg text-white"></i>
+          </button>
+        </a>
+      </div>
+    <?php
+    endif;
+    ?>
+
+    <main class="container-fluid p-0 p-md-3 p-lg-4 pt-3">
+      <div class=" d-block d-md-none menu-box ms-3">
+        <div class="rounded-5 bg-light p-2 d-md-none menu-toggler" style="max-width: 50px; cursor: pointer">
           <div class="text-center">
             <i class="bi bi-list fs-5"></i>
           </div>
@@ -470,9 +471,8 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
         <button class="btn bg-primary-subtle border-primary text-primary-emphasis" onclick="location.reload()" data-bs-toggle="tooltip" title="Refresh">
           <i class="bi bi-arrow-clockwise pb-1 d-md-none"></i> <span class="d-none d-md-block">Refresh</span>
         </button>
-        <!-- <button class="btn btn-primary" onclick="location.href='form_draft.php'">Draft</button> -->
       </div>
-      <div class="table-responsive-sm mx-3 mx-md-0">
+      <div class="table-responsive table-responsive-lg mx-3 mx-md-0 table-container overall-progress" style="min-height: 70vh">
         <table class="w-100 table-auto display shadow-sm bg-light" id="myTable">
           <thead class="text-primary-emphasis">
             <tr>
@@ -487,31 +487,39 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
           <tbody>
 
             <?php
-            $users = $conn->prepare("SELECT id, user_id, branch, branch_status, target_date, modified, mapView, frontView, rightView, rearView, leftView, landmark, status FROM form WHERE user_id = :user_id AND cancelled != 1 ORDER BY id");
-            $users->bindParam(":user_id", $user_id);
-            $users->execute();
+
+            if ($region === "LUZON") {
+              $users = $conn->prepare("SELECT id, user_id, branch, branch_status, target_date, modified, status, tagged FROM form WHERE area IN ('SOUTHERN LUZON', 'NORTHERN LUZON', 'SOUTH NCR AND CAVITE') AND cancelled != 1 ORDER BY id");
+              $users->execute();
+            } else {
+              $users = $conn->prepare("SELECT id, user_id, branch, branch_status, target_date, modified, mapView, frontView, rightView, rearView, leftView, landmark, status, tagged FROM form WHERE user_id = :user_id AND cancelled != 1 ORDER BY id");
+              $users->bindParam(":user_id", $user_id);
+              $users->execute();
+            }
 
             $fetchForms = $users->fetchAll(PDO::FETCH_OBJ);
 
             if ($fetchForms) {
-              foreach ($fetchForms as $user) {
 
+              $rowCounter = 1;
+
+              foreach ($fetchForms as $user) {
                 $id = $user->id;
                 $user_id = $user->user_id;
                 $file = $user->branch;
                 $state = $user->branch_status;
                 $status = $user->status;
-                $mapImage = $user->mapView;
-                $frontImage = $user->frontView;
-                $rightImage = $user->rightView;
-                $rearImage = $user->rearView;
-                $leftImage = $user->leftView;
-                $landmarkImage = $user->landmark;
+                $tagged = $user->tagged;
+                $target = $user->target_date;
                 $modified = date('h:i A - M. j, Y', strtotime($user->modified));
 
                 switch ($status) {
                   case "Processing":
-                    $dispStatus = '<span class="badge bg-warning">' . $status . '</span>';
+                    if ($region === 'LUZON' && $tagged == 1) {
+                      $dispStatus = '<span class="badge bg-success">Approved</span>';
+                    } else {
+                      $dispStatus = '<span class="badge bg-warning">' . $status . '</span>';
+                    }
                     break;
                   case "Approved":
                     $dispStatus = '<span class="badge bg-success">' . $status . '</span>';
@@ -520,46 +528,71 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
                     $dispStatus = '<span class="badge bg-danger">' . $status . '</span>';
                 }
 
-                echo '
-                    <tr>
-                      <td>' . $id . '</td>
-                      <td>' . $file . '</td>
-                      <td>' . $state . '</td>
-                      <td>' . $modified . '</td>
-                      <td>' . $dispStatus . '</td>
-                    <td>
-                    <div class="dropdown">
-                      <i class="bi bi-three-dots fs-5" data-bs-toggle="dropdown" style="cursor:pointer"></i>
-                        <ul class="dropdown-menu px-1 shadow">';
-                switch ($status) {
-                  case "Approved":
+                echo '<tr>
+                        <td>' . $rowCounter . '</td>
+                        <td>' . $file . '</td>
+                        <td>' . $state . '</td>
+                        <td>' . $modified . '</td>
+                        <td>' . $dispStatus . '</td>
+                        <td>
+                        <div class="dropdown">
+                          <i class="bi bi-three-dots fs-5" data-bs-toggle="dropdown" style="cursor:pointer"></i>
+                            <ul class="dropdown-menu px-1 shadow">';
+                if ($region === "LUZON") {
+                  echo '<li><a class="dropdown-item rounded-1 text-primary-emphasis" href="preview.php?form-id=' . $id . '&user-id=' . $user_id . '" file-id=' . $id . '">Open</a></li>';
+                  if ($tagged == 0) {
+                    echo '<li><a class="dropdown-item rounded-1 text-primary-emphasis tagged" href="#" file-id="' . $id . '" data-user="' . $userName . '" data-branch="' . $file . '">Approve</a></li>';
+                  } else {
+                    if (!empty($target) || $target !== NULL) {
+                      echo '<li><a class="dropdown-item rounded-1 text-secondary disabled" href="#" aria-disabled="true">Disapprove</a></li>';
+                    } else {
+                      echo '<li><a class="dropdown-item rounded-1 text-primary-emphasis untagged" href="#" file-id="' . $id . '" data-user="' . $userName . '" data-branch="' . $file . '">Disapprove</a></li>';
+                    }
+                  }
+                } else {
+                  // switch ($status) {
+                  //   case "Approved":
+                  //     echo '<li><a class="dropdown-item rounded-1 text-primary-emphasis" href="preview.php?form-id=' . $id . '&user-id=' . $user_id . '" file-id=' . $id . '">Open</a></li>';
+                  //     echo '<li><a class="dropdown-item rounded-1 text-primary-emphasis" href="fpdf.php?form-id=' . $id . '&user-id=' . $user_id . '" download>Download</a></li>';
+                  //     break;
+                  //   case "Rejected":
+                  //     echo '
+                  //       <li><a class="dropdown-item rounded-1 text-primary-emphasis" href="preview.php?form-id=' . $id . '&user-id=' . $user_id . '" file-id=' . $id . '">Open</a></li>
+                  //       <li><a class="dropdown-item rounded-1 text-primary-emphasis" href="fpdf.php?form-id=' . $id . '&user-id=' . $user_id . '" download>Download</a></li>';
+                  //     break;
+                  //   case "Dismissed":
+                  //     echo '
+                  //       <li><a class="dropdown-item rounded-1 text-primary-emphasis" href="preview.php?form-id=' . $id . '&user-id=' . $user_id . '" file-id=' . $id . '">Open</a></li>';
+                  //     break;
+                  //   default:
+                  //     echo '<li><a class="dropdown-item rounded-1 text-primary-emphasis" href="preview.php?form-id=' . $id . '&user-id=' . $user_id . '" file-id=' . $id . '">Open</a></li>
+                  //       <li><a class="dropdown-item rounded-1 text-primary-emphasis" href="updateform.php?form-id=' . $id . '&user-id=' . $user_id . '" file-id="' . $id . '">Update</a></li>
+                  //       <li><a class="dropdown-item rounded-1 text-primary-emphasis" href="fpdf.php?form-id=' . $id . '&user-id=' . $user_id . '" download>Download</a></li>
+                  //       <li><a class="dropdown-item rounded-1 text-primary-emphasis cancel" href="#" file-id="' . $id . '" data-user="' . $userName . '" data-branch="' . $file . '">Cancel</a></li>';
+                  // }
+                  if ($status === 'Approved' || $tagged == 1) {
                     echo '<li><a class="dropdown-item rounded-1 text-primary-emphasis" href="preview.php?form-id=' . $id . '&user-id=' . $user_id . '" file-id=' . $id . '">Open</a></li>';
-                    // if ($user->target_date == "" || $user->target_date == NULL) {
-                    //   if (!empty($mapImage) || !empty($frontImage) || !empty($rightImage) || !empty($rearImage) || !empty($left) || !empty($landmark)) {
-                    //     echo '<li><a class="dropdown-item rounded-1 text-primary-emphasis" style="cursor:pointer" data-bs-toggle="modal" data-bs-target="#proposal_' . $id . '">Add Target Date</a></li>';
-                    //   }
-                    // }
                     echo '<li><a class="dropdown-item rounded-1 text-primary-emphasis" href="fpdf.php?form-id=' . $id . '&user-id=' . $user_id . '" download>Download</a></li>';
-                    break;
-                  case "Rejected":
+                  } else if ($status === 'Rejected') {
                     echo '
-                    <li><a class="dropdown-item rounded-1 text-primary-emphasis" href="preview.php?form-id=' . $id . '&user-id=' . $user_id . '" file-id=' . $id . '">Open</a></li>
-                    <li><a class="dropdown-item rounded-1 text-primary-emphasis" href="fpdf.php?form-id=' . $id . '&user-id=' . $user_id . '" download>Download</a></li>';
-                    break;
-                  case "Dismissed":
+                        <li><a class="dropdown-item rounded-1 text-primary-emphasis" href="preview.php?form-id=' . $id . '&user-id=' . $user_id . '" file-id=' . $id . '">Open</a></li>
+                        <li><a class="dropdown-item rounded-1 text-primary-emphasis" href="fpdf.php?form-id=' . $id . '&user-id=' . $user_id . '" download>Download</a></li>';
+                  } else if ($status === 'Dismissed') {
                     echo '
-                    <li><a class="dropdown-item rounded-1 text-primary-emphasis" href="preview.php?form-id=' . $id . '&user-id=' . $user_id . '" file-id=' . $id . '">Open</a></li>';
-                    break;
-                  default:
+                        <li><a class="dropdown-item rounded-1 text-primary-emphasis" href="preview.php?form-id=' . $id . '&user-id=' . $user_id . '" file-id=' . $id . '">Open</a></li>';
+                  } else {
                     echo '<li><a class="dropdown-item rounded-1 text-primary-emphasis" href="preview.php?form-id=' . $id . '&user-id=' . $user_id . '" file-id=' . $id . '">Open</a></li>
-                    <li><a class="dropdown-item rounded-1 text-primary-emphasis" href="updateform.php?form-id=' . $id . '&user-id=' . $user_id . '" file-id="' . $id . '">Update</a></li>
-                    <li><a class="dropdown-item rounded-1 text-primary-emphasis" href="fpdf.php?form-id=' . $id . '&user-id=' . $user_id . '" download>Download</a></li>
-                    <li><a class="dropdown-item rounded-1 text-primary-emphasis cancel" href="#" file-id="' . $id . '">Cancel</a></li>';
+                        <li><a class="dropdown-item rounded-1 text-primary-emphasis" href="updateform.php?form-id=' . $id . '&user-id=' . $user_id . '" file-id="' . $id . '">Update</a></li>
+                        <li><a class="dropdown-item rounded-1 text-primary-emphasis" href="fpdf.php?form-id=' . $id . '&user-id=' . $user_id . '" download>Download</a></li>
+                        <li><a class="dropdown-item rounded-1 text-primary-emphasis cancel" href="#" file-id="' . $id . '" data-user="' . $userName . '" data-branch="' . $file . '">Cancel</a></li>';
+                  }
                 }
                 echo '</ul>
-                      </div>
-                    </td>
-                  </tr>';
+                          </div>
+                        </td>
+                      </tr>';
+
+                $rowCounter++;
               }
             }
             ?>
@@ -587,16 +620,29 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
   <script src="script/update.js"></script>
   <!-- PROMPT FOR FIRST LOGIN -->
   <script src="script/changePass.js"></script>
-  <!-- PROMPT FOR RECOVERY QUESTIONS -->
-  <script src="script/recovery.js"></script>
-  <!-- AUTO LOGOUT -->
+  <!-- AUTO LOGOUT AT MIDNIGHT -->
   <script src="script/autoLogout.js"></script>
-  <!-- VALIDATE INPUT FOR SETTING TARGET DATE -->
-  <script src="script/checkInputs.js"></script>
   <script>
+    const BASE_URL = "<?php echo "/bphub"; ?>";
+  </script>
+  <!-- AUTOLOGOUT FOR INACTIVE USER -->
+  <script src="script/customLogout.js"></script>
+  <!-- VALIDATE INPUT FOR SETTING TARGET DATE -->
+  <script>
+    <?php if ($showAlert): ?>
+      Swal.fire({
+        icon: "success",
+        iconColor: "#28a745",
+        title: <?= json_encode($alertType === "updated" ? "Proposal has been updated!" : "Proposal has been submitted successfully!") ?>,
+        confirmButtonText: "OKAY"
+      });
+    <?php endif; ?>
     $(document).ready(function() {
       $("#myTable").DataTable({
-        "pageLength": 50
+        "pageLength": 50,
+        order: [
+          [0, "desc"]
+        ]
       });
 
       <?php
@@ -624,6 +670,8 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
         e.preventDefault();
 
         var file_id = $(this).attr("file-id");
+        var user = $(this).attr("data-user");
+        var branch = $(this).attr("data-branch");
 
         Swal.fire({
           title: "Cancel this proposal?",
@@ -639,7 +687,9 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
               type: "GET",
               url: "functions/cancel.php",
               data: {
-                id: file_id
+                id: file_id,
+                user,
+                branch,
               },
               success: function(res) {
                 switch (res) {
@@ -669,108 +719,123 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
         })
       })
 
+      // TAGGED
+      $(".tagged").click(function(e) {
+        e.preventDefault();
+
+        var file_id = $(this).attr("file-id");
+        var user = $(this).attr("data-user");
+        var branch = $(this).attr("data-branch");
+
+        Swal.fire({
+          title: "Approve this proposal?",
+          icon: "question",
+          showCancelButton: true,
+          confirmButtonText: "Confirm",
+          confirmButtonColor: "#45eb45",
+          cancelButtonText: "Back",
+          cancelButtonColor: "#dc3545",
+        }).then((result) => {
+          if (result.isConfirmed) {
+            $.ajax({
+              type: "GET",
+              url: "functions/approve.php",
+              data: {
+                id: file_id,
+                user,
+                branch,
+              },
+              success: function(res) {
+                switch (res) {
+                  case "success":
+                    Swal.fire({
+                      icon: "success",
+                      title: "Proposal has been approved",
+                      iconColor: "#28a745",
+                      confirmButtonColor: "#45eb45",
+                      confirmButtonText: "Okay",
+                      allowOutsideClick: false,
+                    }).then(() => {
+                      location.reload();
+                    });
+                    break;
+                  default:
+                    Swal.fire({
+                      icon: "error",
+                      title: "Something went wrong",
+                      iconColor: "#dc3545",
+                      allowOutsideClick: false,
+                    })
+                }
+              }
+            })
+          }
+        })
+      })
+
+      // TAGGED
+      $(".untagged").click(function(e) {
+        e.preventDefault();
+
+        var file_id = $(this).attr("file-id");
+        var user = $(this).attr("data-user");
+        var branch = $(this).attr("data-branch");
+
+        Swal.fire({
+          title: "Disapprove this proposal?",
+          icon: "question",
+          showCancelButton: true,
+          confirmButtonText: "Confirm",
+          confirmButtonColor: "#45eb45",
+          cancelButtonText: "Back",
+          cancelButtonColor: "#dc3545",
+        }).then((result) => {
+          if (result.isConfirmed) {
+            $.ajax({
+              type: "GET",
+              url: "functions/disapprove.php",
+              data: {
+                id: file_id,
+                user,
+                branch,
+              },
+              success: function(res) {
+                switch (res) {
+                  case "success":
+                    Swal.fire({
+                      icon: "success",
+                      title: "Proposal has been disapproved",
+                      iconColor: "#28a745",
+                      confirmButtonColor: "#45eb45",
+                      confirmButtonText: "Okay",
+                      allowOutsideClick: false,
+                    }).then(() => {
+                      location.reload();
+                    });
+                    break;
+                  default:
+                    Swal.fire({
+                      icon: "error",
+                      title: "Something went wrong",
+                      iconColor: "#dc3545",
+                      allowOutsideClick: false,
+                    })
+                }
+              }
+            })
+          }
+        })
+      })
+
       // FOR FIRST TIME LOG IN
       <?php if ($firstLogin == 1): ?>
         var myModal = new bootstrap.Modal(document.getElementById('modal'));
         myModal.show();
-      <?php elseif ($reset == 1): ?>
-        var resetModal = new bootstrap.Modal(document.getElementById("reset"));
-        resetModal.show();
       <?php endif; ?>
-    });
-
-    $(document).on('submit', 'form[id^="approvedId_"]', function(e) {
-      e.preventDefault();
-
-      Swal.fire({
-        title: "Submit target date?",
-        icon: "warning",
-        showCancelButton: true,
-        confirmButtonColor: "#3085d6",
-        cancelButtonColor: "#d33",
-        confirmButtonText: "Yes",
-        allowOutsideClick: false,
-      }).then((result) => {
-        if (result.isConfirmed) {
-          const update = $(this).serialize();
-          const updateBtn = document.getElementById("updateBtn");
-          updateBtn.disabled = true;
-
-          $.ajax({
-            type: "POST",
-            url: "./functions/updateApproved.php",
-            data: update,
-            success: function(response) {
-              switch (response) {
-                case "updated":
-                  Swal.fire({
-                    icon: "success",
-                    iconColor: "#28a745",
-                    title: "Success",
-                    text: "Target date has been added successfully!",
-                    timer: 2000,
-                    timerProgressBar: true,
-                    showConfirmButton: false,
-                    allowOutsideClick: false,
-                    willClose: () => {
-                      location.reload();
-                    },
-                    customClass: {
-                      popup: 'small-alert',
-                      title: 'small-title',
-                      content: 'small-content'
-                    }
-                  });
-                  break;
-                case "invalid":
-                  Swal.fire({
-                    icon: "error",
-                    title: "Invalid Target Date",
-                    text: "Please refer to the minimum required target date",
-                    timer: 4000,
-                    timerProgressBar: true,
-                    showConfirmButton: false,
-                    allowOutsideClick: false,
-                    customClass: {
-                      popup: 'small-alert',
-                      title: 'small-title',
-                      content: 'small-content'
-                    }
-                  }).then(() => {
-                    Swal.close();
-                    updateBtn.disabled = false
-                  })
-                  break;
-                default:
-                  Swal.fire({
-                    icon: "error",
-                    title: "Something went wrong.",
-                    text: "Please try again.",
-                    confirmButtonText: "Try again",
-                    allowOutsideClick: false,
-                    confirmButtonColor: "#d33",
-                  })
-              }
-            },
-            error: function(xhr, status, error) {
-              Swal.fire({
-                icon: "error",
-                title: "Request Failed",
-                text: "There was an error processing your request. Please try again later.",
-                confirmButtonText: "Try again",
-                confirmButtonColor: "#d33",
-                allowOutsideClick: false,
-              })
-            }
-          });
-          updateBtn.disabled = false
-        }
-      });
     });
 
     // OPEN FORM
     function openForm() {
-
       var user_id = <?php echo json_encode($user_id) ?>
 
       <?php
@@ -809,7 +874,7 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
               if (data.status === "success") {
                 // Clear localStorage and redirect
                 localStorage.clear();
-                location.href = "form.php";
+                location.href = "form_draft.php";
               } else {
                 console.error("Failed to delete data:", data.message);
                 Swal.fire("Error", "An error occurred while clearing your data.", "error");
@@ -822,50 +887,10 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
         }
         localStorage.clear();
       });
-
-
     }
 
     // ADD NEW TARGET DATE FOR APPROVED
     document.addEventListener('DOMContentLoaded', function() {
-      // Function to generate days of the current month for a specific modal
-      function generateDayOptions(modal_id) {
-
-        const selectElement = document.getElementById("target_date_" + modal_id);
-
-        // Check if the select element exists
-        if (!selectElement) {
-          // console.error("Element with ID target_date_" + modal_id + " not found.");
-          return; // Exit the function if the element doesn't exist
-        }
-
-        // Get current date
-        const today = new Date();
-        const currentMonth = today.getMonth(); // 0-indexed (0 = January, 11 = December)
-        const currentYear = today.getFullYear();
-
-        // Get the number of days in the current month
-        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-
-        // Clear any previous options
-        selectElement.innerHTML = "";
-
-        // Generate options from 1 to the number of days in the current month
-        for (let i = 1; i <= daysInMonth; i++) {
-          const option = document.createElement("option");
-          option.value = i;
-          option.textContent = i;
-
-          // Append the option to the select element
-          selectElement.appendChild(option);
-        }
-      }
-
-      // Make sure all modals are fully loaded before generating options
-      document.querySelectorAll('.modal').forEach(function(modal) {
-        const modalId = modal.id;
-        generateDayOptions(modalId); // Update the target_date dropdown for this modal
-      });
 
       // SHOW NEW PASSWORD FROM PROMPT
       const newPassInput = document.getElementById('new');
@@ -923,94 +948,15 @@ $recoveryPassToken = hash_hmac('sha256', "For recovery questions", $recoveryPass
       }
     }
 
-    function generateDateSelectors(approvedId) {
-      const monthSelect = document.getElementById('target_month_' + approvedId);
-      const daySelect = document.getElementById('target_date_' + approvedId);
-      const yearSelect = document.getElementById('target_year_' + approvedId);
+    // document.addEventListener("contextmenu", function(e) {
+    // e.preventDefault();
+    // });
 
-      const today = new Date();
-      const currentYear = today.getFullYear();
-      const currentMonth = today.getMonth();
-      const currentDay = today.getDate();
-
-      const monthNames = [
-        "January", "February", "March", "April", "May", "June",
-        "July", "August", "September", "October", "November", "December"
-      ];
-
-      if (!monthSelect || !yearSelect || !daySelect) {
-        console.log("Select element not found!");
-        return;
-      }
-
-      function updateDays() {
-        daySelect.innerHTML = '';
-
-        const selectedMonthName = monthSelect.value;
-        const selectedYear = parseInt(yearSelect.value);
-        if (!selectedMonthName || isNaN(selectedYear)) return;
-
-        const selectedMonth = monthNames.indexOf(selectedMonthName);
-        const daysInMonth = new Date(selectedYear, selectedMonth + 1, 0).getDate();
-
-        for (let day = 1; day <= daysInMonth; day++) {
-          const option = document.createElement('option');
-          option.value = day;
-          option.textContent = day;
-          daySelect.appendChild(option);
-        }
-
-        // Set default day: If month and year match current date, use today's date; otherwise, default to 1st
-        daySelect.value = (selectedMonth === currentMonth && selectedYear === currentYear) ? currentDay : 1;
-      }
-
-      monthSelect.addEventListener('change', updateDays);
-      yearSelect.addEventListener('change', updateDays);
-      updateDays();
-    }
-
-    document.querySelectorAll('.approved').forEach(modal => {
-      const approvedId = modal.id.split('_')[1]; // Get the approved_id from the modal ID
-      generateDateSelectors(approvedId);
-    });
-
-    // Function to handle phone number input
-    function validatePhoneNumber(event) {
-      const input = event.target;
-      let value = input.value;
-
-      // Remove all non-numeric characters
-      value = value.replace(/\D/g, ''); // Removes everything that's not a digit
-
-      // Ensure the first two digits are '09'
-      if (value.length > 0 && value[0] !== '0') {
-        value = '0' + value; // Add '0' at the start if missing
-      }
-      if (value.length > 1 && value[1] !== '9') {
-        value = '09' + value.substring(2); // Force '09' as the first two digits
-      }
-
-      // Set the cleaned and modified value back to the input field
-      input.value = value;
-    }
-
-    // Event listener to handle input event for phone number fields
-    window.onload = function() {
-      const phoneInputs = document.querySelectorAll('input[type="tel"]');
-      phoneInputs.forEach(input => {
-        input.addEventListener('input', validatePhoneNumber);
-      });
-    };
-
-    document.addEventListener("contextmenu", function(e) {
-      e.preventDefault();
-    });
-
-    document.onkeydown = function(e) {
-      if (e.keyCode == 123 || (e.ctrlKey && e.shiftKey && e.keyCode == 73)) { // F12 or Ctrl+Shift+I
-        return false;
-      }
-    };
+    // document.onkeydown = function(e) {
+    // if (e.keyCode == 123 || (e.ctrlKey && e.shiftKey && e.keyCode == 73)) { // F12 or Ctrl+Shift+I
+    // return false;
+    // }
+    // };
   </script>
 </body>
 

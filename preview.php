@@ -15,14 +15,8 @@ $token = hash_hmac('sha256', 'For new form', $key);
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Preview Proposal</title>
     <link rel="icon" href="./icons/logo.jpg" />
-
-    <!-- User CSS -->
     <link rel="stylesheet" href="lib/css/user.css" />
-
-    <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="lib/css/bootstrap.min.css" />
-
-    <!-- BOOTSTRAP ICONS -->
     <link href="lib/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
 
     <style>
@@ -44,11 +38,8 @@ $token = hash_hmac('sha256', 'For new form', $key);
 
         .wrap {
             word-wrap: break-word;
-            /* Older browsers */
             overflow-wrap: break-word;
-            /* Newer browsers */
             word-break: break-all;
-            /* Ensures breaking of long words */
             white-space: normal;
         }
     </style>
@@ -92,13 +83,16 @@ $token = hash_hmac('sha256', 'For new form', $key);
             $whsman = $whsman ? $whsman : '';
             $whsman_contact = $whsman_contact ? $whsman_contact : '';
 
-            $warehouseLists = $conn->prepare("SELECT warehouse FROM warehouses");
+            $warehouseLists = $conn->prepare("SELECT [branch]
+            FROM [WH_SEQUENCE].[dbo].WH_INFO
+            WHERE WHTYPE = 'M' AND (LEN(HUB) > 4 OR HUB = 'NWC1')");
             $warehouseLists->execute();
             $warehouses = $warehouseLists->fetchAll(PDO::FETCH_COLUMN);
 
             $company = $data->company;
             $prprty = $data->property;
             $population = $data->population;
+            $household = $data->household;
             $firms = $data->firms;
 
             if (!empty($firms)) {
@@ -205,9 +199,12 @@ $token = hash_hmac('sha256', 'For new form', $key);
             $landmark = $data->landmark;
             $status = $data->status;
 
-            $dissect = explode(", ", $landmark);
+            // $dissect = explode(", ", $landmark);
+            $dissect = preg_split('/,\s*(?=users\/)/', $landmark);
 
-            $warehouseLists = $conn->prepare("SELECT warehouse FROM warehouses");
+            $warehouseLists = $conn->prepare("SELECT [branch]
+            FROM [WH_SEQUENCE].[dbo].WH_INFO
+            WHERE WHTYPE = 'M' AND (LEN(HUB) > 4 OR HUB = 'NWC1')");
             $warehouseLists->execute();
             $warehouses = $warehouseLists->fetchAll(PDO::FETCH_COLUMN);
         }
@@ -224,16 +221,8 @@ $token = hash_hmac('sha256', 'For new form', $key);
         <h1 class="fw-bold text-center">
             <?php echo $branch . " Proposal"  ?>
         </h1>
-
         <form action="config.php" class="d-block mx-auto container p-3 p-lg-5 " method="post" enctype="multipart/form-data">
             <div class="container p-4 border border-1 rounded shadow-sm" style="background-color: rgb(241 245 249);">
-                <?php
-                if ($status != 'Rejected') {
-                    if (empty($map) || empty($front) || empty($right) || empty($rear) || empty($left) || empty($landmark)) {
-                        echo '<div class="d-block text-center mt-3 mt-md-5"><h5 class="fw-bold">Note: <span class="text-danger">This branch has been transferred or is in the process of being transferred.</span></h5></div>';
-                    }
-                }
-                ?>
                 <div class="px-0 px-md-5 pt-3 pt-md-5 d-flex justify-content-between align-items-center">
                     <h2 class="fw-bold">Branch Information</h2>
                     <h5 class="fw-semibold text-end clearfix float-end"><span class="d-none d-md-block"><?php echo date("F j, Y") ?></span><span class="d-block d-md-none fs-6"><?php echo date("m-j-y") ?></span></h5>
@@ -252,8 +241,8 @@ $token = hash_hmac('sha256', 'For new form', $key);
                                 <input type="text" name="branch" id="branch" required class="form-control mt-1" value="<?php echo $branch ? $branch : ''; ?>" readonly />
                             </div>
                         </div>
-                        <div class="d-flex col my-3 gap-3 gap-md-5 align-items-end my-md-5 justify-content-between">
-                            <div class="d-block col-12 col-md-4">
+                        <div class="d-flex col align-items-end my-4 my-lg-5 justify-content-between">
+                            <div class="d-block col-12 col-md-6">
                                 <input type="text" class="form-control" value="<?php echo $branch_status ? $branch_status : ''; ?>" readonly>
                             </div>
                         </div>
@@ -262,13 +251,13 @@ $token = hash_hmac('sha256', 'For new form', $key);
                         <div>
                             <label for="area" class="fw-bold">Area/Region </label>
                             <br />
-                            <input type="text" class="form-control mt-1" placeholder="Ex. NCR" value="<?php echo $area ? $area : '' ?>" readonly />
+                            <input type="text" class="form-control mt-1" value="<?php echo $area ? $area : '' ?>" readonly />
                         </div>
                         <div class="d-block d-lg-flex col my-3 gap-3 gap-md-5 align-items-end mt-4 justify-content-between">
-                            <div class="d-block col-md-5">
+                            <div class="d-block col-md-8 col-lg-5">
                                 <input type="text" class="form-control" name="" value="<?php echo $ownership ? $ownership : ''; ?>" readonly>
                             </div>
-                            <div class="mt-3 mt-md-0">
+                            <div class="mt-3 mt-lg-0">
                                 <span class="fw-bold">Target Date </span>
                                 <div class="input-group mt-1">
                                     <input type="text" class="form-control" value="<?php echo $mnth ? $mnth : '' ?>" readonly>
@@ -319,7 +308,7 @@ $token = hash_hmac('sha256', 'For new form', $key);
                     </div>
                 </div>
                 <!-- COMPANY -->
-                <div class="d-block d-md-flex justify-content-between align-items-start py-4 px-md-5 gap-3 mx-auto">
+                <div class="d-block d-md-flex justify-content-between align-items-start py-4 px-md-4 px-lg-5 gap-3 mx-auto">
                     <div class="d-block col">
                         <div class="d-block">
                             <?php
@@ -430,8 +419,8 @@ $token = hash_hmac('sha256', 'For new form', $key);
                     </div>
                 </div>
                 <!-- COMPETITORS -->
-                <div class="d-block d-md-flex justify-content-between align-items-baseline py-2 py-md-4 px-md-5 gap-3 mx-auto">
-                    <div class="d-block col-md-5">
+                <div class="d-block d-md-flex justify-content-between align-items-baseline py-2 py-md-4 px-md-4 px-lg-5 gap-3 mx-auto">
+                    <div class="d-block col-md-4">
                         <div class="d-block col">
                             <div class="d-flex align-items-center gap-3">
                                 <h3 class="fw-bold">Competitors: </h3>
@@ -465,29 +454,39 @@ $token = hash_hmac('sha256', 'For new form', $key);
                             ?>
                         </div>
                     </div>
-                    <div class="d-block mt-3 mt-md-0 col-md-3">
+                    <div class="d-block mt-3 mt-md-0 col-md-4">
                         <div class="d-block col">
                             <?php
 
                             echo '<p>Lot area: <strong>' . $lot . '</strong> sqms.</p>';
                             echo '<p>Frontage area: <strong>' . $frontage . '</strong> sqms.</p>';
+                            echo '<p>Number of Population: ' . ($branch_status == "Warehouse" || ($branch_status == "Transfer" && in_array($branch, $warehouses)) ? "<span>N/A</span>" : '<span class="fw-bold">' . $population . '</span>') . '</p>';
+                            echo '<p>Households: ' . ($branch_status == "Warehouse" || ($branch_status == "Transfer" && in_array($branch, $warehouses)) ? "<span>N/A</span>" : '<span class="fw-bold">' . $household . '</span>') . '</p>';
 
                             ?>
                         </div>
                     </div>
-                    <div class="d-block mt-3 mt-md-0 col-md-4 ps-md-5">
-                        <div class="d-block ps-md-5">
+                    <div class="d-block mt-3 mt-md-0 col-md-3">
+                        <div class="d-block">
                             <?php
-
-                            echo '<p>Number of Population: ' . ($branch_status == "Warehouse" || ($branch_status == "Transfer" && in_array($branch, $warehouses)) ? "<span>N/A</span>" : '<span class="fw-bold">' . $population . '</span>') . '</p>';
-                            echo '<p>Livelihood: ' . ($branch_status == "Warehouse" || ($branch_status == "Transfer" && in_array($branch, $warehouses)) ? "<span>N/A</span>" : '<span class="fw-bold">' . $livelihood . '</span>') . '</p>';
-
+                            echo '<p>Livelihood: ';
+                            if ($branch_status == "Warehouse" || ($branch_status == "Transfer" && in_array($branch, $warehouses))) {
+                                echo "<span>N/A</span>";
+                            } else {
+                                $livelihood_array = array_map('trim', explode(',', $livelihood));
+                                echo '<ul>';
+                                foreach ($livelihood_array as $item) {
+                                    echo '<li class="fw-bold">' . htmlspecialchars($item) . '</li>';
+                                }
+                                echo '</ul>';
+                            }
+                            echo '</p>';
                             ?>
                         </div>
                     </div>
                 </div>
                 <!-- ADDRESS -->
-                <div class="d-block pb-2 pb-md-4 px-md-5 mx-auto">
+                <div class="d-block pb-2 pb-md-4 px-md-4 px-lg-5 mx-auto">
                     <div>
                         <h3 class="fw-bold">Address:</h3>
                     </div>
@@ -523,74 +522,67 @@ $token = hash_hmac('sha256', 'For new form', $key);
                     </div>
                 </div>
                 <!-- IMAGES -->
-                <?php if ($status != 'Rejected'): ?>
+                <div class="d-block py-2 py-md-4 mx-auto d-md-flex flex-wrap gap-4 px-md-4 px-lg-5">
                     <?php
-                    if (!empty($map) || !empty($front) || !empty($right) || !empty($rear) || !empty($left) || !empty($landmark)) :
+
+                    $mapView =  $map;
+                    $frontView = $front;
+                    $rightView =  $right;
+                    $rearView = $rear;
+                    $leftView = $left;
+
+                    function notFound()
+                    {
+                        echo "notfound.php";
+                    }
+
                     ?>
-                        <div class="d-block py-2 py-md-4 mx-auto d-md-flex flex-wrap gap-4 px-md-5">
-                            <?php
-                            $dir = "users/" . $user_id . " - " . $manager . "/" . $user_id . " - " . $branch . "/";
+                    <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
+                        <h5 class="fw-bold">Google Map View </h5>
+                        <a href="<?php echo $map ? str_replace(' ', '%20', $mapView) : notFound() ?>" target="_blank">
+                            <img src="<?php echo $mapView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
+                    </div>
+                    <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
+                        <h5 class="fw-bold">Front View </h5>
+                        <a href="<?php echo $front ? str_replace(' ', '%20', $frontView) : notFound() ?>" target="_blank">
+                            <img src="<?php echo $frontView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
+                    </div>
+                    <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
+                        <h5 class="fw-bold">Right View </h5>
+                        <a href="<?php echo $right ? str_replace(' ', '%20', $rightView) : notFound() ?>" target="_blank">
+                            <img src="<?php echo $rightView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
+                    </div>
+                    <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
+                        <h5 class="fw-bold">Rear View </h5>
+                        <a href="<?php echo $rear ? str_replace(' ', '%20', $rearView) : notFound() ?>" target="_blank">
+                            <img src="<?php echo $rearView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
+                    </div>
+                    <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
+                        <h5 class="fw-bold">Left View </h5>
+                        <a href="<?php echo $left ? str_replace(' ', '%20', $leftView) : notFound() ?>" target="_blank">
+                            <img src="<?php echo $leftView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
+                    </div>
 
-                            $mapView = $dir . 'map/' . $map;
-                            $frontView = $dir . 'front/' . $front;
-                            $rightView = $dir . 'right/' . $right;
-                            $rearView = $dir . 'rear/' . $rear;
-                            $leftView = $dir . 'left/' . $left;
+                    <?php
 
-                            function notFound()
-                            {
-                                echo "notfound.php";
-                            }
+                    $start = 2;
+                    $arr = [];
 
-                            ?>
-                            <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
-                                <h5 class="fw-bold">Google Map View </h5>
-                                <a href="<?php echo $map ? str_replace(' ', '%20', $mapView) : notFound() ?>" target="_blank">
-                                    <img src="<?php echo $mapView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
-                            </div>
-                            <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
-                                <h5 class="fw-bold">Front View </h5>
-                                <a href="<?php echo $front ? str_replace(' ', '%20', $frontView) : notFound() ?>" target="_blank">
-                                    <img src="<?php echo $frontView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
-                            </div>
-                            <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
-                                <h5 class="fw-bold">Right View </h5>
-                                <a href="<?php echo $right ? str_replace(' ', '%20', $rightView) : notFound() ?>" target="_blank">
-                                    <img src="<?php echo $rightView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
-                            </div>
-                            <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
-                                <h5 class="fw-bold">Rear View </h5>
-                                <a href="<?php echo $rear ? str_replace(' ', '%20', $rearView) : notFound() ?>" target="_blank">
-                                    <img src="<?php echo $rearView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
-                            </div>
-                            <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
-                                <h5 class="fw-bold">Left View </h5>
-                                <a href="<?php echo $left ? str_replace(' ', '%20', $leftView) : notFound() ?>" target="_blank">
-                                    <img src="<?php echo $leftView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
-                            </div>
-
-                            <?php
-
-                            $start = 2;
-                            $arr = [];
-
-                            foreach ($dissect as $index => $item) {
-                                $arr[$start + $index] = $dissect;
-                                $landmark = $dir . '/landmark/' . $item;
-                                $landmark ? $landmark : notFound();
-                            ?>
-                                <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
-                                    <h5 class="fw-bold">Landmark <?php echo $index + 1 ?> </h5>
-                                    <a href="<?php echo $landmark ? str_replace(' ', '%20', $landmark) : notFound() ?>" target="_blank">
-                                        <img src="<?php echo $landmark ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
-                                </div>
-                            <?php
-                            }
-
-                            ?>
+                    foreach ($dissect as $index => $item) {
+                        $arr[$start + $index] = $dissect;
+                        $landmark =  trim($item);
+                        $landmark ? $landmark : notFound();
+                    ?>
+                        <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
+                            <h5 class="fw-bold">Landmark <?php echo $index + 1 ?> </h5>
+                            <a href="<?php echo $landmark ? str_replace(' ', '%20', $landmark) : notFound() ?>" target="_blank">
+                                <img src="<?php echo $landmark ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
                         </div>
-                    <?php endif; ?>
-                <?php endif; ?>
+                    <?php
+                    }
+
+                    ?>
+                </div>
                 <div class="d-block py-md-4 mx-auto d-md-flex flex-wrap gap-4 px-md-5">
                     <?php
 
@@ -609,6 +601,11 @@ $token = hash_hmac('sha256', 'For new form', $key);
     <script src="script/checkInternetConnection.js"></script>
     <!-- AUTO LOGOUT -->
     <script src="script/autoLogout.js"></script>
+    <script>
+        const BASE_URL = "<?php echo "/bphub"; ?>";
+    </script>
+    <!-- AUTOLOGOUT FOR INACTIVE USER -->
+    <script src="script/customLogout.js"></script>
     <script>
         // RESTRICT INSPECT ELEMENT
         document.addEventListener("contextmenu", function(e) {

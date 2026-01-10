@@ -13,7 +13,7 @@ function errorHandler($errno, $errstr, $errfile, $errline)
 set_error_handler("errorHandler");
 
 $servername = "192.168.101.68";
-$db = "BPHUB_TEST";
+$db = "IAP_BPHUB";
 $username = "sa";
 $password = "SB1Admin";
 $options = array(
@@ -21,7 +21,6 @@ $options = array(
     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION
 );
 
-// check connection
 try {
     $conn = new PDO("sqlsrv:server=$servername;database=$db;TrustServerCertificate=true", $username, $password, $options);
     $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -30,7 +29,7 @@ try {
     die("Connection failed: " . $e->getMessage());
 }
 
-if (!isset($_POST['new']) || !isset($_POST['confirmPassword']) || !isset($_POST['changePass_id']) || !isset($_POST['reset']) || !isset($_POST['changePassKey'])) {
+if (!isset($_POST['new']) || !isset($_POST['confirmPassword']) || !isset($_POST['changePass_id']) || !isset($_POST['changePassKey'])) {
     header("Location: config.php?logout=true");
     exit();
 }
@@ -39,7 +38,6 @@ if (!isset($_POST['new']) || !isset($_POST['confirmPassword']) || !isset($_POST[
 $new = htmlspecialchars($_POST['new']);
 $confirmPassword = htmlspecialchars($_POST['confirmPassword']);
 $user_id = htmlspecialchars($_POST['changePass_id']);
-$reset = htmlspecialchars($_POST['reset']);
 $changePassKey = htmlspecialchars($_POST['changePassKey']);
 
 $changePassToken = hash_hmac('sha256', "For first login", $changePassKey);
@@ -69,5 +67,6 @@ try {
         }
     }
 } catch (PDOException $e) {
+    errorHandler(E_WARNING, $e->getMessage(), $e->getFile(), $e->getLine());
     echo "Error " . $e->getMessage();
 }

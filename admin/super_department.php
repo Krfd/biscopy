@@ -1,8 +1,6 @@
 <?php
 
 include("super_config.php");
-$key = bin2hex(random_bytes(128));
-$token = hash_hmac('sha256', 'For new user', $key);
 
 $changePassKey = bin2hex(random_bytes(128));
 $changePassToken = hash_hmac('sha256', "For first login of super admin", $changePassKey);
@@ -25,28 +23,20 @@ $deptToken = hash_hmac('sha256', "For new department", $deptKey);
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Proposals</title>
-    <!-- Icon -->
     <link rel="icon" href="./icons/logo.jpg" />
-
-    <!-- CSS -->
     <link rel="stylesheet" href="css/sidebar_style.css" />
-
-    <!-- INPUT SHADOW CSS -->
     <link rel="stylesheet" href="css/shadow.css" />
-
-    <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="../lib/css/bootstrap.min.css" />
-
-    <!-- Datatables CSS -->
     <link rel="stylesheet" href="../lib/datatables/dataTables.css" />
-
-    <!-- Alerts -->
     <link rel="stylesheet" href="../lib/sweetalert/dist/sweetalert2.min.css" />
-
-    <!-- BOOTSTRAP ICONS -->
     <link href="../lib/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
 
     <style>
+        .table-container {
+            max-height: 75vh;
+            overflow-y: auto;
+        }
+
         .form-control,
         .form-select {
             border: 0px solid transparent;
@@ -59,6 +49,31 @@ $deptToken = hash_hmac('sha256', "For new department", $deptKey);
             border: 0px solid #333333;
             outline: 0.3px solid #333333;
             box-shadow: 5px 5px #333333;
+        }
+
+        .overall-progress {
+            overflow-y: auto;
+        }
+
+        .overall-progress::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .overall-progress::-webkit-scrollbar-track {
+            background: #CECECE;
+            border-radius: 50px;
+        }
+
+        .overall-progress::-webkit-scrollbar-thumb {
+            background: #33A1F1;
+            border-radius: 50px;
+        }
+
+        table thead {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            background-color: #f8f9fa
         }
     </style>
 </head>
@@ -100,6 +115,39 @@ $deptToken = hash_hmac('sha256', "For new department", $deptKey);
             </div>
         </div>
     </div>
+    <!-- NEW SUPER ADMIN -->
+    <div class="modal fade p-4 py-md-5"
+        tabindex="-1"
+        role="dialog"
+        id="addSuperAdmin">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content rounded-3 shadow">
+                <form action="" method="post" id="addSuperAdminForm">
+                    <div class="modal-body p-4 text-center">
+                        <h5 class="mb-0 fw-semibold">Create Admin</h5>
+                    </div>
+                    <div class="px-5 mx-auto mb-3">
+                        <input type="text" name="admin" id="admin" placeholder="Enter name" class="form-control" maxlength="20" required>
+                    </div>
+                    <div class="modal-footer flex-nowrap p-0">
+                        <button
+                            type="submit"
+                            name="addAdminBtn"
+                            id="addAdminBtn"
+                            class="btn btn-lg btn-link fs-6 text-decoration-none col-6 py-3 m-0 rounded-0 border-end">
+                            <strong>Add</strong>
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-lg btn-link fs-6 text-decoration-none col-6 py-3 m-0 rounded-0"
+                            data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
     <!-- CREATE DEPARTMENT -->
     <div class="modal fade p-4 py-md-5"
         tabindex="-1"
@@ -114,7 +162,7 @@ $deptToken = hash_hmac('sha256', "For new department", $deptKey);
                     <div class="px-5 mx-auto mb-3">
                         <input type="hidden" name="deptKey" value="<?php echo $deptKey ?>">
                         <input type="hidden" name="deptToken" value="<?php echo $deptToken ?>">
-                        <select name="dept" id="dept" class="form-select">
+                        <select name="dept" id="dept" class="form-select" required>
                             <?php
 
                             $departments = $conn->prepare("SELECT departments FROM dept WHERE removed = 0 ORDER BY departments");
@@ -123,6 +171,7 @@ $deptToken = hash_hmac('sha256', "For new department", $deptKey);
                             $fetchDept = $departments->fetchAll(PDO::FETCH_OBJ);
 
                             if ($fetchDept) {
+                                echo '<option value="" selected disabled>Select department</option>';
                                 foreach ($fetchDept as $dept) {
                                     $dept = $dept->departments;
 
@@ -161,7 +210,7 @@ $deptToken = hash_hmac('sha256', "For new department", $deptKey);
             </div>
         </div>
     </div>
-    <nav class="sidebar close h-auto">
+    <nav class="sidebar close">
         <header>
             <div class="image-text toggle" style="cursor: pointer">
                 <span class="image">
@@ -183,6 +232,12 @@ $deptToken = hash_hmac('sha256', "For new department", $deptKey);
                             <span class="text text-primary ms-2">Proposals</span>
                         </a>
                     </li>
+                    <!-- <li class="nav-link rounded-3">
+                        <a href="super_drafts.php">
+                            <i class="ms-3 bi bi-pencil-square fs-3 text-primary-emphasis"></i>
+                            <span class="text text-primary ms-2">Drafts</span>
+                        </a>
+                    </li> -->
                     <li class="nav-link rounded-3">
                         <a href="super_analytics.php">
                             <i class="ms-3 bi bi-bar-chart-line-fill fs-3 text-primary-emphasis"></i>
@@ -207,10 +262,22 @@ $deptToken = hash_hmac('sha256', "For new department", $deptKey);
                             <span class="text text-primary ms-2">Viewer</span>
                         </a>
                     </li>
+                    <li class="nav-link rounded-3">
+                        <a type="button" data-bs-toggle="modal" data-bs-target="#addSuperAdmin">
+                            <i class="ms-3 bi bi-person-fill-lock fs-3 text-primary-emphasis"></i>
+                            <span class="text text-primary ms-2">New Super Admin</span>
+                        </a>
+                    </li>
                     <li class="nav-link rounded-3 bg-primary-subtle">
                         <a href="#">
-                            <i class="ms-3 bi bi-share-fill fs-4 text-primary-emphasis"></i>
+                            <i class="ms-3 bi bi-people-fill fs-4 text-primary-emphasis"></i>
                             <span class="text text-primary-emphasis ms-2">Departments</span>
+                        </a>
+                    </li>
+                    <li class="nav-link rounded-3">
+                        <a href="super_departments.php" type="button">
+                            <i class="ms-3 bi bi-person-lines-fill fs-3 text-primary-emphasis"></i>
+                            <span class="text text-primary ms-2">Overall Tasks</span>
                         </a>
                     </li>
                     <li class="nav-link rounded-3">
@@ -219,9 +286,15 @@ $deptToken = hash_hmac('sha256', "For new department", $deptKey);
                             <span class="text text-primary ms-2">Account</span>
                         </a>
                     </li>
+                    <li class="nav-link rounded-3">
+                        <a href="proposal_logs.php">
+                            <i class="ms-3 bi bi-clock-fill fs-4 text-primary-emphasis"></i>
+                            <span class="text text-primary ms-2">Proposal Logs</span>
+                        </a>
+                    </li>
+                    <hr>
                 </ul>
             </div>
-            <hr>
             <div class="bottom-content gap-5 d-flex flex-column gap-5 gap-md-3">
                 <li class="nav-link rounded-3">
                     <a href="#" data-bs-toggle="modal" data-bs-target="#logout">
@@ -270,7 +343,7 @@ $deptToken = hash_hmac('sha256', "For new department", $deptKey);
     <section class="home slate">
         <main class="container-fluid p-0 p-md-3 p-lg-4 pt-3 slate">
             <div class="d-block menu-box ms-3">
-                <div class="rounded-5 bg-light p-2 d-md-none menu-toggler" style="max-width: 50px">
+                <div class="rounded-5 bg-light p-2 d-md-none menu-toggler" style="max-width: 50px; cursor: pointer">
                     <div class="text-center">
                         <i class="bi bi-list fs-5"></i>
                     </div>
@@ -286,12 +359,13 @@ $deptToken = hash_hmac('sha256', "For new department", $deptKey);
                     </button>
                 </div>
             </div>
-            <div class="table-responsive-sm mx-3 mx-md-0 min-vh-100">
+            <div class="table-responsive table-responsive-lg mx-3 mx-md-0 table-container overall-progress">
                 <table class="w-100 table-auto table-striped display shadow-sm bg-light" id="myTable">
                     <thead class="text-primary-emphasis">
                         <tr>
                             <th>ID</th>
                             <th>Supervisor</th>
+                            <th>Profile</th>
                             <th>Department</th>
                             <th>Modified</th>
                             <th>Status</th>
@@ -309,7 +383,7 @@ $deptToken = hash_hmac('sha256', "For new department", $deptKey);
                         if ($fetchDepartments) {
                             foreach ($fetchDepartments as $department) {
 
-                                $dept = $conn->prepare("SELECT user_id, rm, admin, region, modified, disabled FROM [user] WHERE region = :region ORDER BY user_id DESC");
+                                $dept = $conn->prepare("SELECT user_id, profile, rm, admin, region, modified, disabled FROM [user] WHERE region = :region ORDER BY user_id DESC");
                                 $dept->bindParam(':region', $department->departments);
                                 $dept->execute();
 
@@ -318,11 +392,12 @@ $deptToken = hash_hmac('sha256', "For new department", $deptKey);
                                 if ($fetchDept) {
                                     foreach ($fetchDept as $sv) {
 
-                                        $user_id = $sv->user_id;
+                                        $sup_id = $sv->user_id;
                                         $user = $sv->rm;
                                         $region = $sv->region;
                                         $created = date('h:i A - M. j, Y', strtotime($sv->modified));
                                         $disabled = $sv->disabled;
+                                        $dp = $sv->profile;
 
                                         if ($disabled == 1) {
                                             $disabled = '<span class="badge bg-danger rounded-5 d-inline-block p-1"></span><span class="ms-2 text-danger">Disabled</span>';
@@ -330,10 +405,17 @@ $deptToken = hash_hmac('sha256', "For new department", $deptKey);
                                             $disabled = '<span class="badge bg-success rounded-5 d-inline-block p-1"></span><span class="ms-2 text-primary">Active</span>';
                                         }
 
+                                        if ($dp != "" || !empty($dp)) {
+                                            $pp = "../departments/users/" . $sup_id . " - " . $user . "/profile/" . $dp;
+                                        } else {
+                                            $pp = "../icons/dummy-profile.jpg";
+                                        }
+
                                         echo '
                                             <tr>
-                                            <td>' . $user_id . '</td>
-                                            <td>' . $user . '</td>
+                                            <td><a href="supervisor.php?user_id=' . $sup_id . '" class="text-decoration-none">' . $sup_id . '</a></td>
+                                            <td><a href="supervisor.php?user_id=' . $sup_id . '" class="text-decoration-none">' . $user . '</a></td>
+                                            <td><a href="' . $pp . '" target="_blank"><img src="' . $pp . '" alt="' . $dp . '" style="width: 40px; height: 40px; border-radius: 100%" class="object-fit-cover border border-2 border-danger" data-bs-toggle="tooltip" title="' . $user . '"></a></td>
                                             <td>' . $region . '</td>
                                             <td>' . $created . '</td>
                                             <td>'  . $disabled  . '</td>
@@ -342,10 +424,11 @@ $deptToken = hash_hmac('sha256', "For new department", $deptKey);
                                                     <i class="bi bi-three-dots fs-5" data-bs-toggle="dropdown" style="cursor:pointer"></i>
                                                     <ul class="dropdown-menu">';
                                         if ($sv->disabled == 1) {
-                                            echo '<li><a class="dropdown-item enable" href="#" data-id="' . $user_id . '" user-name="' . $user . '">Enable</a></li>';
+                                            echo '<li><a class="dropdown-item enable" href="#" data-id="' . $sup_id . '" user-name="' . $user . '">Enable</a></li>';
                                         } else {
-                                            echo '<li><a class="dropdown-item disable" href="#" data-id="' . $user_id . '" user-name="' . $user . '">Disabled</a></li>';
+                                            echo '<li><a class="dropdown-item disable" href="#" data-id="' . $sup_id . '" user-name="' . $user . '">Disabled</a></li>';
                                         }
+                                        echo '<li><a class="dropdown-item bg-light-subtle" href="supervisor.php?user_id=' . $sup_id . '">View Profile</a></li>';
                                         echo '</ul>
                                                 </div>
                                             </td>
@@ -383,13 +466,22 @@ $deptToken = hash_hmac('sha256', "For new department", $deptKey);
     <script src="js/autoLogoutSuper.js"></script>
     <!-- ADD VIEWER FORM -->
     <script src="js/addViewerForm.js"></script>
+    <!-- ADD ADMIN FORM -->
+    <script src="js/addAdminForm.js"></script>
     <!-- ADD DEPARTMENT -->
     <script src="js/addDept.js"></script>
     <!-- DISABLE & ENABLE SUPERVISOR -->
     <script src="js/enable_supervisor.js"></script>
     <script src="js/disable_supervisor.js"></script>
+    <!-- ADD SUPER ADMIN FORM -->
+    <script src="js/addAdminForm.js"></script>
     <!-- CHECK INTERNET CONNECTION -->
     <script src="js/checkInternetConnection.js"></script>
+    <script>
+        const BASE_URL = "<?php echo "/bphub"; ?>";
+    </script>
+    <!-- AUTOLOGOUT FOR INACTIVE USER -->
+    <script src="./js/customLogoutAdmin.js"></script>
 
     <script>
         $(document).ready(function() {

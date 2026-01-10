@@ -16,28 +16,20 @@ $recoveryPassToken = hash_hmac('sha256', 'For recovery questions', $recoveryPass
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Proposals</title>
-    <!-- Icon -->
     <link rel="icon" href="../icons/logo.jpg" />
-
-    <!-- CSS -->
     <link rel="stylesheet" href="css/sidebar_style.css" />
-
-    <!-- INPUT SHADOW CSS -->
     <link rel="stylesheet" href="css/shadow.css" />
-
-    <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="../lib/css/bootstrap.min.css" />
-
-    <!-- Datatables CSS -->
     <link rel="stylesheet" href="../lib/datatables/dataTables.css" />
-
-    <!-- Alerts -->
     <link rel="stylesheet" href="../lib/sweetalert/dist/sweetalert2.min.css" />
-
-    <!-- BOOTSTRAP ICONS -->
     <link href="../lib/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
 
     <style>
+        .table-container {
+            max-height: 75vh;
+            overflow-y: auto;
+        }
+
         .form-control,
         .form-select {
             border: 0px solid transparent;
@@ -51,56 +43,36 @@ $recoveryPassToken = hash_hmac('sha256', 'For recovery questions', $recoveryPass
             outline: 0.3px solid #333333;
             box-shadow: 5px 5px #333333;
         }
+
+        .overall-progress {
+            overflow-y: auto;
+        }
+
+        .overall-progress::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .overall-progress::-webkit-scrollbar-track {
+            background: #CECECE;
+            border-radius: 50px;
+        }
+
+        .overall-progress::-webkit-scrollbar-thumb {
+            background: #33A1F1;
+            border-radius: 50px;
+        }
+
+
+        table thead {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            background-color: #f8f9fa
+        }
     </style>
 </head>
 
-<body>
-    <?php
-    if ($reset == 1) {  ?>
-        <div
-            class="modal p-4 py-md-5 fade"
-            data-bs-backdrop="static" data-bs-keyboard="false" id="reset"
-            tabindex="-1"
-            role="dialog">
-            <div class="modal-dialog" role="document">
-                <div class="modal-content rounded-3 shadow">
-                    <div class="modal-body p-4">
-                        <h5 class="mb-0 text-center fw-bold">Recovery Questions</h5>
-                        <p class="mb-0 text-center mt-3">
-                            To ensure your account's password, please answer the following question. This helps us verify your identity and protect your personal information.
-                        </p>
-                        <form id="recoveryPass" method="post" class="mt-3">
-                            <input type="hidden" name="recoveryPassKey" value="<?php echo $recoveryPassKey ?>" required>
-                            <input type="hidden" name="recoveryPassToken" value="<?php echo $recoveryPassToken ?>" required>
-                            <input type="hidden" name="user_id" value="<?php echo $user_id ?>" required>
-                            <input type="hidden" name="name" value="<?php echo $userName ?>" required>
-                            <div class="form-floating">
-                                <input type="text" name="q1" id="q1" class="form-control" placeholder="What is your Mother's maiden name?" required autocomplete="off" oninput="convertToUppercase(this)" maxlength="20">
-                                <label for="q1" class="form-label">What is your Mother's maiden name?</label>
-                            </div>
-                            <div class="form-floating mt-3">
-                                <input type="text" name="q2" id="q2" class="form-control" placeholder="What was the name of your first pet?" required autocomplete="off" oninput="convertToUppercase(this)" maxlength="20">
-                                <label for="q2" class="form-label">What was the name of your first pet?</label>
-                            </div>
-                            <div class="form-floating mt-3">
-                                <input type="text" name="q3" id="q3" class="form-control" placeholder="What is your favorite food?" required autocomplete="off" oninput="convertToUppercase(this)" maxlength="20">
-                                <label for="q3" class="form-label">What is your favorite food?</label>
-                            </div>
-                            <div class="flex-nowrap p-0">
-                                <button
-                                    type="submit"
-                                    class="btn d-block mx-auto btn-link fs-6 text-decoration-none m-0 mt-3 rounded-0" id="recoveryBtn">
-                                    <strong>Submit</strong>
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
-    <?php
-    }
-    ?>
+<body class="overall-progress">
     <?php
     if ($firstLogin == 1) {
     ?>
@@ -154,7 +126,7 @@ $recoveryPassToken = hash_hmac('sha256', 'For recovery questions', $recoveryPass
     }
     ?>
 
-    <nav class="sidebar close h-auto">
+    <nav class="sidebar close">
         <header>
             <div class="image-text toggle" style="cursor: pointer">
                 <span class="image">
@@ -177,7 +149,7 @@ $recoveryPassToken = hash_hmac('sha256', 'For recovery questions', $recoveryPass
                 <hr>
                 <ul class="menu-links">
                     <li class="nav-link rounded-3 bg-primary-subtle">
-                        <a href="#">
+                        <a href="proposals.php">
                             <i class="ms-3 bi bi-folder-fill fs-3 text-primary-emphasis"></i>
                             <span class="text text-primary-emphasis ms-2">Proposals</span>
                         </a>
@@ -206,16 +178,22 @@ $recoveryPassToken = hash_hmac('sha256', 'For recovery questions', $recoveryPass
                             <span class="text ms-2 text-primary">Profile</span>
                         </a>
                     </li>
+                    <li class="nav-link rounded-3">
+                        <a href="overall_tasks.php" type="button">
+                            <i class="ms-3 bi bi-person-lines-fill fs-3 text-primary-emphasis"></i>
+                            <span class="text text-primary ms-2">Overall Tasks</span>
+                        </a>
+                    </li>
+                    <hr>
+                    <li class="nav-link rounded-3">
+                        <a href="#" data-bs-toggle="modal" data-bs-target="#logout">
+                            <i class="ms-3 bi bi-door-closed-fill fs-3 text-primary-emphasis"></i>
+                            <span class="text text-primary ms-2">Logout</span>
+                        </a>
+                    </li>
                 </ul>
             </div>
-            <hr>
             <div class="bottom-content gap-5 d-flex flex-column gap-5 gap-md-3">
-                <li class="nav-link rounded-3">
-                    <a href="#" data-bs-toggle="modal" data-bs-target="#logout">
-                        <i class="ms-3 bi bi-door-closed-fill fs-3 text-primary-emphasis"></i>
-                        <span class="text text-primary ms-2">Logout</span>
-                    </a>
-                </li>
                 <li>
                     <div class="text-start ms-2 text-primary-emphasis">
                         <small id="date"></small>
@@ -223,9 +201,7 @@ $recoveryPassToken = hash_hmac('sha256', 'For recovery questions', $recoveryPass
                         <small id="time"></small>
                     </div>
                 </li>
-                <div class="ms-2 mt-5 mt-md-0">
-                    <small style="font-weight: 400; font-size: .7rem; color: darkgrey">BPHUB Version 1.0</small>
-                </div>
+                <?php include("../version.php") ?>
             </div>
         </div>
     </nav>
@@ -256,11 +232,10 @@ $recoveryPassToken = hash_hmac('sha256', 'For recovery questions', $recoveryPass
             </div>
         </div>
     </div>
-
-    <section class="home slate" id="printableArea">
-        <main class="container-fluid p-0 p-md-3 p-lg-5 pt-3 slate">
+    <section class="home slate">
+        <main class="container-fluid p-0 p-md-3 p-lg-4 pt-3 slate">
             <div class="d-block menu-box ms-3">
-                <div class="rounded-5 bg-light p-2 d-md-none menu-toggler">
+                <div class="rounded-5 bg-light p-2 d-md-none menu-toggler" style="max-width: 50px; cursor: pointer">
                     <div class="text-center">
                         <i class="bi bi-list fs-5"></i>
                     </div>
@@ -276,7 +251,7 @@ $recoveryPassToken = hash_hmac('sha256', 'For recovery questions', $recoveryPass
                     </button>
                 </div>
             </div>
-            <div class="table-responsive-sm mx-3 mx-md-0">
+            <div class="table-responsive table-responsive-lg mx-3 mx-md-0 table-container overall-progress">
                 <table class="w-100 table-auto table-striped display shadow-sm bg-light" id="myTable">
                     <thead class="text-primary-emphasis">
                         <tr>
@@ -292,7 +267,18 @@ $recoveryPassToken = hash_hmac('sha256', 'For recovery questions', $recoveryPass
                     </thead>
                     <tbody>
                         <?php
-                        $proposal = $conn->prepare("SELECT id, user_id, manager, branch, province, municipality, brgy, status, modified  FROM form WHERE cancelled = 0 ORDER BY id DESC");
+                        $proposal = $conn->prepare("SELECT id, user_id, manager, branch, province, municipality, brgy, status, modified 
+                        FROM form WHERE cancelled = 0 
+                        AND (
+                            (
+                                area IN ('SOUTHERN LUZON', 'NORTHERN LUZON', 'SOUTH NCR & CAVITE') AND tagged = 1
+                            )
+                        OR
+                            (
+                                area NOT IN ('SOUTHERN LUZON', 'NORTHERN LUZON', 'SOUTH NCR & CAVITE') AND tagged = 0
+                            )
+                        )
+                        ORDER BY id DESC");
                         $proposal->execute();
 
                         $fetchProposal = $proposal->fetchAll(PDO::FETCH_OBJ);
@@ -347,33 +333,39 @@ $recoveryPassToken = hash_hmac('sha256', 'For recovery questions', $recoveryPass
         </main>
     </section>
 
-    <!-- Bootstrap JavaScript -->
+    <!-- BOOTSTRAP -->
     <script src="../lib/js/bootstrap.bundle.min.js"></script>
-    <!-- Bootstrap JQuery -->
+    <!-- JQUERY -->
     <script src="../lib/jquery/jquery-3.7.1.min.js"></script>
     <!-- ALERTS -->
     <script src="../lib/sweetalert/dist/sweetalert2.all.min.js"></script>
-    <!-- Datatables -->
+    <!-- DATATABLES -->
     <script src="../lib/datatables/dataTables.js"></script>
+    <!-- SIDEBAR -->
     <script src="js/sidebar.js"></script>
+    <!-- TIME -->
     <script src="js/time.js"></script>
-    <!-- PROMPT FOR RECOVERY QUESTIONS -->
-    <script src="js/recovery.js"></script>
     <!-- FIRST LOGIN PASSWORD -->
     <script src="js/firstLoginPass.js"></script>
     <!-- AUTO LOGOUT -->
     <script src="js/autoLogout.js"></script>
+    <!-- AUTOLOGOUT FOR INACTIVE USER -->
+    <script>
+        const BASE_URL = "<?php echo '/bphub'; ?>";
+    </script>
+    <script src="js/customLogoutBoss.js"></script>
+    <!-- CHECK CONNECTION -->
+    <script src="js/checkInternetConnection.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            $("#myTable").DataTable();
+            $("#myTable").DataTable({
+                "pageLength": 50
+            });
 
             // FOR FIRST TIME LOG IN
             <?php if ($firstLogin == 1) { ?>
                 var myModal = new bootstrap.Modal(document.getElementById('modal'));
                 myModal.show();
-            <?php } elseif ($reset == 1) { ?>
-                var resetModal = new bootstrap.Modal(document.getElementById("reset"));
-                resetModal.show();
             <?php } ?>
 
             const newPassInput = document.getElementById('newPassword');
@@ -420,7 +412,6 @@ $recoveryPassToken = hash_hmac('sha256', 'For recovery questions', $recoveryPass
         })
 
         function convertToUppercase(inputField) {
-            // Make sure inputField is the input element and convert its value to uppercase
             if (inputField && inputField.value) {
                 inputField.value = inputField.value.toUpperCase();
             }

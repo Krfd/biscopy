@@ -12,19 +12,24 @@ function errorHandler($errno, $errstr, $errfile, $errline)
 set_error_handler("errorHandler");
 
 $servername = "192.168.101.68";
-$db = "BPHUB_TEST";
+$db = "IAP_BPHUB";
 $password = "SB1Admin";
 $options = array(
     PDO::SQLSRV_ATTR_ENCODING => PDO::SQLSRV_ENCODING_UTF8,
     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION
 );
 
+$ip = $_SERVER['REMOTE_ADDR'] ?? 'UNKNOWN';
+$hostname = gethostbyaddr($ip) ?: 'UNKNOWN';
+$deviceInfo = $hostname;
+
 try {
     $conn = new PDO("sqlsrv:server=$servername;database=$db;TrustServerCertificate=true", "sa", $password, $options);
     $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 } catch (PDOException $e) {
     errorHandler(E_WARNING, $e->getMessage(), $e->getFile(), $e->getLine());
-    die("Connection failed: " . $e->getMessage());
+    header("Location: maintenance.php");
+    exit();
 }
 
 function redirect($location)
@@ -41,7 +46,7 @@ if (!isset($_SESSION['id'])) {
 $user_id = htmlspecialchars($_SESSION['id']);
 
 try {
-    $user = $conn->prepare("SELECT user_id, rm, region, profile, disabled, firstLogin, reset, modified FROM [user] WHERE user_id = :id");
+    $user = $conn->prepare("SELECT user_id, rm, region, profile, disabled, firstLogin, modified FROM [user] WHERE user_id = :id");
     $user->bindParam(":id", $user_id);
     $user->execute();
 
@@ -55,7 +60,6 @@ try {
             $profile = $row->profile;
             $disabled = $row->disabled;
             $firstLogin = $row->firstLogin;
-            $reset = $row->reset;
             $created = $row->modified;
         }
     }
@@ -63,13 +67,14 @@ try {
     echo "Error: " . $e->getMessage();
 }
 
-// Logout functionality
 if (isset($_GET['logout'])) {
     session_unset();
     session_destroy();
     session_write_close();
 
-    // Prevent caching
+    include("functions/activityLog.php");
+    actLog($deviceInfo, $userName, 'LOGGED OUT - ' . $userName);
+
     header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
     header("Cache-Control: post-check=0, pre-check=0", false);
     header("Pragma: no-cache");

@@ -7,8 +7,6 @@ function errorHandler($errno, $errstr, $errfile, $errline)
     $logMessage = "[" . date("Y-m-d H:i:s") . "] Error: [$errno] $errstr in $errfile on line $errline" . PHP_EOL;
     file_put_contents('error_log.txt', $logMessage, FILE_APPEND);
 }
-
-// Set the error handler
 set_error_handler("errorHandler");
 
 $servername = "192.168.101.68";
@@ -22,48 +20,51 @@ try {
     die("Connection failed: " . $e->getMessage());
 }
 
-// Check if user is authenticated
-// If not, back to login
 function redirect($location)
 {
     header("location: $location");
     exit();
 }
 
-// Fetch user id if authenticated
 if (!isset($_SESSION['id'])) {
     redirect('../index.php');
 }
 
-// user id is stored for session all over the pages
 $user_id = htmlspecialchars($_SESSION['id']);
 
 try {
-    $user = $conn->prepare("SELECT user_id, rm, region, profile, disabled, firstLogin, reset, modified FROM [user] WHERE user_id = :user_id");
+    $user = $conn->prepare("SELECT user_id, rm, region, profile, disabled, firstLogin, modified FROM [user] WHERE user_id = :user_id");
     $user->bindParam(":user_id", $user_id);
     $user->execute();
 
     $fetchUser = $user->fetchAll(PDO::FETCH_OBJ);
 
     if ($fetchUser) {
-        foreach ($fetchUser as $row)
+        foreach ($fetchUser as $row) {
             $user_id = $row->user_id;
-        $userName = $row->rm;
-        $region = $row->region;
-        $profile = $row->profile;
-        $disabled = $row->disabled;
-        $firstLogin = $row->firstLogin;
-        $reset = $row->reset;
-        $created = $row->modified;
+            $userName = $row->rm;
+            $region = $row->region;
+            $profile = $row->profile;
+            $disabled = $row->disabled;
+            $firstLogin = $row->firstLogin;
+            $created = $row->modified;
+        }
     }
 } catch (PDOException $e) {
     echo "Error: " . $e->getMessage();
 }
 
-
 if (isset($_GET['logout'])) {
     session_unset();
     session_destroy();
+
+    $ip = $_SERVER['REMOTE_ADDR'] ?? 'UNKNOWN';
+    $hostname = gethostbyaddr($ip) ?: 'UNKNOWN';
+    $deviceInfo = $hostname;
+
+    include("../../functions/activityLog.php");
+    actLog($deviceInfo, $userName, 'LOGGED OUT - ' . $userName);
+
     redirect("../index.php");
     exit();
 }

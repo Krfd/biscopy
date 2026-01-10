@@ -3,8 +3,6 @@ $(document).ready(function () {
     e.preventDefault();
 
     const update = $(this).serialize();
-    // const savePassBtn = document.getElementById("saveNewPassBtn");
-    // savePassBtn.disabled = true;
 
     $.ajax({
       type: "POST",
@@ -37,7 +35,7 @@ $(document).ready(function () {
               text: "Please enter a valid username or password",
               confirmButtonText: "Try again",
               confirmButtonColor: "#d33",
-            })
+            });
             break;
           default:
             Swal.fire({
@@ -46,7 +44,7 @@ $(document).ready(function () {
               text: "Please try again.",
               confirmButtonText: "Try again",
               confirmButtonColor: "#d33",
-            })
+            });
         }
       },
     });

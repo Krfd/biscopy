@@ -9,22 +9,11 @@ include("super_config.php");
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Proposal</title>
-    <!-- Icon -->
     <link rel="icon" href="./icons/logo.jpg" />
-
-    <!-- CSS -->
     <link rel="stylesheet" href="css/style.css" />
-
-    <!-- INPUT SHADOW CSS -->
     <link rel="stylesheet" href="css/shadow.css" />
-
-    <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="../lib/css/bootstrap.min.css" />
-
-    <!-- Alerts -->
     <link rel="stylesheet" href="../lib/sweetalert/dist/sweetalert2.min.css" />
-
-    <!-- BOOTSTRAP ICONS -->
     <link href="../lib/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
 
     <style>
@@ -46,11 +35,8 @@ include("super_config.php");
 
         .wrap {
             word-wrap: break-word;
-            /* Older browsers */
             overflow-wrap: break-word;
-            /* Newer browsers */
             word-break: break-all;
-            /* Ensures breaking of long words */
             white-space: normal;
         }
     </style>
@@ -72,7 +58,7 @@ include("super_config.php");
         foreach ($fetchQuery as $form) : {
 
                 $form_id = $form->id;
-                $user_id = $form->user_id;
+                $userId = $form->user_id;
                 $rm = $form->manager;
                 $branch = $form->branch;
                 $branch_status = $form->branch_status;
@@ -91,6 +77,7 @@ include("super_config.php");
                 $company = $form->company;
                 $prprty = $form->property;
                 $population = $form->population;
+                $household = $form->household;
                 $livelihood = $form->livelihood;
                 $firms = $form->firms;
                 $st = $form->street;
@@ -137,11 +124,14 @@ include("super_config.php");
                 $left = $form->leftView;
                 $landmark = $form->landmark;
 
-                $dissect = explode(", ", $landmark);
+                // $dissect = explode(", ", $landmark);
+                $dissect = preg_split('/,\s*(?=users\/)/', $landmark);
 
                 $status = $form->status;
 
-                $warehouseLists = $conn->prepare("SELECT warehouse FROM warehouses");
+                $warehouseLists = $conn->prepare("SELECT [branch]
+            FROM [WH_SEQUENCE].[dbo].WH_INFO
+            WHERE WHTYPE = 'M' AND (LEN(HUB) > 4 OR HUB = 'NWC1')");
                 $warehouseLists->execute();
                 $warehouses = $warehouseLists->fetchAll(PDO::FETCH_COLUMN);
     ?>
@@ -152,40 +142,43 @@ include("super_config.php");
                                 <i class="bi bi-arrow-left text-dark"></i>
                             </button>
                         </a>
-                        <div class="d-flex gap-1 align-items-start">
-                            <?php echo '<a href="fpdf.php?form-id=' . $form_id . '&user-id=' . $user_id . '" download>' ?>
+                        <div class="d-flex gap-1 align-items-start me-0 me-md-5">
+                            <?php echo '<a href="fpdf.php?form-id=' . $form_id . '&user-id=' . $userId . '" download>' ?>
                             <button type="button" class="btn bg-primary-subtle border border-primary text-primary-emphasis" data-bs-toggle="tooltip" title="Download"><i class="bi bi-download d-block d-md-none"></i><span class="d-none d-md-block">Download</span></button>
                             </a>
-                            <div class="dropdown me-0 me-md-5">
-                                <?php
-                                $disabled = ($status == "Approved" || $status == "Rejected") ? 'disabled' : '';
-                                ?>
-                                <button class="btn bg-primary-subtle border border-primary text-primary-emphasis" title="Update" <?php echo $disabled ?> type="button" data-bs-toggle="dropdown" data-bs-toggle="tooltip"><i class="bi bi-pencil-square d-block d-md-none"></i><span class="d-none d-md-block">Update</span></button>
-                                <ul class="dropdown-menu px-1 shadow">
-                                    <?php
+                            <!-- <div class="dropdown me-0 me-md-5"> -->
+                            <?php
+                            // $disabled = ($status == "Approved" || $status == "Rejected") ? 'disabled' : '';
+                            ?>
+                            <!-- <button class="btn bg-primary-subtle border border-primary text-primary-emphasis" title="Update" <?php
+                                                                                                                                    // echo $disabled 
+                                                                                                                                    ?> type="button" data-bs-toggle="dropdown" data-bs-toggle="tooltip"><i class="bi bi-pencil-square d-block d-md-none"></i><span class="d-none d-md-block">Update</span></button>
+                                <ul class="dropdown-menu px-1 shadow"> -->
+                            <?php
 
-                                    switch ($status) {
-                                        case "Processing":
-                                            echo '<li><a href="#" class="dropdown-item rounded-1 text-primary-emphasis approve" data-form_id="' . $form_id . '" data-user_id="' . $user_id . '">Approve</a></li>
-                                            <li><a href="#" class="dropdown-item rounded-1 text-danger-emphasis reject" data-form_id="' . $form_id . '" data-user_id="' . $user_id . '">Reject</a></li>';
-                                            break;
-                                        case "Approved":
-                                            echo '<li><a href="#" class="dropdown-item rounded-1 text-danger-emphasis cancel" data-form_id="' . $form_id . '" data-user_id="' . $user_id . '">Dismiss</a></li>';
-                                            break;
-                                        default:
-                                            echo '<li><a href="#" class="dropdown-item rounded-1 text-primary-emphasis approve" data-form_id="' . $form_id . '" data-user_id="' . $user_id . '">Approve</a></li>
-                                            <li><a href="#" class="dropdown-item rounded-1 text-danger-emphasis reject" data-form_id="' . $form_id . '" data-user_id="' . $user_id . '">Reject</a></li>';
-                                    }
+                            // switch ($status) {
+                            //     case "Processing":
+                            //         echo '<li><a href="#" class="dropdown-item rounded-1 text-primary-emphasis approve" data-branch="' . $branch . '" data-status="' . $branch_status . '" data-form_id="' . $form_id . '" data-user_id="' . $userId . '" data-role="SUPER ADMIN">Approve</a></li>
+                            //         <li><a href="#" class="dropdown-item rounded-1 text-danger-emphasis reject" data-form_id="' . $form_id . '" data-user_id="' . $userId . '" data-role="SUPER ADMIN">Reject</a></li>';
+                            //         break;
+                            //     case "Approved":
+                            //         echo '<li><a href="#" class="dropdown-item rounded-1 text-danger-emphasis cancel" data-form_id="' . $form_id . '" data-user_id="' . $userId . '" data-role="SUPER ADMIN">Dismiss</a></li>';
+                            //         break;
+                            //     default:
+                            //         echo '<li><a href="#" class="dropdown-item rounded-1 text-primary-emphasis approve" data-branch="' . $branch . '" data-status="' . $branch_status . '" data-form_id="' . $form_id . '" data-user_id="' . $userId . '" data-role="SUPER ADMIN">Approve</a></li>
+                            //         <li><a href="#" class="dropdown-item rounded-1 text-danger-emphasis reject" data-form_id="' . $form_id . '" data-user_id="' . $userId . '" data-role="SUPER ADMIN">Reject</a></li>';
+                            // }
 
-                                    ?>
-                                </ul>
-                            </div>
+                            ?>
+                            <!-- </ul>
+                        </div>-->
                         </div>
                     </div>
                     <h1 class="fw-bold text-center">
                         <?php echo $branch . " Proposal - " . $rm ?>
                     </h1>
                     <form action="config.php" class="d-block mx-auto container p-3 p-lg-5 " method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="approverId" value="<?php echo $user_id ?>">
                         <div class="p-4 border border-1 rounded shadow-sm" style="background-color: rgb(241 245 249);">
                             <?php
                             if ($status !== 'Rejected') {
@@ -209,8 +202,8 @@ include("super_config.php");
                                             <input type="text" name="branch" id="branch" required class="form-control mt-1" value="<?php echo $branch; ?>" readonly />
                                         </div>
                                     </div>
-                                    <div class="col col-lg-4 my-3 mt-4 mt-lg-5">
-                                        <div class="d-block">
+                                    <div class="col align-items-end my-4 my-lg-5 justify-content-between">
+                                        <div class="d-block col-12 col-md-6">
                                             <input type="text" class="form-control" value="<?php echo $branch_status; ?>" readonly>
                                         </div>
                                     </div>
@@ -222,7 +215,7 @@ include("super_config.php");
                                         <input type="text" name="area" id="area" required class="form-control mt-1" value="<?php echo $area ?>" readonly />
                                     </div>
                                     <div class="d-block d-lg-flex col my-3 gap-3 gap-md-4 align-items-end mt-4 justify-content-between">
-                                        <div class="d-block col-md-5">
+                                        <div class="d-block col-md-8 col-lg-5">
                                             <input type="text" class="form-control" name="" value="<?php echo $ownership; ?>" readonly>
                                         </div>
                                         <div class="mt-3 mt-lg-0">
@@ -276,7 +269,7 @@ include("super_config.php");
                                 </div>
                             </div>
                             <!-- COMPANY, BANKS, TELCO -->
-                            <div class="d-block d-md-flex justify-content-between align-items-start py-4 px-md-5 gap-3 mx-auto">
+                            <div class="d-block d-md-flex justify-content-between align-items-start py-4 px-md-4 px-lg-5 gap-3 mx-auto">
                                 <!-- COMPANY -->
                                 <div class="d-block col">
                                     <div>
@@ -379,8 +372,8 @@ include("super_config.php");
                                 </div>
                             </div>
                             <!-- COMPETITORS, POPULATION, AND LIVELIHOOD -->
-                            <div class="d-block d-md-flex justify-content-between align-items-start py-md-4 px-md-5 gap-3 mx-auto">
-                                <div class="d-block col-md-5">
+                            <div class="d-block d-md-flex justify-content-between align-items-start py-2 py-md-4 px-md-4 px-lg-5 gap-3 mx-auto">
+                                <div class="d-block col-md-4">
                                     <div class="d-block col">
                                         <div class="d-flex align-items-center gap-3">
                                             <h3 class="fw-bold">Competitors:</h3>
@@ -412,26 +405,40 @@ include("super_config.php");
                                         ?>
                                     </div>
                                 </div>
-                                <div class="d-block mt-3 mt-md-0 col-md-3">
+                                <div class="d-block mt-3 mt-md-0 col-md-4">
                                     <div class="d-block col">
                                         <?php
                                         echo '<p>Lot area: <strong>' . $lot . '</strong> sqms.</p>';
                                         echo '<p>Frontage area: <strong>' . $frontage . '</strong> sqms.</p>';
+                                        echo '<p>Number of Population: ' . ($branch_status == "Warehouse" || ($branch_status == "Transfer" && in_array($branch, $warehouses)) ? "<span>N/A</span>" : '<span class="fw-bold">' . $population . '</span>') . '</p>';
+                                        echo '<p>Households: ' . ($branch_status == "Warehouse" || ($branch_status == "Transfer" && in_array($branch, $warehouses)) ? "<span>N/A</span>" : '<span class="fw-bold">' . $household . '</span>') . '</p>';
                                         ?>
                                     </div>
                                 </div>
-                                <div class="d-block mt-3 mt-md-0 col-md-4 ps-md-5">
-                                    <div class="d-block ps-md-5">
+                                <div class="d-block mt-3 mt-md-0 col-md-3">
+                                    <div class="d-block">
                                         <?php
+                                        echo '<p>Livelihood: ';
 
-                                        echo '<p>Number of Population: ' . ($branch_status == "Warehouse" || ($branch_status == "Transfer" && in_array($branch, $warehouses)) ? "<span>N/A</span>" : '<span class="fw-bold">' . $population . '</span>') . '</p>';
-                                        echo '<p>Livelihood: ' . ($branch_status == "Warehouse" || ($branch_status == "Transfer" && in_array($branch, $warehouses)) ? "<span>N/A</span>" : '<span class="fw-bold">' . $livelihood . '</span>') . '</p>';
+                                        if ($branch_status == "Warehouse" || ($branch_status == "Transfer" && in_array($branch, $warehouses))) {
+                                            echo "<span>N/A</span>";
+                                        } else {
+                                            $livelihood_array = array_map('trim', explode(',', $livelihood));
+
+                                            echo '<ul>';
+                                            foreach ($livelihood_array as $item) {
+                                                echo '<li class="fw-bold">' . htmlspecialchars($item) . '</li>';
+                                            }
+                                            echo '</ul>';
+                                        }
+
+                                        echo '</p>';
                                         ?>
                                     </div>
                                 </div>
                             </div>
                             <!-- ADDRESS -->
-                            <div class="d-block pb-2 pb-md-4 px-md-5 mx-auto mt-4 mt-md-0">
+                            <div class="d-block pb-2 pb-md-4 px-md-4 px-lg-5 mx-auto mt-4 mt-md-0">
                                 <div>
                                     <h3 class="fw-bold">Address:</h3>
                                 </div>
@@ -467,74 +474,67 @@ include("super_config.php");
                                 </div>
                             </div>
                             <!-- IMAGES -->
-                            <?php if ($status != 'Rejected'): ?>
+                            <div class="d-block py-2 py-md-4 mx-auto d-md-flex flex-wrap gap-4 px-md-4 px-lg-5">
                                 <?php
-                                if (!empty($map) || !empty($front) || !empty($right) || !empty($rear) || !empty($left) || !empty($landmark)) :
+
+                                $mapView = '../' .  $map;
+                                $frontView = '../' . $front;
+                                $rightView = '../' .  $right;
+                                $rearView = '../' . $rear;
+                                $leftView = '../' . $left;
+
+                                function notFound()
+                                {
+                                    echo "../notfound.php";
+                                }
                                 ?>
-                                    <div class="d-block mx-auto d-md-flex flex-wrap gap-5 p-md-4">
-                                        <?php
-                                        $dir = "../users/" . $user_id . " - " . $rm . "/" . $user_id . " - " . $branch . "/";
 
-                                        $mapView = $dir . 'map/' . $map;
-                                        $frontView = $dir . 'front/' . $front;
-                                        $rightView = $dir . 'right/' . $right;
-                                        $rearView = $dir . 'rear/' . $rear;
-                                        $leftView = $dir . 'left/' . $left;
+                                <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
+                                    <h5 class="fw-bold">Google Map View </h5>
+                                    <a href="<?php echo $map ? str_replace(' ', '%20', $mapView) : notFound() ?>" target="_blank">
+                                        <img src="<?php echo $mapView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
+                                </div>
+                                <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
+                                    <h5 class="fw-bold">Front View </h5>
+                                    <a href="<?php echo $front ? str_replace(' ', '%20', $frontView) : notFound() ?>" target="_blank">
+                                        <img src="<?php echo $frontView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
+                                </div>
+                                <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
+                                    <h5 class="fw-bold">Right View </h5>
+                                    <a href="<?php echo $right ? str_replace(' ', '%20', $rightView) : notFound() ?>" target="_blank">
+                                        <img src="<?php echo $rightView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
+                                </div>
+                                <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
+                                    <h5 class="fw-bold">Rear View </h5>
+                                    <a href="<?php echo $rear ? str_replace(' ', '%20', $rearView) : notFound() ?>" target="_blank">
+                                        <img src="<?php echo $rearView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
+                                </div>
+                                <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
+                                    <h5 class="fw-bold">Left View </h5>
+                                    <a href="<?php echo $left ? str_replace(' ', '%20', $leftView) : notFound() ?>" target="_blank">
+                                        <img src="<?php echo $leftView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
+                                </div>
 
-                                        function notFound()
-                                        {
-                                            echo "../notfound.php";
-                                        }
-                                        ?>
+                                <?php
 
-                                        <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
-                                            <h5 class="fw-bold">Google Map View </h5>
-                                            <a href="<?php echo $map ? str_replace(' ', '%20', $mapView) : notFound() ?>" target="_blank">
-                                                <img src="<?php echo $mapView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
-                                        </div>
-                                        <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
-                                            <h5 class="fw-bold">Front View </h5>
-                                            <a href="<?php echo $front ? str_replace(' ', '%20', $frontView) : notFound() ?>" target="_blank">
-                                                <img src="<?php echo $frontView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
-                                        </div>
-                                        <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
-                                            <h5 class="fw-bold">Right View </h5>
-                                            <a href="<?php echo $right ? str_replace(' ', '%20', $rightView) : notFound() ?>" target="_blank">
-                                                <img src="<?php echo $rightView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
-                                        </div>
-                                        <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
-                                            <h5 class="fw-bold">Rear View </h5>
-                                            <a href="<?php echo $rear ? str_replace(' ', '%20', $rearView) : notFound() ?>" target="_blank">
-                                                <img src="<?php echo $rearView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
-                                        </div>
-                                        <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
-                                            <h5 class="fw-bold">Left View </h5>
-                                            <a href="<?php echo $left ? str_replace(' ', '%20', $leftView) : notFound() ?>" target="_blank">
-                                                <img src="<?php echo $leftView ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" /></a>
-                                        </div>
+                                $start = 2;
+                                $arr = [];
 
-                                        <?php
-
-                                        $start = 2;
-                                        $arr = [];
-
-                                        foreach ($dissect as $index => $item) {
-                                            $arr[$start + $index] = $dissect;
-                                            $landmark = $dir . '/landmark/' . $item;
-                                            $landmark ? $landmark : notFound();
-                                        ?>
-                                            <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
-                                                <h5 class="fw-bold">Landmark <?php echo $index + 1 ?> </h5>
-                                                <a href="<?php echo $landmark ? str_replace(' ', '%20', $landmark) : notFound() ?>" target="_blank">
-                                                    <img src="<?php echo $landmark ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" />
-                                                </a>
-                                            </div>
-                                        <?php
-                                        }
-                                        ?>
+                                foreach ($dissect as $index => $item) {
+                                    $arr[$start + $index] = $dissect;
+                                    $landmark = '../' . $item;
+                                    $landmark ? $landmark : notFound();
+                                ?>
+                                    <div class="d-flex flex-column mx-auto mt-3 mt-md-auto">
+                                        <h5 class="fw-bold">Landmark <?php echo $index + 1 ?> </h5>
+                                        <a href="<?php echo $landmark ? str_replace(' ', '%20', $landmark) : notFound() ?>" target="_blank">
+                                            <img src="<?php echo $landmark ?>" class="rounded shadow-sm" style="width: 200px; min-width: 200px; min-height: 200px; max-height: 200px; height: auto" />
+                                        </a>
                                     </div>
-                                <?php endif; ?>
-                            <?php endif; ?>
+                                <?php
+                                }
+                                ?>
+                            </div>
                             <div class="d-block py-md-4 mx-auto d-md-flex flex-wrap gap-4 px-md-5">
                                 <?php
 
@@ -553,11 +553,11 @@ include("super_config.php");
         endforeach;
     }
     ?>
-    <!-- Bootstrap JavaScript -->
+    <!-- BOOTSTRAP -->
     <script src="../lib/js/bootstrap.bundle.min.js"></script>
-    <!-- JQuery -->
+    <!-- JQUERY -->
     <script src="../lib/jquery/jquery-3.7.1.min.js"></script>
-    <!-- Alerts -->
+    <!-- ALERTS -->
     <script src="../lib/sweetalert/dist/sweetalert2.all.min.js"></script>
     <!-- AUTO LOGOUT -->
     <script src="js/autoLogoutSuper.js"></script>
@@ -569,96 +569,220 @@ include("super_config.php");
             // UPDATE THE STATUS
             $(".approve").click(function(e) {
                 e.preventDefault();
+                var branchName = $(this).attr("data-branch")
+                // var branch_status = $(this).attr("data-status")
                 var form_id = $(this).attr("data-form_id");
                 var user_id = $(this).attr("data-user_id");
+                var authorRole = $(this).attr("data-role");
+                var username = <?php echo json_encode($username); ?>;
+                var approverId = "<?php echo $user_id; ?>";
 
-                Swal.fire({
-                    title: "Approve this proposal?",
-                    icon: "question",
-                    showCancelButton: true,
-                    confirmButtonText: "Approve",
-                    confirmButtonColor: "#45eb45",
-                    cancelButtonText: "Cancel",
-                    cancelButtonColor: "#dc3545",
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        $.ajax({
-                            type: "GET",
-                            url: "function/approve.php",
-                            data: {
-                                form_id: form_id,
-                                user_id: user_id,
-                            },
-                            success: function(response) {
-                                switch (response) {
-                                    case "updated":
-                                        Swal.fire({
-                                            icon: "success",
-                                            timer: 1000,
-                                            iconColor: "#28a745",
-                                            title: "Proposal has been approved.",
-                                            timerProgressBar: true,
-                                            allowOutsideClick: false,
-                                            didOpen: () => {
-                                                Swal.showLoading();
-                                                const timer = Swal.getPopup().querySelector("b");
-                                                timerInterval = setInterval(() => {
-                                                    timer.textContent = `${Swal.getTimerLeft()}`;
-                                                }, 100);
-                                            },
-                                            willClose: () => {
-                                                clearInterval(timerInterval);
-                                            }
-                                        }).then(() => {
-                                            location.href = "super_proposals.php"
-                                        });
-                                        break;
-                                    case "error":
-                                        Swal.fire({
-                                            icon: "error",
-                                            title: "Proposal was not approved. Please try again.",
-                                            // title: response,
-                                            iconColor: "#dc3545",
-                                        })
-                                        break;
-                                    case "warehouse":
-                                        Swal.fire({
-                                            icon: "error",
-                                            title: "Unavailable Location",
-                                            text: "There is an existing warehouse in this address.",
-                                            iconColor: "#dc3545",
-                                            confirmButtonText: "OKAY"
-                                        })
-                                        break;
-                                    case "branch":
-                                        Swal.fire({
-                                            icon: "error",
-                                            title: "Unavailable Location",
-                                            text: "There is an existing branch in this address.",
-                                            iconColor: "#dc3545",
-                                            confirmButtonText: "OKAY"
-                                        })
-                                        break;
-                                    default:
-                                        Swal.fire({
-                                            icon: "error",
-                                            title: response,
-                                            iconColor: "#dc3545",
-                                        }).then(() => {
-                                            location.reload();
-                                        });
-                                }
-                            },
-                        });
-                        return false;
+                console.log(`BRANCH: ${branchName}`)
+
+
+                $.ajax({
+                    type: "GET",
+                    url: "api/checkExistingApprovedBranch.php",
+                    dataType: "json",
+                    data: {
+                        branch: branchName,
+                        // branch_status: branch_status
+                    },
+                    success: function(res) {
+                        let swalConfig;
+
+                        console.log(`HAS PENDING: ${res.hasPending}`)
+
+                        if (res.hasPending) {
+                            swalConfig = {
+                                title: "Previous branch still has pending tasks",
+                                text: "If you proceed, this will override all the progress of the current branch.",
+                                icon: "warning",
+                                showCancelButton: true,
+                                confirmButtonText: "Approve Anyway",
+                                confirmButtonColor: "#dc3545",
+                                cancelButtonText: "Cancel"
+                            }
+                        } else {
+                            swalConfig = {
+                                title: "Approve this proposal?",
+                                icon: "question",
+                                showCancelButton: true,
+                                confirmButtonText: "Approve",
+                                confirmButtonColor: "#45eb45",
+                                cancelButtonText: "Cancel",
+                                cancelButtonColor: "#dc3545",
+                            }
+                        }
+
+                        Swal.fire(swalConfig).then((result) => {
+                            if (!result.isConfirmed) return;
+
+                            $.ajax({
+                                type: "GET",
+                                url: "function/approve.php",
+                                data: {
+                                    form_id: form_id,
+                                    user_id: user_id,
+                                    username: username,
+                                    approverId: approverId,
+                                    authorRole: authorRole
+                                },
+                                success: function(response) {
+                                    switch (response) {
+                                        case "updated":
+                                            Swal.fire({
+                                                icon: "success",
+                                                timer: 1000,
+                                                iconColor: "#28a745",
+                                                title: "Proposal has been approved.",
+                                                timerProgressBar: true,
+                                                allowOutsideClick: false,
+                                                didOpen: () => {
+                                                    Swal.showLoading();
+                                                    const timer = Swal.getPopup().querySelector("b");
+                                                    timerInterval = setInterval(() => {
+                                                        timer.textContent = `${Swal.getTimerLeft()}`;
+                                                    }, 100);
+                                                },
+                                                willClose: () => {
+                                                    clearInterval(timerInterval);
+                                                }
+                                            }).then(() => {
+                                                location.href = "super_proposals.php"
+                                            });
+                                            break;
+                                        case "error":
+                                            Swal.fire({
+                                                icon: "error",
+                                                title: "Proposal was not approved. Please try again.",
+                                                iconColor: "#dc3545",
+                                            })
+                                            break;
+                                        case "warehouse":
+                                            Swal.fire({
+                                                icon: "error",
+                                                title: "Unavailable Location",
+                                                text: "There is an existing warehouse in this address.",
+                                                iconColor: "#dc3545",
+                                                confirmButtonText: "OKAY"
+                                            })
+                                            break;
+                                        case "branch":
+                                            Swal.fire({
+                                                icon: "error",
+                                                title: "Unavailable Location",
+                                                text: "There is an existing branch in this address.",
+                                                iconColor: "#dc3545",
+                                                confirmButtonText: "OKAY"
+                                            })
+                                            break;
+                                        default:
+                                            Swal.fire({
+                                                icon: "error",
+                                                title: response,
+                                                iconColor: "#dc3545",
+                                            }).then(() => {
+                                                location.reload();
+                                            });
+                                    }
+                                },
+                            });
+                        })
                     }
-                });
-            })
+                })
 
+                // Swal.fire({
+                //     title: "Approve this proposal?",
+                //     icon: "question",
+                //     showCancelButton: true,
+                //     confirmButtonText: "Approve",
+                //     confirmButtonColor: "#45eb45",
+                //     cancelButtonText: "Cancel",
+                //     cancelButtonColor: "#dc3545",
+                // }).then((result) => {
+                //     if (result.isConfirmed) {
+                //         $.ajax({
+                //             type: "GET",
+                //             url: "function/approve.php",
+                //             data: {
+                //                 form_id: form_id,
+                //                 user_id: user_id,
+                //                 username: username,
+                //                 approverId: approverId,
+                //                 authorRole: authorRole
+                //             },
+                //             success: function(response) {
+                //                 switch (response) {
+                //                     case "updated":
+                //                         Swal.fire({
+                //                             icon: "success",
+                //                             timer: 1000,
+                //                             iconColor: "#28a745",
+                //                             title: "Proposal has been approved.",
+                //                             timerProgressBar: true,
+                //                             allowOutsideClick: false,
+                //                             didOpen: () => {
+                //                                 Swal.showLoading();
+                //                                 const timer = Swal.getPopup().querySelector("b");
+                //                                 timerInterval = setInterval(() => {
+                //                                     timer.textContent = `${Swal.getTimerLeft()}`;
+                //                                 }, 100);
+                //                             },
+                //                             willClose: () => {
+                //                                 clearInterval(timerInterval);
+                //                             }
+                //                         }).then(() => {
+                //                             location.href = "super_proposals.php"
+                //                         });
+                //                         break;
+                //                     case "error":
+                //                         Swal.fire({
+                //                             icon: "error",
+                //                             title: "Proposal was not approved. Please try again.",
+                //                             iconColor: "#dc3545",
+                //                         })
+                //                         break;
+                //                     case "warehouse":
+                //                         Swal.fire({
+                //                             icon: "error",
+                //                             title: "Unavailable Location",
+                //                             text: "There is an existing warehouse in this address.",
+                //                             iconColor: "#dc3545",
+                //                             confirmButtonText: "OKAY"
+                //                         })
+                //                         break;
+                //                     case "branch":
+                //                         Swal.fire({
+                //                             icon: "error",
+                //                             title: "Unavailable Location",
+                //                             text: "There is an existing branch in this address.",
+                //                             iconColor: "#dc3545",
+                //                             confirmButtonText: "OKAY"
+                //                         })
+                //                         break;
+                //                     default:
+                //                         Swal.fire({
+                //                             icon: "error",
+                //                             title: response,
+                //                             iconColor: "#dc3545",
+                //                         }).then(() => {
+                //                             location.reload();
+                //                         });
+                //                 }
+                //             },
+                //         });
+                //         return false;
+                //     }
+                // });
+            })
             $(".reject").click(function(e) {
                 e.preventDefault();
                 var form_id = $(this).attr("data-form_id");
                 var user_id = $(this).attr("data-user_id");
+                var authorRole = $(this).attr("data-role");
+                var username = <?php echo json_encode($username); ?>;
+                var approverId = "<?php echo $user_id; ?>";
 
                 Swal.fire({
                     title: "Reject this proposal?",
@@ -675,7 +799,10 @@ include("super_config.php");
                             url: "function/reject.php",
                             data: {
                                 form_id: form_id,
-                                user_id: user_id
+                                user_id: user_id,
+                                username: username,
+                                authorRole: authorRole,
+                                approverId: approverId,
                             },
                             success: function(response) {
                                 switch (response) {

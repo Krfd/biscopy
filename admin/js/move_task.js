@@ -7,9 +7,6 @@ $(".move").click(function (e) {
   var dept = $(this).attr("data-department");
   var supervisor = $(this).attr("data-supervisor");
 
-  //   console.log(task_id);
-  //   console.log(user_id);
-  //   console.log(dept);
   console.log(supervisor);
 
   Swal.fire({
@@ -36,11 +33,12 @@ $(".move").click(function (e) {
               Swal.fire({
                 icon: "success",
                 iconColor: "#28a745",
-                title: "Moved Successfully!",
+                title: "Moved Successfully",
                 text: "Task has been transferred to " + dept + ".",
                 timer: 2000,
                 timerProgressBar: true,
                 showConfirmButton: false,
+                allowOutsideClick: false,
                 customClass: {
                   popup: "small-alert",
                   title: "small-title",
@@ -57,8 +55,7 @@ $(".move").click(function (e) {
                 text: "Please try again.",
                 confirmButtonText: "Try again",
                 confirmButtonColor: "#d33",
-              }).then(() => {
-                location.reload();
+                allowOutsideClick: false,
               });
               break;
             default:
@@ -68,8 +65,7 @@ $(".move").click(function (e) {
                 text: response,
                 confirmButtonText: "Try again",
                 confirmButtonColor: "#d33",
-              }).then(() => {
-                location.reload();
+                allowOutsideClick: false,
               });
           }
         },
@@ -80,8 +76,7 @@ $(".move").click(function (e) {
             text: "There was an error processing your request. Please try again later.",
             confirmButtonText: "Try again",
             confirmButtonColor: "#d33",
-          }).then(() => {
-            location.reload();
+            allowOutsideClick: false,
           });
         },
       });

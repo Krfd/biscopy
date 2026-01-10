@@ -11,6 +11,9 @@ function renderEmptyOverallChart(overallId) {
     },
     tooltip: {
       trigger: "axis",
+      formatter: function (params) {
+        return `${params[0].name}: ${Math.round(params[0].value)}`; // Ensure the tooltip is rounded as well
+      },
     },
     xAxis: {
       type: "category",
@@ -46,23 +49,15 @@ function renderEmptyMonthlyChart(monthlyId) {
       left: "center",
     },
     tooltip: {
-      trigger: "axis",
-    },
-    xAxis: {
-      type: "category",
-      data: ["No Data"],
-    },
-    yAxis: {
-      type: "value",
-      min: 0,
+      trigger: "item",
+      formatter: "{a} <br/>{b}: {c} ({d}%)",
     },
     series: [
       {
-        data: [0],
-        type: "bar",
-        itemStyle: {
-          color: "#ccc", // Light gray for the empty bar
-        },
+        name: "No Data",
+        type: "pie",
+        radius: "50%",
+        data: [{ value: 0, name: "No Data" }],
       },
     ],
   };
@@ -83,6 +78,9 @@ function renderEmptyAnnualChart(annualId) {
     },
     tooltip: {
       trigger: "axis",
+      formatter: function (params) {
+        return `${params[0].name}: ${Math.round(params[0].value)}`; // Ensure the tooltip is rounded as well
+      },
     },
     xAxis: {
       type: "category",

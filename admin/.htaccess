@@ -4,6 +4,9 @@ RewriteEngine On
 
 RewriteCond %{DOCUMENT_ROOT}/bphub/update_in_progress.txt -f
 
+# Skip maintenance if developer cookie exists
+RewriteCond %{HTTP_COOKIE} !developer=true
+
 # Exclude the 'admin/maintenance.php' itself from redirecting
 RewriteCond %{REQUEST_URI} !^/bphub/admin/maintenance.php$  
 RewriteCond %{REQUEST_URI} !\.(png|jpe?g|gif|svg|css|js|woff2?|ttf|eot|ico)$ [NC]

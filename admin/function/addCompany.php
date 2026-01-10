@@ -1,10 +1,6 @@
 <?php
 
-include("config.php");
-
-if (!$conn) {
-    echo "Connection failed!";
-}
+include("../../config/conn.php");
 
 // ADD COMPANY
 $company = trim($_POST['addCompany'] && $_SERVER['HTTP_REFERER']);

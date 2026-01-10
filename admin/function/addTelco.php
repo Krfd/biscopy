@@ -1,10 +1,6 @@
 <?php
 
-include("config.php");
-
-if (!$conn) {
-    echo "Connection failed!";
-}
+include("../../config/conn.php");
 
 // ADD TELCO
 $telco = trim($_POST['telco']);

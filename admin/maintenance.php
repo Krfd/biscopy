@@ -21,7 +21,7 @@
         <img src="../icons/maintenance 2.svg" alt="Maintenance" class="img-fluid mb-3" width="200px">
         <h1 class="fw-bold">SERVER UNDER MAINTENANCE</h1>
         <p>Sorry for the inconvenience but the server is temporarily under maintenance</p>
-        <h6 class="fw-semibold">Please come back later...</h6>
+        <h6 class="fw-semibold">Please come back later. Thank You!</h6>
     </div>
 </body>
 

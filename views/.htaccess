@@ -1,0 +1,14 @@
+ErrorDocument 404 /bphub/views/notfound.php
+
+RewriteEngine On
+
+RewriteCond %{DOCUMENT_ROOT}/bphub/update_in_progress.txt -f
+
+RewriteCond %{REQUEST_URI} !^/bphub/(maintenance|set_dev_cookie)\.php$
+# RewriteCond %{REQUEST_URI} !^/bphub/set_dev_cookie\.php$    # ← Add this line
+RewriteCond %{REQUEST_URI} !\.(png|jpe?g|gif|svg|css|js|woff2?|ttf|eot|ico)$ [NC]
+
+# Skip maintenance if developer cookie exists
+RewriteCond %{HTTP_COOKIE} !developer=true
+
+RewriteRule ^.*$ /bphub/maintenance.php [L] 

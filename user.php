@@ -7,7 +7,7 @@ $superForgotKey = bin2hex(random_bytes(128));
 $superForgotToken = hash_hmac('sha256', 'For super forgot password', $superForgotKey);
 
 $servername = "192.168.101.68";
-$db = "BPHUB_TEST";
+$db = "IAP_BPHUB";
 $username = "sa";
 $password = "SB1Admin";
 $options = array(
@@ -60,38 +60,7 @@ try {
 </head>
 
 <body>
-    <!-- RECOVERY -->
-    <div class="modal fade p-4" id="superForgot">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content rounded-3 shadow">
-                <div class="modal-body p-4">
-                    <h5 class="text-center fw-bold">Forgot Password</h5>
-                    <form id="superForgotPassword" class="mt-3 mb-0" method="post">
-                        <input type="hidden" name="forgotKey" value="<?php echo $superForgotKey ?>">
-                        <input type="hidden" name="forgotToken" value="<?php echo $superForgotToken ?>">
-                        <div class="form-floating">
-                            <input type="text" class="form-control" name="forgotusername" id="forgotusername" title="Only letters and white spaces are allowed" pattern="[A-Za-z\s]+" placeholder="Enter username" required autocomplete="off" oninput="convertToUppercase(this)" maxlength="20">
-                            <label for="forgotusername" class="form-label">Enter username</label>
-                        </div>
-                        <div class="form-floating mt-3">
-                            <input type="text" name="q1" id="q1" class="form-control" pattern="[A-Za-z\s]+" placeholder="First pet of your sister?" title="Only letters and white spaces are allowed" required autocomplete="off" oninput="convertToUppercase(this)" maxlength="20">
-                            <label for="q1" class="form-label">First pet of your sister/brother?</label>
-                        </div>
-                        <div class="form-floating mt-3">
-                            <input type="text" class="form-control" name="q2" id="q2" pattern="[A-Za-z\s]+" placeholder="Favorite place to visit?" title="Only letters and white spaces are allowed" required autocomplete="off" oninput="convertToUppercase(this)" maxlength="20">
-                            <label for="q2" class="form-label">Favorite place to visit?</label>
-                        </div>
-                        <div class="flex nowrap p-0">
-                            <button type="submit" class="btn d-block mx-auto btn-link fs-6 text-decoration-none m-0 mt-3 rounded-0" id="forgotBtn">
-                                <strong>Submit</strong>
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="container shadow rounded-1 pt-5 pb-3">
+    <div class="container shadow rounded-1 pt-5 mt-5 mt-lg-0 pb-3 col-md-3">
         <div class="d-flex justify-content-center align-items-center gap-3">
             <div><img src="./icons/logo.jpg" style="width: 50px; height: auto" class="rounded-2" alt=""></div>
             <div>
@@ -113,7 +82,7 @@ try {
                 </div>
                 <button type="submit" name="login" id="superLoginButton" class="btn-primary btn text-white mx-auto d-block w-100 mt-3 py-1">Login</button>
                 <div class="text-center mt-3">
-                    <a href="#" data-bs-toggle="modal" data-bs-target="#superForgot" class="text-decoration-none">Forgot Password?</a>
+                    <a href="#" id="forgot" class="text-decoration-none">Forgot Password?</a>
                 </div>
             </div>
         </form>
@@ -124,10 +93,12 @@ try {
 <script src="lib/sweetalert/dist/sweetalert2.all.min.js"></script>
 <!-- Bootstrap -->
 <script src="lib/js/bootstrap.bundle.min.js"></script>
+<!-- LOGIN -->
 <script src="script/superLogin.js"></script>
-<script src="script/superForgotPassword.js"></script>
+<!-- PROMPT FOR PASSWORD RECOVERY -->
+<script src="script/promptPassword.js"></script>
+<!-- <script src="http://10.60.0.148/logger/hooks/qa_hook.js"></script> -->
 
-<!-- TO UPPER CASE -->
 <script>
     document.getElementById("username").addEventListener("input", function() {
         this.value = this.value.toUpperCase();
@@ -139,6 +110,27 @@ try {
             inputField.value = inputField.value.toUpperCase();
         }
     }
+
+    // ADJUST TARGET DATE ON LOAD
+    // document.addEventListener('DOMContentLoaded', function() {
+    //     fetch('api/extendTargetDate.php', {
+    //             method: "GET",
+    //             headers: {
+    //                 "Content-Type": "application/json"
+    //             }
+    //         })
+    //         .then(response => response.json())
+    //         .then(result => {
+    //             if (result.success && result.results) {
+    //                 console.log("Target dates updated: \n", result.results);
+    //             } else {
+    //                 console.error("Error in the response:", result.message || "Unknown error");
+    //             }
+    //         })
+    //         .catch(err => {
+    //             console.error("Error updating target dates:", err);
+    //         });
+    // });
 </script>
 
 </html>

@@ -1,25 +1,16 @@
 <?php
 
-session_start();
-
-$servername = "192.168.101.68";
-$db = "BPHUB_TEST";
-$username = "sa";
-$password = "SB1Admin";
-
-// check connection
-try {
-    $conn = new PDO("sqlsrv:server=$servername;database=BPHUB_TEST;TrustServerCertificate=true", $username, $password);
-    $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-} catch (PDOException $e) {
-    die("Connection failed: " . $e->getMessage());
-}
+include("../config/conn.php");
+include("functions/activityLog.php");
+$ip = $_SERVER['REMOTE_ADDR'] ?? 'UNKNOWN';
+$hostname = gethostbyaddr($ip) ?: 'UNKNOWN';
+$deviceInfo = $hostname;
 
 // Update form here
-$user_id = htmlspecialchars($_POST['user_id']);
-$oldpass = htmlspecialchars($_POST['oldpass']);
-$pass = htmlspecialchars($_POST['pass']);
-$confirm = htmlspecialchars($_POST['confirm']);
+$user_id = $_POST['user_id'];
+$oldpass = $_POST['oldpass'];
+$pass = $_POST['pass'];
+$confirm = $_POST['confirm'];
 
 $updateKey = htmlspecialchars($_POST['updateKey']);
 $updateToken = hash_hmac('sha256', "For update", $updateKey);
@@ -47,6 +38,7 @@ try {
                 $update->bindParam(":user_id", $user_id);
                 $update->execute();
 
+                actLog($deviceInfo, $userName, 'PASSWORD UPDATED');
                 echo "success";
             }
         } else {

@@ -85,13 +85,8 @@ if (isset($_POST['upload'])) {
     <title><?php echo $userName ?></title>
 
     <?php include("layout/header.php") ?>
-
-    <!-- BOOTSTRAP ICONS -->
     <link href="lib/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
-
-    <!-- JQUERY -->
     <script src="lib/jquery/jquery-3.7.1.min.js"></script>
-    <!-- BOOTSTRAP JS -->
     <script src="lib/js/bootstrap.bundle.min.js"></script>
 
     <style>
@@ -135,11 +130,29 @@ if (isset($_POST['upload'])) {
             margin-left: 10px;
             font-weight: bold;
         }
+
+        .overall-progress {
+            overflow-y: auto;
+        }
+
+        .overall-progress::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .overall-progress::-webkit-scrollbar-track {
+            background: #CECECE;
+            border-radius: 50px;
+        }
+
+        .overall-progress::-webkit-scrollbar-thumb {
+            background: #33A1F1;
+            border-radius: 50px;
+        }
     </style>
 </head>
 
-<body>
-    <nav class="sidebar close" style="height: 100%">
+<body class="overall-progress">
+    <nav class="sidebar close">
         <header>
             <div class="image-text toggle">
                 <span class="image">
@@ -170,12 +183,18 @@ if (isset($_POST['upload'])) {
                             <span class="text text-primary ms-2">Proposals</span>
                         </a>
                     </li>
-                    <li class="nav-link rounded-3">
-                        <a href="drafts.php">
-                            <i class="ms-3 bi bi-pencil-square fs-3 text-primary-emphasis"></i>
-                            <span class="text text-primary ms-2">Drafts</span>
-                        </a>
-                    </li>
+                    <?php
+                    if ($region !== "LUZON"):
+                    ?>
+                        <li class="nav-link rounded-3">
+                            <a href="drafts.php">
+                                <i class="ms-3 bi bi-pencil-square fs-3 text-primary-emphasis"></i>
+                                <span class="text text-primary ms-2">Drafts</span>
+                            </a>
+                        </li>
+                    <?php
+                    endif;
+                    ?>
                     <li class="nav-link rounded-3">
                         <a href="cancelled.php">
                             <i class="ms-3 bi bi-archive-fill fs-3 text-primary-emphasis"></i>
@@ -188,12 +207,12 @@ if (isset($_POST['upload'])) {
                             <span class="text text-primary ms-2">Profile</span>
                         </a>
                     </li>
-                    <li class="nav-link rounded-3">
+                    <!-- <li class="nav-link rounded-3">
                         <a href="tasks.php" type="button">
                             <i class="ms-3 bi bi-person-lines-fill fs-3 text-primary-emphasis"></i>
                             <span class="text text-primary ms-2">Tasks</span>
                         </a>
-                    </li>
+                    </li> -->
                     <hr>
                     <li class="nav-link rounded-3">
                         <a href="#" type="button" data-bs-toggle="modal" data-bs-target="#logout">
@@ -242,10 +261,10 @@ if (isset($_POST['upload'])) {
             </div>
         </div>
     </div>
-    <section class="home" style="height: auto;">
-        <main class="container-fluid p-0 p-md-3 p-lg-5 pt-3">
+    <section class="home h-auto">
+        <main class="container-fluid p-0 p-md-3 p-lg-4 pt-3">
             <div class="d-block menu-box ms-3">
-                <div class="rounded-5 bg-light p-2 d-md-none menu-toggler" style="max-width: 50px">
+                <div class="rounded-5 bg-light p-2 d-md-none menu-toggler" style="max-width: 50px; cursor: pointer">
                     <div class="text-center">
                         <i class="bi bi-list fs-5"></i>
                     </div>
@@ -254,8 +273,8 @@ if (isset($_POST['upload'])) {
             <div class="d-flex justify-content-between align-items-end border-bottom border-5 border-secondary mb-3 pb-3 mx-3 mx-md-0 pe-3 pe-md-0">
                 <h1 class="fw-bold text-primary-emphasis ms-3 ms-md-0 mt-3">Profile</h1>
             </div>
-            <div class="mt-3 px-3 px-md-0 gap-3">
-                <div class="col-xl-4">
+            <div class="mt-3 px-3 px-md-0 gap-3 d-flex flex-column flex-md-row align-items-stretch">
+                <div class="flex-fill ">
                     <div class="card shadow-sm">
                         <div class="card-body pt-3">
                             <ul class="nav nav-underline align-items-center">
@@ -286,23 +305,21 @@ if (isset($_POST['upload'])) {
                                             echo '<a href="icons\dummy-profile.jpg" target="_blank" class="d-block mx-auto"><img src="icons\dummy-profile.jpg" alt="" style="width: 100px; height: auto; border-radius: 100%" class="d-block border border-3 border-primary p-1"></a>';
                                         }
 
-                                        ?>
-                                        <form action="" method="post" enctype="multipart/form-data">
-                                            <?php
-
-                                            if (isset($_SESSION['invalid'])) {
-                                                echo '<strong class="text-danger">Invalid image format.</strong>';
-                                                unset($_SESSION['invalid']);
-                                            } elseif (isset($_SESSION['exceed'])) {
-                                                echo '<strong class="text-danger">Please upload image less than 5MB.</strong>';
-                                                unset($_SESSION['exceed']);
-                                            } else {
-                                                if (isset($_SESSION['wrong'])) {
-                                                    echo '<strong class="text-danger">Something went wrong.</strong>';
-                                                    unset($_SESSION['wrong']);
-                                                }
+                                        if (isset($_SESSION['invalid'])) {
+                                            echo '<strong class="text-danger">Invalid image format.</strong>';
+                                            unset($_SESSION['invalid']);
+                                        } elseif (isset($_SESSION['exceed'])) {
+                                            echo '<strong class="text-danger">Please upload image less than 5MB.</strong>';
+                                            unset($_SESSION['exceed']);
+                                        } else {
+                                            if (isset($_SESSION['wrong'])) {
+                                                echo '<strong class="text-danger">Something went wrong.</strong>';
+                                                unset($_SESSION['wrong']);
                                             }
-                                            ?>
+                                        }
+
+                                        ?>
+                                        <form method="post" enctype="multipart/form-data">
                                             <input type="hidden" name="uploadKey" value="<?php echo $uploadKey ?>">
                                             <input type="hidden" name="uploadToken" value="<?php echo $uploadToken ?>">
                                             <input type="hidden" name="user_id" value="<?php echo $user_id ?>">
@@ -359,16 +376,17 @@ if (isset($_POST['upload'])) {
                         </div>
                     </div>
                 </div>
+                <div class="card shadow-sm flex-fill">
+                    <div class="card-body">
+                        <div class="pt-4 d-flex justify-content-center" id="monthly" style="width: 100%; height: 350px">
+                        </div>
+                    </div>
+                </div>
             </div>
             <div class="mt-3 mb-5 mb-md-0 d-flex flex-column flex-md-row gap-3 px-3 px-md-0">
                 <div class="col card shadow-sm">
                     <div class="card-body">
                         <div class="pt-4" id="annual" style="width: 100%; height: 400px"></div>
-                    </div>
-                </div>
-                <div class="col card shadow-sm">
-                    <div class="card-body">
-                        <div class="pt-4" id="monthly" style="width: 100%; height: 400px"></div>
                     </div>
                 </div>
             </div>
@@ -390,8 +408,13 @@ if (isset($_POST['upload'])) {
     <script src="lib/js/time.js"></script>
     <!-- UPDATE PROFILE -->
     <script src="script/update.js"></script>
-    <!-- AUTO LOGOUT -->
+    <!-- AUTO LOGOUT AT MIDNIGHT -->
     <script src="script/autoLogout.js"></script>
+    <script>
+        const BASE_URL = "<?php echo "/bphub"; ?>";
+    </script>
+    <!-- AUTOLOGOUT FOR INACTIVE USER -->
+    <script src="script/customLogout.js"></script>
     <!-- CHARTS -->
     <script src="lib/echarts/echarts.min.js"></script>
 
@@ -436,13 +459,11 @@ if (isset($_POST['upload'])) {
                 }
             }
 
-            // Handle file selection and display file name
             document.getElementById('fileInput').addEventListener('change', function(event) {
                 const fileName = event.target.files.length > 0 ? event.target.files[0].name : 'No file chosen';
                 document.querySelector('.file-name').textContent = fileName.slice(0, 15) + '...';
             });
 
-            // Optional: Implement file removal logic
             function removeFile() {
                 document.getElementById('fileInput').value = ''; // Clear file input
                 document.querySelector('.file-name').textContent = 'No file chosen'; // Reset file name display
@@ -499,8 +520,8 @@ if (isset($_POST['upload'])) {
             // FOR ANALYTICS
             const userId = <?php echo json_encode($user_id); ?>;
 
-            // MONTHLY
-            fetch(`api/proposal_monthly.php?user_id=${userId}`)
+            // PROPOSAL STATUS
+            fetch(`api/proposalStatus.php?user_id=${userId}`)
                 .then(response => {
                     if (!response.ok) {
                         console.error('Network response was not ok:', response.statusText);
@@ -518,44 +539,37 @@ if (isset($_POST['upload'])) {
                             return;
                         }
 
-                        // Ensure data is properly structured
-                        const months = data.map(item => item.month); // Get months (January, February, etc.)
-                        const totals = data.map(item => item.total); // Get the total proposals for each month
+                        const statuses = data.map(item => item.status);
+                        const totals = data.map(item => item.status_count);
 
                         // Initialize ECharts
                         const monthlyChart = echarts.init(document.getElementById('monthly'));
 
-                        // Set chart options
                         const option = {
                             title: {
-                                text: `Monthly Proposals in ${new Date().getFullYear()}`,
+                                text: `Proposals by Status for ${new Date().getFullYear()}`,
                                 left: 'center',
                             },
                             tooltip: {
-                                trigger: 'axis',
-                            },
-                            xAxis: {
-                                type: 'category',
-                                data: months, // Month names (e.g., ["February", "March"])
-                            },
-                            yAxis: {
-                                type: 'value',
-                                min: 0,
+                                trigger: 'item',
+                                formatter: "{a} <br/>{b}: {c} ({d}%)", // Pie chart specific formatter
                             },
                             series: [{
-                                data: totals, // Corresponding totals for each month
-                                type: 'bar',
-                                name: "Proposals per Month",
-                                itemStyle: {
-                                    color: 'rgba(54, 162, 235, 1)',
+                                name: 'Proposal Statuses',
+                                type: 'pie',
+                                radius: '50%',
+                                data: statuses.map((status, index) => ({
+                                    value: totals[index],
+                                    name: status,
+                                })),
+                                label: {
+                                    formatter: "{b}: {c} ({d}%)",
                                 },
                             }],
                         };
 
-                        // Use the setOption method to set the options
                         monthlyChart.setOption(option);
 
-                        // Resize chart when the window size changes
                         window.addEventListener("resize", function() {
                             monthlyChart.resize();
                         });
@@ -565,8 +579,6 @@ if (isset($_POST['upload'])) {
                     console.log("Error fetching data: ", error);
                     renderEmptyMonthlyChart("monthly");
                 });
-
-
 
             // ANNUAL
             fetch(`api/proposal_annual.php?user_id=${userId}`)
@@ -585,9 +597,14 @@ if (isset($_POST['upload'])) {
                             renderEmptyAnnualChart("annual")
                             return
                         }
+
+                        console.log("Raw data:", data)
+
                         // Map the data to years and totals
                         const year = data.map(item => item.year);
-                        const total = data.map(item => item.total);
+                        const total = data.map(item => Math.round(item.total));
+
+                        console.log(total)
 
                         // Initialize ECharts
                         const annualChart = echarts.init(document.getElementById('annual'));
@@ -600,6 +617,9 @@ if (isset($_POST['upload'])) {
                             },
                             tooltip: {
                                 trigger: 'axis',
+                                formatter: function(params) {
+                                    return `${params[0].name}: ${Math.round(params[0].value)}`; // Ensure the tooltip is rounded as well
+                                },
                             },
                             xAxis: {
                                 type: 'category',
@@ -608,6 +628,13 @@ if (isset($_POST['upload'])) {
                             yAxis: {
                                 type: 'value',
                                 min: 0,
+                                max: 1,
+                                axisLabel: {
+                                    formatter: function(value) {
+                                        return Math.round(value); // Remove decimals on Y-axis labels
+                                    }
+                                },
+                                interval: 1,
                             },
                             series: [{
                                 data: total,
@@ -632,16 +659,16 @@ if (isset($_POST['upload'])) {
                     return
                 });
 
-            // // RESTRICT RIGHT CLICK
-            document.addEventListener("contextmenu", function(e) {
-                e.preventDefault();
-            });
+            // RESTRICT RIGHT CLICK
+            // document.addEventListener("contextmenu", function(e) {
+            //     e.preventDefault();
+            // });
 
-            document.onkeydown = function(e) {
-                if (e.keyCode == 123 || (e.ctrlKey && e.shiftKey && e.keyCode == 73)) { // F12 or Ctrl+Shift+I
-                    return false;
-                }
-            };
+            // document.onkeydown = function(e) {
+            //     if (e.keyCode == 123 || (e.ctrlKey && e.shiftKey && e.keyCode == 73)) { // F12 or Ctrl+Shift+I
+            //         return false;
+            //     }
+            // };
         })
     </script>
     <!-- ANALYTICS -->

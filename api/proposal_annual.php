@@ -4,21 +4,7 @@
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 
-// Database connection parameters
-$servername = "192.168.101.68";
-$db = "IAP_BPHUB";
-$password = "SB1Admin";
-
-// Attempt to connect to the database
-try {
-    $conn = new PDO("sqlsrv:server=$servername;database=$db;TrustServerCertificate=true", "sa", $password);
-    $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-} catch (PDOException $e) {
-    // Log the error and return a JSON error message
-    error_log("Connection failed: " . $e->getMessage()); // Log to PHP error log
-    echo json_encode(['error' => 'Connection failed', 'message' => $e->getMessage()]);
-    exit;
-}
+include("../config/conn.php");
 
 // SQL query to get the annual proposals (grouped by year)
 $sql = "SELECT COUNT(id) AS total, YEAR(created) AS year

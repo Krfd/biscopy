@@ -8,7 +8,6 @@ function errorHandler($errno, $errstr, $errfile, $errline)
     file_put_contents('error_log.txt', $logMessage, FILE_APPEND);
 }
 
-// Set the error handler
 set_error_handler("errorHandler");
 
 $servername = "192.168.101.68";
@@ -38,11 +37,10 @@ if (!isset($_SESSION['id'])) {
     redirect('../index.php');
 }
 
-// user id is stored for session all over the pages
 $user_id = htmlspecialchars($_SESSION['id']);
 
 try {
-    $user = $conn->prepare("SELECT user_id, admin, rm, region,firstLogin, reset, modified FROM [user] WHERE user_id = :id");
+    $user = $conn->prepare("SELECT user_id, admin, rm, region, areas, firstLogin, modified FROM [user] WHERE user_id = :id");
     $user->bindParam(":id", $user_id);
     $user->execute();
 
@@ -54,8 +52,8 @@ try {
             $admin = $row->admin;
             $username = $row->rm;
             $userRegion = $row->region;
+            $areaResponsibility = $row->areas;
             $firstLogin = $row->firstLogin;
-            $reset = $row->reset;
             $created = $row->modified;
         }
     }
@@ -67,6 +65,14 @@ try {
 if (isset($_GET['logout'])) {
     session_unset();
     session_destroy();
+
+    $ip = $_SERVER['REMOTE_ADDR'] ?? 'UNKNOWN';
+    $hostname = gethostbyaddr($ip) ?: 'UNKNOWN';
+    $deviceInfo = $hostname;
+
+    include("../functions/activityLog.php");
+    actLog($deviceInfo, $username, 'LOGGED OUT - ' . $username);
+
     redirect('../index.php');
     exit();
 }

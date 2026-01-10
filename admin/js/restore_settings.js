@@ -218,12 +218,102 @@ $(".restore-area").click(function (e) {
   });
 });
 
+// RESTORE LIVELIHOOD
+$(".restore-livelihood").click(function (e) {
+  e.preventDefault();
+
+  var id = $(this).attr("data-id");
+
+  $.ajax({
+    type: "GET",
+    url: "function/restoreLivelihood.php",
+    data: {
+      id: id,
+    },
+    success: function (response) {
+      sessionStorage.setItem("scrollToLivelihood", `livelihoodContainer`);
+      if (response == "restored") {
+        Swal.fire({
+          icon: "success",
+          iconColor: "#28a745",
+          title: "Livelihood has been restored",
+          timer: 2000,
+          timerProgressBar: true,
+          showConfirmButton: false,
+          customClass: {
+            popup: "small-alert",
+            title: "small-title",
+            content: "small-content",
+          },
+        }).then(() => {
+          location.reload();
+        });
+      } else {
+        Swal.fire({
+          icon: "error",
+          title: "Something went wrong!",
+          text: "Please try again",
+          iconColor: "#dc3545",
+        }).then(() => {
+          location.reload();
+        });
+      }
+    },
+  });
+});
+
+// RESTORE COMPETITOR
+$(".restore-competitor").click(function (e) {
+  e.preventDefault();
+
+  var id = $(this).attr("data-id");
+
+  $.ajax({
+    type: "GET",
+    url: "function/restoreCompetitor.php",
+    data: {
+      id: id,
+    },
+    success: function (response) {
+      sessionStorage.setItem("scrollToCompetitor", `competitorContainer`);
+      if (response == "restored") {
+        Swal.fire({
+          icon: "success",
+          iconColor: "#28a745",
+          title: "Competitor has been restored",
+          timer: 2000,
+          timerProgressBar: true,
+          showConfirmButton: false,
+          customClass: {
+            popup: "small-alert",
+            title: "small-title",
+            content: "small-content",
+          },
+        }).then(() => {
+          location.reload();
+        });
+      } else {
+        Swal.fire({
+          icon: "error",
+          title: "Something went wrong!",
+          text: "Please try again",
+          iconColor: "#dc3545",
+        }).then(() => {
+          location.reload();
+        });
+      }
+    },
+  });
+});
+
 $(document).ready(function () {
   const companyToScroll = sessionStorage.getItem("scrollToCompany");
   const bankToScroll = sessionStorage.getItem("scrollToBank");
   const telcoToScroll = sessionStorage.getItem("scrollToTelco");
   const dateToScroll = sessionStorage.getItem("scrollToDate");
   const areaToScroll = sessionStorage.getItem("scrollToArea");
+  const livelihoodToScroll = sessionStorage.getItem("scrollToLivelihood");
+  const competitorToScroll = sessionStorage.getItem("scrollToCompetitor");
 
   if (companyToScroll) {
     const element = document.getElementById(companyToScroll);
@@ -278,5 +368,27 @@ $(document).ready(function () {
       });
     }
     sessionStorage.removeItem("scrollToArea");
+  }
+
+  if (livelihoodToScroll) {
+    const element = document.getElementById(livelihoodToScroll);
+    if (element) {
+      element.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    }
+    sessionStorage.removeItem("scrollToLivelihood");
+  }
+
+  if (competitorToScroll) {
+    const element = document.getElementById(competitorToScroll);
+    if (element) {
+      element.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    }
+    sessionStorage.removeItem("scrollToCompetitor");
   }
 });

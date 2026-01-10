@@ -5,9 +5,9 @@ include("functions/config.php");
 if (!isset($_GET['user_id'])) {
     header("Location: functions/config.php?logout=true");
 } else {
-    $user_id = $_GET['user_id'];
+    $userId = $_GET['user_id'];
     $user = $conn->prepare("SELECT user_id, admin, rm, region, profile, modified FROM [user] WHERE user_id = :user_id");
-    $user->bindParam(":user_id", $user_id);
+    $user->bindParam(":user_id", $userId);
     $user->execute();
 
     $fetchUser = $user->fetchAll(PDO::FETCH_OBJ);
@@ -21,6 +21,11 @@ if (!isset($_GET['user_id'])) {
             $created = $person->modified;
         }
     }
+
+    $depts = $conn->prepare("SELECT departments FROM dept");
+    $depts->execute();
+
+    $departments = $depts->fetchAll(PDO::FETCH_COLUMN);
 }
 ?>
 <!DOCTYPE html>
@@ -30,25 +35,17 @@ if (!isset($_GET['user_id'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo $personName ?></title>
-    <!-- ICON -->
     <link rel="icon" href="../icons/logo.jpg" />
-    <!-- CUSTOM CSS -->
     <link rel="stylesheet" href="css/style.css" />
-    <!-- SIDEBAR -->
     <link rel="stylesheet" href="css/sidebar_style.css" />
-    <!-- BOOTSTRAP -->
     <link rel="stylesheet" href="../lib/css/bootstrap.min.css" />
-    <!-- DATATABLES -->
     <link rel="stylesheet" href="../lib/datatables/dataTables.css" />
-    <!-- ALERT -->
     <link rel="stylesheet" href="../lib/sweetalert/dist/sweetalert2.min.css" />
-    <!-- ICONS -->
     <link href="../lib/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
-
 </head>
 
 <body>
-    <nav class="sidebar close h-auto">
+    <nav class="sidebar close">
         <header>
             <div class="image-text toggle" style="cursor: pointer">
                 <span class="image">
@@ -101,16 +98,22 @@ if (!isset($_GET['user_id'])) {
                             <span class="text ms-2 text-primary">Profile</span>
                         </a>
                     </li>
+                    <li class="nav-link rounded-3">
+                        <a href="overall_tasks.php" type="button">
+                            <i class="ms-3 bi bi-person-lines-fill fs-3 text-primary-emphasis"></i>
+                            <span class="text text-primary ms-2">Overall Tasks</span>
+                        </a>
+                    </li>
+                    <hr>
+                    <li class="nav-link rounded-3">
+                        <a href="#" data-bs-toggle="modal" data-bs-target="#logout">
+                            <i class="ms-3 bi bi-door-closed-fill fs-3 text-primary-emphasis"></i>
+                            <span class="text text-primary ms-2">Logout</span>
+                        </a>
+                    </li>
                 </ul>
             </div>
-            <hr>
             <div class="bottom-content gap-5 d-flex flex-column gap-5 gap-md-3">
-                <li class="nav-link rounded-3">
-                    <a href="#" data-bs-toggle="modal" data-bs-target="#logout">
-                        <i class="ms-3 bi bi-door-closed-fill fs-3 text-primary-emphasis"></i>
-                        <span class="text text-primary ms-2">Logout</span>
-                    </a>
-                </li>
                 <li>
                     <div class="text-start ms-2 text-primary-emphasis">
                         <small id="date"></small>
@@ -118,9 +121,7 @@ if (!isset($_GET['user_id'])) {
                         <small id="time"></small>
                     </div>
                 </li>
-                <div class="ms-2 mt-5 mt-md-0">
-                    <small style="font-weight: 400; font-size: .7rem; color: darkgrey">BPHUB Version 1.0</small>
-                </div>
+                <?php include("../version.php") ?>
             </div>
         </div>
     </nav>
@@ -151,81 +152,58 @@ if (!isset($_GET['user_id'])) {
             </div>
         </div>
     </div>
-    <section class="home slate" id="printableArea">
-        <main class="container-fluid p-0 p-md-3 p-lg-5 pt-3 slate">
+    <section class="home slate">
+        <main class="container-fluid p-0 p-md-3 p-lg-4 pt-3 slate">
             <div class="d-block menu-box ms-3">
-                <div class="rounded-5 bg-light p-2 d-md-none menu-toggler">
+                <div class="rounded-5 bg-light p-2 d-md-none menu-toggler" style="max-width: 50px;; cursor: pointer">
                     <div class="text-center">
                         <i class="bi bi-list fs-5"></i>
                     </div>
                 </div>
             </div>
-            <div class="d-flex justify-content-between align-items-end mb-3 pb-3 mx-3 mx-md-0 mt-3 pe-3 pe-md-0">
+            <div class="d-flex justify-content-between align-items-end border-bottom border-5 border-secondary mb-3 pb-3 mx-3 mx-md-0 mt-3 pe-3 pe-md-0">
                 <div>
-                    <h1 class="fw-bold text-primary-emphasis"><?php echo $personName ?></h1>
+                    <h1 class="fw-bold">
+                        <a href="users.php" class="text-decoration-none text-primary-emphasis">Accounts </a> • <a href="#" class="text-decoration-none text-primary-emphasis"><?php echo $personName ?></a>
+                    </h1>
                 </div>
             </div>
-            <div class="table-responsive-sm mx-3 mx-md-0">
-                <table class="w-100 table-auto display shadow-sm table-responsive bg-light" id="myTable">
-                    <thead class="text-start text-primary-emphasis">
-                        <tr class="text-start">
-                            <th>ID</th>
-                            <th>Regional Manager</th>
-                            <th>Region</th>
-                            <th>Created</th>
-                            <th>Role</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php
-                        $users = $conn->prepare("SELECT user_id, rm, region, admin, disabled, modified FROM [user] WHERE admin = 0 AND region != '' ORDER BY user_id");
-                        $users->execute();
 
-                        $fetchUsers = $users->fetchAll(PDO::FETCH_OBJ);
+            <?php
 
-                        if ($fetchUsers) {
-                            foreach ($fetchUsers as $user) {
-
-                                $id = $user->user_id;
-                                $admin = $user->admin;
-                                $rm = $user->rm;
-                                $region = $user->region;
-                                $created = date('h:i A - M. j, Y', strtotime($user->modified));
-
-                                $modal_id = 'update' . $id;
-
-                                if ($user->disabled == 1) {
-                                    $status = '<span class="badge bg-danger rounded-5 d-inline-block p-1"></span><span class="ms-2 text-danger">Disabled</span>';
-                                } else {
-                                    $status = '<span class="badge bg-success rounded-5 d-inline-block p-1"></span><span class="ms-2 text-primary">Active</span>';
-                                }
-
-                                // FOR SUPER ADMIN
-                                if ($user->admin == 0) {
-                                    $role = '<span class="badge bg-info">User</span>';
-                                } else {
-                                    $role = '<span class="badge bg-success">Administrator</span>';
-                                }
-
-                                $update = '<li><a class="dropdown-item rounded-1 text-primary-emphasis" data-bs-toggle="modal" data-bs-target="#modal_' . $id . '" href="#">Update</a></li>';
-
-                                echo '
-                    <tr>
-                      <td>' . $id . '</td>
-                      <td><a href="user.php?user_id=' . $id . '" class="text-decoration-none">' . $rm . '</a></td>
-                      <td>' . $region . '</td>
-                      <td style="width: 200px">' . $created . '</td>
-                      <td>' . $role . '</td>
-                      <td>' . $status . '</td>
-                  </tr>';
-                            }
-                        }
-                        ?>
-                    </tbody>
-                </table>
-            </div>
-            <br />
+            if (in_array($personRegion, $departments)) {
+                echo '<div class="d-flex flex-column flex-lg-row gap-1 gap-md-3 mt-3">
+                    <div class="card shadow-sm col-12 col-lg-8">
+                        <div class="card-body pt-3">
+                            <div id="overallLine" style="height: 300px; width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="card shadow-sm col">
+                        <div class="card-body pt-3">
+                            <h2 class="fw-bold text-secondary-emphasis">Overall Progress</h2>
+                            <div>
+                                <div id="overallBar" style="height: 290px; width: 100%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>';
+            } else {
+            ?>
+                <div class="mt-3 mb-5 mb-md-0 d-flex flex-column flex-md-row gap-3 px-3 px-md-0">
+                    <div class="col card shadow-sm">
+                        <div class="card-body">
+                            <div class="pt-4" id="annual" style="width: 100%; height: 400px"></div>
+                        </div>
+                    </div>
+                    <div class="col card shadow-sm">
+                        <div class="card-body">
+                            <div class="pt-4" id="monthly" style="width: 100%; height: 400px"></div>
+                        </div>
+                    </div>
+                </div>
+            <?php
+            }
+            ?>
         </main>
     </section>
     <!-- JQUERY -->
@@ -242,11 +220,152 @@ if (!isset($_GET['user_id'])) {
     <script src="js/time.js"></script>
     <!-- AUTO LOGOUT -->
     <script src="js/autoLogout.js"></script>
+    <!-- CHECK CONNECTION -->
+    <script src="js/checkInternetConnection.js"></script>
+    <!-- CHARTS -->
+    <script src="../lib/echarts/echarts.min.js"></script>
     <script>
-        $(document).ready(function() {
-            $("#myTable").DataTable();
-        });
+        const BASE_URL = "<?php echo '/bphub'; ?>";
+        const dept_id = <?php echo json_encode($userId); ?>;
     </script>
+    <script src="js/customLogoutBoss.js"></script>
+    <script>
+        // FOR ANALYTICS
+        const userId = <?php echo json_encode($personId); ?>;
+
+        // MONTHLY
+        fetch(`../api/proposal_monthly.php?user_id=${userId}`)
+            .then(response => {
+                if (!response.ok) {
+                    console.error('Network response was not ok:', response.statusText);
+                    throw new Error(`Network response was not ok: ${response.statusText}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+
+                if (data.error) {
+                    console.error('Error in response data:', data.message);
+                } else {
+                    if (!Array.isArray(data) || data.length === 0) {
+                        renderEmptyMonthlyChart("monthly");
+                        return;
+                    }
+
+                    // Ensure data is properly structured
+                    const months = data.map(item => item.month); // Get months (January, February, etc.)
+                    const totals = data.map(item => item.total); // Get the total proposals for each month
+
+                    // Initialize ECharts
+                    const monthlyChart = echarts.init(document.getElementById('monthly'));
+
+                    // Set chart options
+                    const option = {
+                        title: {
+                            text: `Monthly Proposals in ${new Date().getFullYear()}`,
+                            left: 'center',
+                        },
+                        tooltip: {
+                            trigger: 'axis',
+                        },
+                        xAxis: {
+                            type: 'category',
+                            data: months, // Month names (e.g., ["February", "March"])
+                        },
+                        yAxis: {
+                            type: 'value',
+                            min: 0,
+                        },
+                        series: [{
+                            data: totals, // Corresponding totals for each month
+                            type: 'bar',
+                            name: "Proposals per Month",
+                            itemStyle: {
+                                color: 'rgba(54, 162, 235, 1)',
+                            },
+                        }],
+                    };
+
+                    // Use the setOption method to set the options
+                    monthlyChart.setOption(option);
+
+                    // Resize chart when the window size changes
+                    window.addEventListener("resize", function() {
+                        monthlyChart.resize();
+                    });
+                }
+            })
+            .catch(error => {
+                console.log("Error fetching data: ", error);
+                renderEmptyMonthlyChart("monthly");
+            });
+
+        // ANNUAL
+        fetch(`../api/proposal_annual.php?user_id=${userId}`)
+            .then(response => {
+                if (!response.ok) {
+                    console.error('Network response was not ok:', response.statusText);
+                    throw new Error(`Network response was not ok: ${response.statusText}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.error) {
+                    console.error('Error in response data:', data.message);
+                } else {
+                    if (!Array.isArray(data) || data.length === 0) {
+                        renderEmptyAnnualChart("annual")
+                        return
+                    }
+                    // Map the data to years and totals
+                    const year = data.map(item => item.year);
+                    const total = data.map(item => item.total);
+
+                    // Initialize ECharts
+                    const annualChart = echarts.init(document.getElementById('annual'));
+
+                    // Set chart options
+                    const option = {
+                        title: {
+                            text: 'Annual Proposals',
+                            left: 'center',
+                        },
+                        tooltip: {
+                            trigger: 'axis',
+                        },
+                        xAxis: {
+                            type: 'category',
+                            data: year,
+                        },
+                        yAxis: {
+                            type: 'value',
+                            min: 0,
+                        },
+                        series: [{
+                            data: total,
+                            type: 'bar',
+                            name: "Proposals per Year: ",
+                            itemStyle: {
+                                color: 'rgba(54, 162, 235, 1)',
+                            },
+                        }],
+                    };
+
+                    // Use the setOption method to set the options
+                    annualChart.setOption(option);
+                    window.addEventListener("resize", function() {
+                        annualChart.resize();
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching data:', error);
+                renderEmptyAnnualChart("annual")
+                return
+            });
+    </script>
+    <script src="../script/analytics.js"></script>
+    <script src="js/deptAnalytics.js"></script>
 </body>
 
 </html>

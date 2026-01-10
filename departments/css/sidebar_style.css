@@ -40,6 +40,7 @@ body {
 .main-icon {
     width: 2rem;
 }
+
 .nav-icon {
     width: 2.25 rem;
 }
@@ -181,7 +182,7 @@ header .image-text .profession {
     padding: 12px 60px;
 }
 
-.sidebar.close ~ .home {
+.sidebar.close~.home {
     left: 250px;
     height: 100vh;
     width: calc(100% - 250px);
@@ -287,13 +288,13 @@ header .image-text .profession {
         height: auto;
     }
 
-    .sidebar.close ~ .home {
+    .sidebar.close~.home {
         left: 0px;
         height: 100vh;
         width: calc(100% - 0px);
     }
 
-    .sidebar ~ .home {
+    .sidebar~.home {
         left: 88px;
         height: 100vh;
         width: calc(100% - 88px);
@@ -439,7 +440,7 @@ header .image-text .profession {
     padding: 12px 60px;
 }
 
-.sidebar.close ~ .home {
+.sidebar.close~.home {
     left: 250px;
     /* height: 100vh; */
     width: calc(100% - 250px);
@@ -544,13 +545,13 @@ header .image-text .profession {
         transition: var(--tran-05);
     }
 
-    .sidebar.close ~ .home {
+    .sidebar.close~.home {
         left: 0px;
         height: 100vh;
         width: calc(100% - 0px);
     }
 
-    .sidebar ~ .home {
+    .sidebar~.home {
         left: 88px;
         height: 100vh;
         width: calc(100% - 88px);

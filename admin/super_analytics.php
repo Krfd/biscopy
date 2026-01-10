@@ -45,6 +45,26 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
             outline: 0.3px solid #333333;
             box-shadow: 5px 5px #333333;
         }
+
+        @media (min-width: 1200px) {
+            .overall-progress {
+                overflow-y: auto;
+            }
+
+            .overall-progress::-webkit-scrollbar {
+                width: 5px;
+            }
+
+            .overall-progress::-webkit-scrollbar-track {
+                background: #CECECE;
+                border-radius: 50px;
+            }
+
+            .overall-progress::-webkit-scrollbar-thumb {
+                background: #33A1F1;
+                border-radius: 50px;
+            }
+        }
     </style>
     <title>Analytics</title>
 </head>
@@ -88,7 +108,40 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
             </div>
         </div>
     </div>
-    <nav class="sidebar close h-auto">
+    <!-- NEW SUPER ADMIN -->
+    <div class="modal fade p-4 py-md-5"
+        tabindex="-1"
+        role="dialog"
+        id="addSuperAdmin">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content rounded-3 shadow">
+                <form action="" method="post" id="addSuperAdminForm">
+                    <div class="modal-body p-4 text-center">
+                        <h5 class="mb-0 fw-semibold">Create Admin</h5>
+                    </div>
+                    <div class="px-5 mx-auto mb-3">
+                        <input type="text" name="admin" id="admin" placeholder="Enter name" class="form-control" maxlength="20" required>
+                    </div>
+                    <div class="modal-footer flex-nowrap p-0">
+                        <button
+                            type="submit"
+                            name="addAdminBtn"
+                            id="addAdminBtn"
+                            class="btn btn-lg btn-link fs-6 text-decoration-none col-6 py-3 m-0 rounded-0 border-end">
+                            <strong>Add</strong>
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-lg btn-link fs-6 text-decoration-none col-6 py-3 m-0 rounded-0"
+                            data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <nav class="sidebar close">
         <header>
             <div class="image-text toggle" style="cursor: pointer">
                 <span class="image">
@@ -110,6 +163,12 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                             <span class="text text-primary ms-2">Proposals</span>
                         </a>
                     </li>
+                    <!-- <li class="nav-link rounded-3">
+                        <a href="super_drafts.php">
+                            <i class="ms-3 bi bi-pencil-square fs-3 text-primary-emphasis"></i>
+                            <span class="text text-primary ms-2">Drafts</span>
+                        </a>
+                    </li> -->
                     <li class="nav-link rounded-3 bg-primary-subtle">
                         <a href="super_analytics.php">
                             <i class="ms-3 bi bi-bar-chart-line-fill fs-3 text-primary-emphasis"></i>
@@ -135,9 +194,21 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                         </a>
                     </li>
                     <li class="nav-link rounded-3">
+                        <a type="button" data-bs-toggle="modal" data-bs-target="#addSuperAdmin">
+                            <i class="ms-3 bi bi-person-fill-lock fs-3 text-primary-emphasis"></i>
+                            <span class="text text-primary ms-2">New Super Admin</span>
+                        </a>
+                    </li>
+                    <li class="nav-link rounded-3">
                         <a href="super_department.php">
-                            <i class="ms-3 bi bi-share-fill fs-4 text-primary-emphasis"></i>
+                            <i class="ms-3 bi bi-people-fill fs-4 text-primary-emphasis"></i>
                             <span class="text text-primary ms-2">Departments</span>
+                        </a>
+                    </li>
+                    <li class="nav-link rounded-3">
+                        <a href="super_departments.php" type="button">
+                            <i class="ms-3 bi bi-person-lines-fill fs-3 text-primary-emphasis"></i>
+                            <span class="text text-primary ms-2">Overall Tasks</span>
                         </a>
                     </li>
                     <li class="nav-link rounded-3">
@@ -146,9 +217,15 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
                             <span class="text text-primary ms-2">Account</span>
                         </a>
                     </li>
+                    <li class="nav-link rounded-3">
+                        <a href="proposal_logs.php">
+                            <i class="ms-3 bi bi-clock-fill fs-4 text-primary-emphasis"></i>
+                            <span class="text text-primary ms-2">Proposal Logs</span>
+                        </a>
+                    </li>
+                    <hr>
                 </ul>
             </div>
-            <hr>
             <div class="bottom-content gap-5 d-flex flex-column gap-5 gap-md-3">
                 <li class="nav-link rounded-3">
                     <a href="#" data-bs-toggle="modal" data-bs-target="#logout">
@@ -194,10 +271,10 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
             </div>
         </div>
     </div>
-    <section class="home slate" id="printableArea">
+    <section class="home slate overall-progress">
         <div class="container-fluid p-0 p-md-3 p-lg-4 pt-3 slate">
             <div class="d-block menu-box ms-3">
-                <div class="rounded-5 bg-light p-2 d-md-none menu-toggler" style="max-width: 50px">
+                <div class="rounded-5 bg-light p-2 d-md-none menu-toggler" style="max-width: 50px; cursor: pointer">
                     <div class="text-center">
                         <i class="bi bi-list fs-5"></i>
                     </div>
@@ -231,7 +308,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
 
                                         $totalProposed = $totalProposal->fetch(PDO::FETCH_ASSOC);
                                         $total = $totalProposed['totalProposal'];
-                                        echo '<h6 class="fw-bold fs-3 counter">' . $total . '</h6>';
+                                        echo '<h6 class="fw-bold fs-3 counter text-primary-emphasis">' . $total . '</h6>';
                                         ?>
                                     </div>
                                 </div>
@@ -334,12 +411,19 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
     <script src="js/autoLogoutSuper.js"></script>
     <!-- ADD VIEWER FORM -->
     <script src="js/addViewerForm.js"></script>
+    <!-- ADD SUPER ADMIN FORM -->
+    <script src="js/addAdminForm.js"></script>
     <!-- CHARTS -->
     <script src="js/analytics.js"></script>
     <!-- COUNTER -->
     <script src="js/counter.js"></script>
     <!-- CHECK INTERNET CONNECTION -->
     <script src="js/checkInternetConnection.js"></script>
+    <script>
+        const BASE_URL = "<?php echo "/bphub"; ?>";
+    </script>
+    <!-- AUTOLOGOUT FOR INACTIVE USER -->
+    <script src="./js/customLogoutAdmin.js"></script>
 
     <script>
         const showChkbox = document.getElementById("show");

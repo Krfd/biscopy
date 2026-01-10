@@ -15,9 +15,9 @@ $(document).ready(function () {
           case "changed":
             Swal.fire({
               icon: "success",
-              title: "Success",
+              title: "Updated Successfully",
               iconColor: "#28a745",
-              text: "Your password has been updated!",
+              text: "Your password has been updated",
               timer: 2000,
               timerProgressBar: true,
               showConfirmButton: false,
@@ -41,7 +41,7 @@ $(document).ready(function () {
               confirmButtonText: "Try again",
               confirmButtonColor: "#d33",
               allowOutsideClick: false,
-            })
+            });
             break;
           case "csrf":
             location.href = "./functions/config.php?logout=true";
@@ -53,7 +53,7 @@ $(document).ready(function () {
               confirmButtonText: "Try again",
               confirmButtonColor: "#d33",
               allowOutsideClick: false,
-            })
+            });
         }
       },
     });

@@ -20,11 +20,18 @@ function renameTask(taskId, branch) {
   const removeTaskBtn = document.getElementById(
     "removeTaskButton_" + taskId + "_branch_" + branch
   );
-
-  console.log(taskId, branch);
+  const month = document.getElementById("month_" + taskId);
+  const day = document.getElementById("day_" + taskId);
+  const year = document.getElementById("year_" + taskId);
+  month.disabled = false;
+  day.disabled = false;
+  year.disabled = false;
 
   let initialTaskValue = task.value;
   let initialDescription = description.value;
+  let initialMonth = month.value;
+  let initialDay = day.value;
+  let initialYear = year.value;
 
   taskInput.forEach((input) => {
     if (input !== task) {
@@ -59,8 +66,6 @@ function renameTask(taskId, branch) {
   task.focus();
   description.disabled = false;
   description.focus();
-  // const length = task.value.length;
-  // task.setSelectionRange(length, length);
   const desc_length = description.value.length;
   description.setSelectionRange(desc_length, desc_length);
   renameTaskBtn.disabled = true;
@@ -90,7 +95,10 @@ function renameTask(taskId, branch) {
       if (
         task.contains(event.target) ||
         description.contains(event.target) ||
-        event.target === saveBtn
+        event.target === saveBtn ||
+        month.contains(event.target) ||
+        day.contains(event.target) ||
+        year.contains(event.target)
       ) {
         return;
       }
@@ -98,6 +106,10 @@ function renameTask(taskId, branch) {
       if (!taskContainer.contains(event.target) && event.target !== saveBtn) {
         task.value = initialTaskValue;
         description.value = initialDescription;
+        // Reset date selects
+        month.value = initialMonth;
+        day.value = initialDay;
+        year.value = initialYear;
 
         saveBtn.remove();
         task.disabled = true;
@@ -108,6 +120,9 @@ function renameTask(taskId, branch) {
         document.removeEventListener("click", handleClickOutside);
         task.removeEventListener("focus", handleInputFocus);
         description.removeEventListener("focus", handleInputFocus);
+        month.disabled = true;
+        day.disabled = true;
+        year.disabled = true;
       }
     }
 
@@ -153,7 +168,7 @@ function renameTask(taskId, branch) {
       }
 
       Swal.fire({
-        title: "Rename this task?",
+        title: "Update this task?",
         icon: "question",
         showCancelButton: true,
         confirmButtonText: "Yes",
@@ -169,9 +184,12 @@ function renameTask(taskId, branch) {
               taskId: taskId,
               taskInput: newTaskName,
               descInput: newDescription,
+              month: month.value,
+              day: day.value,
+              year: year.value,
             },
             success: function (response) {
-              console.log("Server response:");
+              console.log("Server response:" + response);
               if (response.trim() === "updated") {
                 Swal.fire({
                   icon: "success",
@@ -212,16 +230,23 @@ function renameTask(taskId, branch) {
           }
         }
       });
+
       saveBtn.remove();
       task.disabled = true;
       description.disabled = true;
       renameTaskBtn.disabled = false;
       moveTaskBtn.disabled = false;
       removeTaskBtn.disabled = false;
+      // month.disabled = true;
+      // day.disabled = true;
+      // year.disabled = true;
 
-      document.removeEventListener("click", handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
       task.removeEventListener("focus", handleInputFocus);
       description.removeEventListener("focus", handleInputFocus);
+      month.addEventListener("click", handleClickOutside);
+      day.addEventListener("click", handleClickOutside);
+      year.addEventListener("click", handleClickOutside);
     });
   }
 }

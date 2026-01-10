@@ -1,6 +1,6 @@
 <?php
 
-include("config.php");
+include("../../config/conn.php");
 
 if (isset($_GET['form_id'])) {
     $form_id = $_GET['form_id'];

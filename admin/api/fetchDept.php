@@ -1,39 +1,14 @@
 <?php
 
-function errorHandler($errno, $errstr, $errfile, $errline)
-{
-    $logMessage = "[" . date("Y-m-d H:i:s") . "] Error: [$errno] $errstr in $errfile on line $errline" . PHP_EOL;
-    file_put_contents('error_log.txt', $logMessage, FILE_APPEND);
-}
-
-set_error_handler("errorHandler");
+include("../../config/conn.php");
 
 $department = isset($_GET['department']) ? $_GET['department'] : null;
-$branch = isset($_GET['branch']) ? $_GET['branch'] : null;
-
-$servername = "192.168.101.68";
-$password = "SB1Admin";
-$options = array(
-    PDO::SQLSRV_ATTR_ENCODING => PDO::SQLSRV_ENCODING_UTF8,
-    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION
-);
+$branch_status = isset($_GET['branch_status']) ? $_GET['branch_status'] : null;
 
 try {
-    // Connect to the database
-    $conn = new PDO(
-        "sqlsrv:server=$servername;database=IAP_BPHUB;TrustServerCertificate=true",
-        "sa",
-        $password,
-        $options
-    );
-    $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-
     $validDept = [];
 
-    // FETCH DEPARTMENTS
-    // $dept = $conn->prepare("SELECT departments FROM dept WHERE departments <> :departments");
     $dept = $conn->prepare("SELECT departments FROM dept");
-    // $dept->bindParam(":departments", $department);
     $dept->execute();
 
     $fetchDept = $dept->fetchAll(PDO::FETCH_OBJ);
@@ -48,15 +23,15 @@ try {
 
     try {
         if (!empty($validDept)) {
-            $placeholders = implode(',', array_fill(0, count($validDept), '?'));  // Generate placeholders for IN clause
+            $placeholders = implode(',', array_fill(0, count($validDept), '?'));
             if (!empty($placeholders)) {
-                $checkDeptQuery = "SELECT department FROM tasks WHERE department IN ($placeholders) AND branch = ?";
+                $checkDeptQuery = "SELECT department FROM tasks WHERE department IN ($placeholders) AND branch_category = ?";
                 $checkDept = $conn->prepare($checkDeptQuery);
 
                 foreach ($validDept as $index => $departmentValue) {
                     $checkDept->bindValue($index + 1, $departmentValue);
                 }
-                $checkDept->bindValue(count($validDept) + 1, $branch);
+                $checkDept->bindValue(count($validDept) + 1, $branch_status); // RECENTLY ADDED
                 $checkDept->execute();
 
                 $existingDepartments = $checkDept->fetchAll(PDO::FETCH_COLUMN);

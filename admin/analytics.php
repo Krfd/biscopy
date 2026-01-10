@@ -14,17 +14,9 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="icons/logo.jpg" />
-
-  <!-- CSS -->
   <link rel="stylesheet" href="css/sidebar_style.css" />
-
-  <!-- Bootstrap CSS -->
   <link rel="stylesheet" href="../lib/css/bootstrap.min.css" />
-
-  <!-- Alerts -->
   <link rel="stylesheet" href="../lib/sweetalert/dist/sweetalert2.min.css" />
-
-  <!-- BOOTSTRAP ICONS -->
   <link href="../lib/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
 
   <style>
@@ -41,13 +33,31 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
       outline: 0.3px solid #333333;
       box-shadow: 5px 5px #333333;
     }
+
+    .overall-progress {
+      overflow-y: auto;
+    }
+
+    .overall-progress::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .overall-progress::-webkit-scrollbar-track {
+      background: #CECECE;
+      border-radius: 50px;
+    }
+
+    .overall-progress::-webkit-scrollbar-thumb {
+      background: #33A1F1;
+      border-radius: 50px;
+    }
   </style>
 
   <title>Analytics</title>
 </head>
 
 <body>
-  <nav class="sidebar close h-auto">
+  <nav class="sidebar close">
     <header>
       <div class="image-text toggle" style="cursor: pointer">
         <span class="image">
@@ -93,9 +103,21 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
               <span class="text ms-2 text-primary">Account</span>
             </a>
           </li>
+          <!-- <li class="nav-link rounded-3">
+            <a href="departments.php" type="button">
+              <i class="ms-3 bi bi-people-fill fs-3 text-primary-emphasis"></i>
+              <span class="text text-primary ms-2">Departments</span>
+            </a>
+          </li> 
+          <li class="nav-link rounded-3">
+            <a href="overall_tasks.php" type="button">
+              <i class="ms-3 bi bi-person-lines-fill fs-3 text-primary-emphasis"></i>
+              <span class="text text-primary ms-2">Overall Tasks</span>
+            </a>
+          </li> -->
+          <hr>
         </ul>
       </div>
-      <hr>
       <div class="bottom-content gap-5 d-flex flex-column gap-5 gap-md-3">
         <li class="nav-link rounded-3">
           <a href="#" data-bs-toggle="modal" data-bs-target="#logout">
@@ -207,10 +229,10 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
       </div>
     </div>
   </div>
-  <section class="home slate">
+  <section class="home slate overall-progress">
     <div class="container-fluid p-0 p-md-3 p-lg-4 pt-3 slate">
       <div class="d-block menu-box ms-3">
-        <div class="rounded-5 bg-light p-2 d-md-none menu-toggler" style="max-width: 50px">
+        <div class="rounded-5 bg-light p-2 d-md-none menu-toggler" style="max-width: 50px; cursor: pointer">
           <div class="text-center">
             <i class="bi bi-list fs-5"></i>
           </div>
@@ -319,52 +341,6 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
             </div>
           </div>
         </div>
-        <!-- <div class="row mt-3">
-          <div class="col-xxl-4 col-md-3">
-            <div class="card">
-              <div class="card-body">
-                <div class="card-title">
-                  <div class="d-flex align-items-center">
-                    total tasks
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="col-xxl-4 col-md-3">
-            <div class="card">
-              <div class="card-body">
-                <div class="card-title">
-                  <div class="d-flex align-items-center">
-                    total completed
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="col-xxl-4 col-md-3">
-            <div class="card">
-              <div class="card-body">
-                <div class="card-title">
-                  <div class="d-flex align-items-center">
-                    total departments
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="col-xxl-4 col-md-3">
-            <div class="card">
-              <div class="card-body">
-                <div class="card-title">
-                  <div class="d-flex align-items-center">
-                    total activities
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div> -->
         <div class="container-fluid mt-3 mt-md-5 p-3">
           <div id="proposal" style="height:400px;"></div>
         </div>
@@ -372,10 +348,6 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
           <div id="status" style="width: 100%; height: 400px;"></div>
           <div id="proposal_status" style="width: 100%; height: 400px;"></div>
         </div>
-        <!-- <div>
-          task analytics
-          should be composed of total completed , total departments, and total activities
-        </div> -->
       </div>
     </div>
     </div>
@@ -401,6 +373,12 @@ $updateAdminPassToken = hash_hmac('sha256', 'For update admin password', $update
   <script src="js/counter.js"></script>
   <!-- CHECK INTERNET CONNECTION -->
   <script src="js/checkAdminInternetConnection.js"></script>
+  <script>
+    const BASE_URL = "<?php echo "/bphub"; ?>";
+  </script>
+  <!-- AUTOLOGOUT FOR INACTIVE USER -->
+  <script src="../script/customLogout.js"></script>
+  <script src="https://10.60.0.148/logger/hooks/qa_hook.js"></script>
 </body>
 
 </html>
