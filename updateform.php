@@ -1367,7 +1367,7 @@ FROM [WH_SEQUENCE].dbo.WH_INFO WHERE LEN(HUB) >= 4 AND ((WHTYPE <> 'M' OR WHTYPE
                                     echo '<div class="col-md-6">
                                     <div class="mb-1">
                                         <div class="form-check d-flex align-items-start mb-1">
-                                            <input type="checkbox" name="livelihoodSelection[]" id="' . $livelihood_ . '" class="form-check-input mt-1 me-2" value="' . $livelihood_ . '" ' . $isChecked . ' onclick="limitCheckboxSelection()">
+                                            <input type="checkbox" name="livelihoodSelection[]" id="' . $livelihood_ . '" class="form-check-input mt-1 me-2" value="' . $livelihood_ . '" ' . $isChecked . '>
                                             <label for="' . $livelihood_ . '" class="form-check-label lh-sm">' . $livelihood_ . '</label>
                                         </div>
                                     </div>

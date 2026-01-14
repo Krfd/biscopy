@@ -1789,6 +1789,8 @@ if (isset($_POST['updateForm'])) {
                                 const newBranchRadio = document.getElementById("new_branch");
                                 const transferRadio = document.getElementById("transfer");
                                 const warehouseRadio = document.getElementById("warehouse");
+                                // const livelihood = document.getElementById("livelihood")
+                                // const livelihoodBtn = document.getElementById("toggleLivelihood")
 
                                 let storedBranchValue = '<?php echo isset($_SESSION['branch']) ? $_SESSION['branch'] : ''; ?>';
                                 let storedBranchStatus = '<?php echo isset($_SESSION['branch_status']) ? $_SESSION['branch_status'] : ""; ?>';
@@ -1817,6 +1819,8 @@ if (isset($_POST['updateForm'])) {
                                         branchField.style.outline = ""
                                         branchErrorElement.classList.add("d-none")
                                     })
+                                    // livelihood.required = true
+                                    // livelihoodBtn.required = true
                                 }
 
                                 const transferSelect = document.createElement("select");
@@ -1848,6 +1852,8 @@ if (isset($_POST['updateForm'])) {
                                         warehouseInput.style.outline = ""
                                         branchErrorElement.classList.add("d-none")
                                     })
+                                    // livelihood.required = false
+                                    // livelihoodBtn.required = false
                                 }
 
                                 function populateSelect() {
@@ -1910,6 +1916,8 @@ if (isset($_POST['updateForm'])) {
 
                                         document.getElementById("cncm").value = "";
                                         document.getElementById("cncm_contact").value = "";
+                                        // livelihood.required = true
+                                        // livelihoodBtn.required = true
                                     }
                                 });
 
@@ -1931,7 +1939,7 @@ if (isset($_POST['updateForm'])) {
                                         }
 
                                         if (branchFieldContainer.contains(warehouseInput)) {
-                                            warehouseInput.value = ''; // Clear the input value before removing it
+                                            warehouseInput.value = '';
                                         }
 
                                         if (branchFieldContainer.contains(warehouseInput)) {
@@ -2865,20 +2873,55 @@ if (isset($_POST['updateForm'])) {
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const form = document.getElementById('form');
-            const updateFormButton = document.getElementById('updateForm');
-            // const draftButton = document.getElementById('draft');
+            const updateButton = document.getElementById("updateButton")
+            updateButton.addEventListener("click", function() {
+                const requiredFields = document.querySelectorAll("input[required], select[required], textarea[required");
+                let formIsValid = true;
+                let firstEmptyField = null;
+
+                requiredFields.forEach(field => {
+                    if (!field.value.trim()) {
+                        field.style.border = "1px solid #dc3545";
+                        field.style.outline = "1px solid #dc3545";
+
+                        if (!firstEmptyField) {
+                            firstEmptyField = field;
+                        }
+                        formIsValid = false;
+
+                    } else {
+                        field.style.border = "";
+                        field.style.outline = "";
+                    }
+                    field.addEventListener("focus", function() {
+                        field.style.border = ""
+                        field.style.outline = ""
+                    })
+                })
+
+                if (!formIsValid) {
+                    event.preventDefault();
+
+                    if (firstEmptyField) {
+                        firstEmptyField.scrollIntoView({
+                            behavior: "smooth",
+                            block: "center",
+                            inline: "center"
+                        })
+                        return
+                    }
+                }
+            })
 
             form.addEventListener('submit', function(e) {
                 // Determine which button was clicked
                 const clickedButton = document.activeElement;
 
                 // Disable both buttons AFTER the form starts submitting
+                console.log('Drafts has been submitted!');
                 setTimeout(() => {
-                    updateFormButton.disabled = true;
-                    // draftButton.disabled = true;
-                }, 10); // tiny delay to allow form POST to include clicked button
-
-                // Do NOT prevent default, form submits normally
+                    // updateFormButton.disabled = true;
+                }, 10);
             });
         });
         window.onload = function() {
@@ -2893,7 +2936,6 @@ if (isset($_POST['updateForm'])) {
             let livelihoodInput = document.getElementById("livelihood");
             let livelihoodBtn = document.getElementById("toggleLivelihood")
             if (householdInput.disabled == true) {
-                // document.getElementById("livelihood").disabled = true
                 livelihoodInput.disabled = true
                 livelihoodBtn.disabled = true
             }
@@ -2914,11 +2956,6 @@ if (isset($_POST['updateForm'])) {
         var updateBtn = document.getElementById('updateButton');
         var draftBtn = document.getElementById('draft');
         var optionsToDisable = <?php echo json_encode($warehouses); ?>;
-
-        // console.log("Rejected Branches: ", JSON.stringify(rejectedBranchData, null, 2));
-        // console.log("Rejected Warehouses: ", JSON.stringify(rejectedWarehouseData, null, 2));
-        // console.log("Approved Branch: ", JSON.stringify(approvedBranchData, null, 2));
-        // console.log("Approved Warehouses: ", JSON.stringify(approvedWarehouseData, null, 2));
 
         function checkBranch(updateBtn, rejectedBranchData, rejectedWarehouseData, approvedBranchData, approvedBranchWarning) {
             const rejected = document.getElementById("rejected");
@@ -3655,24 +3692,32 @@ if (isset($_POST['updateForm'])) {
             })
 
             const livelihood = document.getElementById("livelihood")
-            livelihood.value = selectedLivelihoods.join(", ");
+            const newValue = selectedLivelihoods.join(", ");
             livelihood.style.border = '';
             livelihood.style.outline = '';
+            livelihood.value = newValue
+
+            localStorage.setItem("livelihood_temp", newValue);
+            sessionStorage.setItem("livelihood_temp", newValue);
 
             var livelihoodModal = bootstrap.Modal.getInstance(document.getElementById("livelihoodModal"));
 
             if (livelihoodModal) {
                 livelihoodModal.hide();
-            } else {
-                console.log("Error: Modal instance not found.");
             }
+            // else {
+            //     console.log("Error: Modal instance not found.");
+            // }
+
         })
 
         window.addEventListener("load", function() {
-            const savedValue = localStorage.getItem("livelihoodValue");
-            if (savedValue) {
-                const livelihood = document.getElementById("livelihood");
-                livelihood.value = savedValue
+            const livelihood = document.getElementById("livelihood");
+
+            const tempValue = localStorage.getItem("livelihood_temp");
+            const tempoValue = sessionStorage.getItem("livelihood_temp");
+            if (tempValue !== null) {
+                livelihood.value = tempValue
             }
         })
 
@@ -3700,7 +3745,6 @@ if (isset($_POST['updateForm'])) {
             }
             window.addEventListener("pageshow", function() {
                 if (input) {
-
                     const isCheckboxChecked = checkbox && checkbox.checked;
 
                     if (isCheckboxChecked) {
@@ -3708,7 +3752,7 @@ if (isset($_POST['updateForm'])) {
                         input.value = input.value || 1;
                         input.required = true;
                         errorMessage.classList.add('invisible');
-                        console.warn("Checkbox remains checked!")
+                        // console.warn("Checkbox remains checked!")
                     } else {
                         input.style.visibility = 'hidden';
                         input.value = '';
@@ -3739,20 +3783,17 @@ if (isset($_POST['updateForm'])) {
                 }
             }
         }
-
         // Validate all distance inputs on form submit or periodically
         function validateDistanceInputs() {
             const inputs = document.querySelectorAll('.distance-input');
             inputs.forEach(input => limitInputLengthAndValidate(input));
         }
-
         // Event delegation for input event listener
         document.addEventListener('input', function(event) {
             if (event.target.classList.contains('distance-input')) {
                 limitInputLengthAndValidate(event.target);
             }
         });
-
         // Initialize checkbox and input field states when the page loads
         document.addEventListener("DOMContentLoaded", function() {
             const checkboxes = document.querySelectorAll('.form-check-input');
@@ -3760,12 +3801,10 @@ if (isset($_POST['updateForm'])) {
                 checkDistance(index); // Initialize checkbox and input field states
             });
         });
-
         const formField = document.getElementById('form');
 
         // FUNCTION TO AUTO UPPERCASE INPUTS
         function convertToUpperCase(event) {
-            // updateBtn.disabled = false;
             if (event.target.tagName === "INPUT" && !event.target.classList.contains('no-uppercase')) {
                 event.target.value = event.target.value.toUpperCase();
             }
@@ -3782,9 +3821,6 @@ if (isset($_POST['updateForm'])) {
         }
 
         $(document).ready(function() {
-
-
-
             // DISABLE ENABLE INPUTS
             function toggleInputs(disable) {
                 const cnc = document.getElementById("cnc_label")
@@ -3894,6 +3930,7 @@ if (isset($_POST['updateForm'])) {
                 const population = document.getElementById("population")
                 const livelihood = document.getElementById("livelihood")
                 const household = document.getElementById("household")
+                const livelihoodBtn = document.getElementById("toggleLivelihood");
                 bm.required = true;
                 bm_contact.required = true
                 if (disable) {
@@ -3904,6 +3941,8 @@ if (isset($_POST['updateForm'])) {
                     household.removeAttribute("required")
                     cnc.textContent = "Warehouseman"
                     cncm_label.textContent = "Contact Number"
+                    livelihood.disabled = true
+                    livelihoodBtn.disabled = true
                 } else {
                     bm.required = true;
                     bm_contact.required = true
@@ -3918,6 +3957,8 @@ if (isset($_POST['updateForm'])) {
                     population.disabled = false
                     livelihood.disabled = false
                     household.disabled = false
+                    livelihoodBtn.disabled = false
+                    livelihood.required = true
 
                     cnc.textContent = "CNC Manager"
                     cncm_label.textContent = "Contact Number"
@@ -3927,7 +3968,6 @@ if (isset($_POST['updateForm'])) {
                     cnc.appendChild(requiredMark)
                     cncm_label.appendChild(requiredMark.cloneNode(true))
                 }
-
                 if (branch) {
                     branch.addEventListener("input", function() {
                         const regex = /^[a-zA-Z\s]*$/;
@@ -3973,16 +4013,12 @@ if (isset($_POST['updateForm'])) {
                     }
                 });
 
-                // var updateBtn = document.getElementById('updateButton');
-
                 // SET THE BUTTONS TO ACTIVE
                 document.getElementById("form").addEventListener("input", function(e) {
                     e.preventDefault();
 
                     var disabledButton = document.getElementById("undo");
-                    // const updateBtn = document.getElementById("updateButton");
 
-                    // updateBtn.disabled = false;
                     disabledButton.disabled = false
                 })
 
@@ -4550,29 +4586,30 @@ if (isset($_POST['updateForm'])) {
             for (k = 0; k < companies.length; k++) {}
         })
         // CLEAR THE LOCAL STORAGE WHENEVER THE USER REFRESHES THE PAGE
-        window.addEventListener('keydown', function(event) {
-            // Check if F5 key (keyCode 116) or Ctrl+R (keyCode 82 with Ctrl pressed) is pressed
-            if ((event.ctrlKey && event.keyCode === 82)) {
-                localStorage.clear();
-                <?php
+        // window.addEventListener('keydown', function(event) {
+        //     // Check if F5 key (keyCode 116) or Ctrl+R (keyCode 82 with Ctrl pressed) is pressed
+        //     if ((event.ctrlKey && event.keyCode === 82)) {
+        //         localStorage.clear();
+        //         <?php
 
-                $clearAddress = $conn->prepare("DELETE FROM persist_data WHERE user_id = :user_id");
-                $clearAddress->bindParam(":user_id", $user_id);
-                $clearAddress->execute();
+                    //         $clearAddress = $conn->prepare("DELETE FROM persist_data WHERE user_id = :user_id");
+                    //         $clearAddress->bindParam(":user_id", $user_id);
+                    //         $clearAddress->execute();
 
-                ?>
-            }
-        });
+                    //         
+                    ?>
+        //     }
+        // });
 
-        document.addEventListener("contextmenu", function(e) {
-            e.preventDefault();
-        });
+        // document.addEventListener("contextmenu", function(e) {
+        //     e.preventDefault();
+        // });
 
-        document.onkeydown = function(e) {
-            if (e.keyCode == 123 || (e.ctrlKey && e.shiftKey && e.keyCode == 73)) { // F12 or Ctrl+Shift+I
-                return false;
-            }
-        };
+        // document.onkeydown = function(e) {
+        //     if (e.keyCode == 123 || (e.ctrlKey && e.shiftKey && e.keyCode == 73)) { // F12 or Ctrl+Shift+I
+        //         return false;
+        //     }
+        // };
     </script>
     <?php
     try {

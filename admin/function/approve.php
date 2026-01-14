@@ -145,7 +145,7 @@ if (isset($_GET['form_id'])) {
                         AND brgy = :brgy 
                         AND status = 'Approved' 
                         AND (branch_status = 'Warehouse' OR branch_status = 'Transfer')
-                        AND branch NOT IN (SELECT [branch] FROM [WH_SEQUENCE].[dbo].WH_INFO WHERE WHTYPE = 'M' AND (LEN(HUB) > 4 OR HUB = 'NWC1'))");
+                        AND branch NOT IN (SELECT [branch] FROM [WH_SEQUENCE].[dbo].WH_INFO WHERE WHTYPE = 'M' AND (LEN(HUB) > 4 OR HUB = 'NWC1')");
                         $checkWarehouse->bindParam(":province", $province);
                         $checkWarehouse->bindParam(":municipality", $municipality);
                         $checkWarehouse->bindParam(":brgy", $brgy);
