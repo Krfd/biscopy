@@ -409,8 +409,16 @@ class FPDF
 		$cw = &$this->CurrentFont['cw'];
 		$w = 0;
 		$l = strlen($s);
-		for ($i = 0; $i < $l; $i++)
-			$w += $cw[$s[$i]];
+		// for ($i = 0; $i < $l; $i++)
+		// 	$w += $cw[$s[$i]];
+		// return $w * $this->FontSize / 1000;
+		for ($i = 0; $i < $l; $i++) {
+			$char = $s[$i];
+			if (isset($cw[$char])) {
+				$w += $cw[$char];
+			}
+		}
+
 		return $w * $this->FontSize / 1000;
 	}
 

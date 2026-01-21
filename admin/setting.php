@@ -1344,16 +1344,7 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
             processInput(inputDept, 'addDeptBtn');
         }
 
-        // function processInput(inputField, buttonId) {
-        //     let inputValue = inputField.value.toUpperCase().replace(/[^A-Z\s&]/g, '');
-        //     inputField.value = inputValue;
-
-        //     const button = document.getElementById(buttonId);
-        //     button.disabled = inputValue.trim() === '';
-        // }
-
         function processInput(inputField, buttonId) {
-            // Allow uppercase letters, spaces, &, and slash
             let inputValue = inputField.value.toUpperCase().replace(/[^A-Z\s&\/]/g, '');
             inputField.value = inputValue;
 
@@ -1453,17 +1444,29 @@ $viewerToken = hash_hmac('sha256', "For new viewer", $viewerKey);
             e.target.value = e.target.value.replace(/[^A-Z\s]/g, '');
         });
 
-        // function restrictAndUppercaseInput(event) {
-        //     const input = event.target;
+        function restrictAndUppercaseInput(event) {
+            const input = event.target;
 
-        //     input.value = input.value.replace(/[^A-Za-z\s]/g, '');
-        // }
+            input.value = input.value.replace(/[^A-Za-z\s]/g, '');
+        }
 
         function restrictAndUppercaseInput(event) {
             const input = event.target;
-            input.value = input.value
-                .toUpperCase()
-                .replace(/[^A-Z\s\/]/g, '');
+            // input.value = input.value
+            //     .toUpperCase()
+            //     .replace(/[^A-Z\s\/]/g, '');
+
+            const form = input.closest('form');
+
+            // Always apply character restriction
+            let value = input.value.replace(/[^A-Za-z\s\/]/g, '');
+
+            // Apply uppercase ONLY if the form has the marker class
+            if (form && form.classList.contains('uppercase-form')) {
+                value = value.toUpperCase();
+            }
+
+            input.value = value;
         }
 
         const inputFields = document.querySelectorAll('.form-control');

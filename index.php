@@ -94,7 +94,6 @@ try {
             </div>
         </form>
     </div>
-
 </body>
 <!-- JQUERY -->
 <script src="lib/jquery/jquery-3.7.1.min.js"></script>
@@ -104,7 +103,7 @@ try {
 <script src="lib/js/bootstrap.bundle.min.js"></script>
 <!-- LOGIN -->
 <script src="script/login.js"></script>
-<!-- <script src="http://10.60.0.148/logger/hooks/qa_hook.js"></script> -->
+<!-- <script src="http://192.168.40.14/logger/hooks/qa_hook.js"></script> -->
 <!-- PROMPT FOR PASSWORD RECOVERY -->
 <script src="script/promptPassword.js"></script>
 <script>

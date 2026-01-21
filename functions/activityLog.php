@@ -25,12 +25,13 @@ function actLog($PcName, $person, $activity)
     $logStmt->execute();
 }
 
-function logs($conn, $approverId, $username, $manager, $region, $authorRole, $branch, $action, $device, $created)
+function logs($conn, $approverId, $form_id, $username, $manager, $region, $authorRole, $branch, $action, $device, $created)
 {
     try {
-        $log = $conn->prepare("INSERT INTO logs (user_id, name, manager, region, role, branch, action, device, created, modified) 
-        VALUES (:user_id, :name, :manager, :region, :role, :branch, :action, :device, :created, SYSDATETIME())");
+        $log = $conn->prepare("INSERT INTO logs (user_id, form_id, name, manager, region, role, branch, action, device, created, modified) 
+        VALUES (:user_id, :form_id, :name, :manager, :region, :role, :branch, :action, :device, :created, SYSDATETIME())");
         $log->bindParam(":user_id", $approverId);
+        $log->bindParam(":form_id", $form_id);
         $log->bindParam(":name", $username);
         $log->bindParam(":manager", $manager);
         $log->bindParam(":region", $region);

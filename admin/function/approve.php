@@ -207,34 +207,13 @@ if (isset($_GET['form_id'])) {
                     $isWarehouse = 0;
                 }
 
-                // $prevent = $conn->prepare("SELECT branch FROM branches WHERE branch = :branch AND isWarehouse = :isWarehouse");
-                // $prevent->bindParam(":branch", $branch);
-                // $prevent->bindParam(":isWarehouse", $isWarehouse);
-                // $prevent->execute();
-
                 $prevent = $conn->prepare("SELECT branch FROM [WH_SEQUENCE].dbo.WH_INFO WHERE branch = :branch");
                 $prevent->bindParam(":branch", $branch);
-                // $prevent->bindParam(":isWarehouse", $isWarehouse);
                 $prevent->execute();
 
                 $exists = $prevent->fetchColumn();
 
                 if (!$exists) {
-                    // if ($branch_status == "Warehouse") {
-                    //     $insertBranch = $conn->prepare("INSERT INTO branches (branch, area, rm, isWarehouse) VALUES (:branch, :area, :rm, 1)");
-                    // } else if ($branch_status == "Transfer") {
-                    //     if (in_array($branch, $warehouses)) {
-                    //         $insertBranch = $conn->prepare("INSERT INTO branches (branch, area, rm, isWarehouse) VALUES (:branch, :area, :rm, 1)");
-                    //     } else {
-                    //         $insertBranch = $conn->prepare("INSERT INTO branches (branch, area, rm, isWarehouse) VALUES (:branch, :area, :rm, 0)");
-                    //     }
-                    // } else {
-                    //     $insertBranch = $conn->prepare("INSERT INTO branches (branch, area, rm, isWarehouse) VALUES (:branch, :area, :rm, 0)");
-                    // }
-                    // $insertBranch->bindParam(":branch", $branch);
-                    // $insertBranch->bindParam(":area", $area);
-                    // $insertBranch->bindParam(":rm", $manager);
-                    // $insertBranch->execute();
 
                     if ($branch_status == "Warehouse") {
                         $insertWarehouse = $conn->prepare("INSERT INTO warehouses (warehouse) VALUES (:warehouse)");
@@ -247,7 +226,7 @@ if (isset($_GET['form_id'])) {
             }
         }
 
-        logs($conn, $approverId, $username, $manager, $region, $authorRole, $branch, $action = 'Approved', $deviceInfo, $created);
+        logs($conn, $approverId, $form_id, $username, $manager, $region, $authorRole, $branch, $action = 'Approved', $deviceInfo, $created);
         $activity = "APPROVED $branch PROPOSAL FROM " . $manager;
         actLog($deviceInfo, $username, $activity);
         echo "updated";

@@ -1,4 +1,4 @@
-# php_value auto_prepend_file "C:/xampp/htdocs/bphub/qa_bootstrap.php"
+php_value auto_prepend_file "C:/xampp/htdocs/bphub/qa_bootstrap.php"
 
 ErrorDocument 404 /bphub/notfound.php
 
@@ -13,5 +13,4 @@ RewriteCond %{REQUEST_URI} !\.(png|jpe?g|gif|svg|css|js|woff2?|ttf|eot|ico)$ [NC
 # Skip maintenance if developer cookie exists
 RewriteCond %{HTTP_COOKIE} !developer=true
 
-RewriteRule ^.*$ /bphub/maintenance.php [L] 
-
+RewriteRule ^.*$ /bphub/maintenance.php [L]

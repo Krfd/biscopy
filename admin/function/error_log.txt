@@ -1,0 +1,1 @@
+[2026-01-21 16:42:01] Error: [2] SQLSTATE[42000]: [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Incorrect syntax near ')'. in C:\xampp\htdocs\BPHUB\admin\function\approve.php on line 152

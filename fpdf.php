@@ -852,7 +852,7 @@ if ($text_length < 15) {
 } elseif ($text_length > 25 && $text_length <= 27) {
     $current_y += 1;
 } elseif ($text_length > 27 && $text_length <= 30) {
-    $current_y += 2;
+    $current_y += 1;
 } elseif ($text_length > 30 && $text_length < 40) {
     if ($ownership == "Rental") {
         $current_y += 1;
@@ -1221,8 +1221,9 @@ if (!empty($map) || !empty($front) || !empty($right) || !empty($rear) || !empty(
         $pdf->Cell(0, 90, 'Trade Marketing Manager', 0, 0, "L");
     }
 
-    $logs = $conn->prepare("SELECT name, region FROM logs WHERE branch = :branch");
+    $logs = $conn->prepare("SELECT name, region FROM logs WHERE branch = :branch AND form_id = :form_id");
     $logs->bindParam(":branch", $branch);
+    $logs->bindParam(":form_id", $id);
     $logs->execute();
 
     $fetchData = $logs->fetchAll(PDO::FETCH_OBJ);
